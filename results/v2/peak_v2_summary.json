@@ -1,0 +1,1708 @@
+{
+  "eval_id": "peak_v2_20261223T135851Z",
+  "suite": "peak_v2",
+  "git_commit": "2cd57c8",
+  "sumo_version": "SUMO 1.29.0",
+  "horizon_sec": 1800,
+  "split": "train",
+  "controllers": [
+    "fixed",
+    "actuated",
+    "maxpressure",
+    "ippo",
+    "ippo_coop",
+    "mappo",
+    "mappo_preempt",
+    "mappo_preempt_live"
+  ],
+  "scenarios": [
+    "peak"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "total_runs": 40,
+  "elapsed_sec": 54.2,
+  "demand_hashes": {
+    "peak:seed0": "e732f73ce591a409127fdf6a39f92649c6dd38e4a261242c4f4251b1a7e333da",
+    "peak:seed1": "62906575289c57bc95571515c0a46ca327ee0bc7a5e24892eea8261c537c1925",
+    "peak:seed2": "68c6e20a2f2228a26c72da4b729c1458e313e15185fdb60f5926c5e33f21f944",
+    "peak:seed3": "a83a3c9fc23db10c5443f69495ed7b877f169f7256620b7c7cb60c31d72a164b",
+    "peak:seed4": "1972f39f92fef8117f324f9cf69a4e6c1cd96e6ca1b20f95ea25cf466538b5ac"
+  },
+  "overall": {
+    "fixed": {
+      "avg_passenger_wait": {
+        "mean": 106.944,
+        "std": 3.0838,
+        "ci95": 2.7031,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 99.5105,
+        "std": 2.5422,
+        "ci95": 2.2284,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 228.6709,
+        "std": 7.883,
+        "ci95": 6.9098,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 78.3434,
+        "std": 3.2523,
+        "ci95": 2.8508,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 141.4,
+        "std": 10.5186,
+        "ci95": 9.2199,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1804.8,
+        "std": 6.3056,
+        "ci95": 5.5271,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 89.9506,
+        "std": 12.3266,
+        "ci95": 10.8048,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 283.0953,
+        "std": 28.8244,
+        "ci95": 25.2657,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 166.6605,
+        "std": 14.6564,
+        "ci95": 12.8469,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9209,
+        "std": 0.0401,
+        "ci95": 0.0351,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "actuated": {
+      "avg_passenger_wait": {
+        "mean": 84.2312,
+        "std": 1.3684,
+        "ci95": 1.1994,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 77.1873,
+        "std": 0.7986,
+        "ci95": 0.7,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 152.3449,
+        "std": 4.0931,
+        "ci95": 3.5877,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 55.4921,
+        "std": 0.9677,
+        "ci95": 0.8483,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 101.4,
+        "std": 9.972,
+        "ci95": 8.7408,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1843.8,
+        "std": 16.9163,
+        "ci95": 14.8278,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 67.2314,
+        "std": 4.3093,
+        "ci95": 3.7772,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 165.2996,
+        "std": 10.4397,
+        "ci95": 9.1508,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 144.7808,
+        "std": 5.9674,
+        "ci95": 5.2307,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9414,
+        "std": 0.034,
+        "ci95": 0.0298,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "maxpressure": {
+      "avg_passenger_wait": {
+        "mean": 105.0311,
+        "std": 33.7955,
+        "ci95": 29.6231,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 103.3221,
+        "std": 32.1305,
+        "ci95": 28.1636,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 302.919,
+        "std": 164.0596,
+        "ci95": 143.8046,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 84.363,
+        "std": 33.8451,
+        "ci95": 29.6665,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 166.4,
+        "std": 107.8992,
+        "ci95": 94.5778,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1784.2,
+        "std": 98.0906,
+        "ci95": 85.9802,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 70.7837,
+        "std": 18.1242,
+        "ci95": 15.8865,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 283.2138,
+        "std": 144.09,
+        "ci95": 126.3004,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 147.8122,
+        "std": 16.1776,
+        "ci95": 14.1803,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9269,
+        "std": 0.0522,
+        "ci95": 0.0458,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "ippo": {
+      "avg_passenger_wait": {
+        "mean": 67.8738,
+        "std": 2.2499,
+        "ci95": 1.9721,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 72.4155,
+        "std": 1.3693,
+        "ci95": 1.2002,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 152.4559,
+        "std": 2.4228,
+        "ci95": 2.1237,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 51.4133,
+        "std": 1.8467,
+        "ci95": 1.6187,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 95.6,
+        "std": 3.8262,
+        "ci95": 3.3538,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1849.2,
+        "std": 17.1744,
+        "ci95": 15.054,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 39.8483,
+        "std": 4.3271,
+        "ci95": 3.7928,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 127.0886,
+        "std": 15.8218,
+        "ci95": 13.8684,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 117.834,
+        "std": 6.987,
+        "ci95": 6.1244,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9522,
+        "std": 0.0415,
+        "ci95": 0.0364,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "ippo_coop": {
+      "avg_passenger_wait": {
+        "mean": 68.6633,
+        "std": 2.5268,
+        "ci95": 2.2148,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 73.003,
+        "std": 1.9985,
+        "ci95": 1.7518,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 153.6487,
+        "std": 6.0637,
+        "ci95": 5.3151,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 52.4976,
+        "std": 2.5162,
+        "ci95": 2.2055,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 88.0,
+        "std": 5.6214,
+        "ci95": 4.9274,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1852.4,
+        "std": 18.2713,
+        "ci95": 16.0155,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 34.3552,
+        "std": 4.2669,
+        "ci95": 3.7401,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 144.2985,
+        "std": 22.8707,
+        "ci95": 20.047,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 112.5097,
+        "std": 6.4283,
+        "ci95": 5.6346,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9468,
+        "std": 0.0364,
+        "ci95": 0.0319,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "mappo": {
+      "avg_passenger_wait": {
+        "mean": 77.3062,
+        "std": 2.7384,
+        "ci95": 2.4003,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 82.1538,
+        "std": 1.7907,
+        "ci95": 1.5696,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 185.0479,
+        "std": 7.6972,
+        "ci95": 6.7469,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 62.0051,
+        "std": 2.4462,
+        "ci95": 2.1442,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 118.0,
+        "std": 10.6395,
+        "ci95": 9.326,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1825.0,
+        "std": 21.1376,
+        "ci95": 18.528,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 38.9357,
+        "std": 8.3418,
+        "ci95": 7.3119,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 176.813,
+        "std": 51.2347,
+        "ci95": 44.9092,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 116.995,
+        "std": 10.8347,
+        "ci95": 9.497,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.957,
+        "std": 0.0369,
+        "ci95": 0.0324,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "mappo_preempt": {
+      "avg_passenger_wait": {
+        "mean": 75.665,
+        "std": 2.654,
+        "ci95": 2.3264,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 78.706,
+        "std": 2.0514,
+        "ci95": 1.7981,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 170.8882,
+        "std": 6.4761,
+        "ci95": 5.6766,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 58.2881,
+        "std": 2.6882,
+        "ci95": 2.3563,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 110.2,
+        "std": 11.9566,
+        "ci95": 10.4804,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1846.8,
+        "std": 13.8766,
+        "ci95": 12.1634,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 14.2329,
+        "std": 1.7928,
+        "ci95": 1.5715,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 74.1459,
+        "std": 15.8057,
+        "ci95": 13.8543,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 92.5322,
+        "std": 4.2331,
+        "ci95": 3.7104,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.957,
+        "std": 0.0369,
+        "ci95": 0.0324,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      }
+    },
+    "mappo_preempt_live": {
+      "avg_passenger_wait": {
+        "mean": 75.7936,
+        "std": 3.1176,
+        "ci95": 2.7327,
+        "n": 5
+      },
+      "avg_vehicle_wait": {
+        "mean": 78.314,
+        "std": 1.7847,
+        "ci95": 1.5644,
+        "n": 5
+      },
+      "p95_wait": {
+        "mean": 168.9847,
+        "std": 5.1611,
+        "ci95": 4.5239,
+        "n": 5
+      },
+      "avg_queue": {
+        "mean": 57.8758,
+        "std": 2.3175,
+        "ci95": 2.0314,
+        "n": 5
+      },
+      "max_queue": {
+        "mean": 105.2,
+        "std": 11.5482,
+        "ci95": 10.1224,
+        "n": 5
+      },
+      "throughput": {
+        "mean": 1844.4,
+        "std": 13.8072,
+        "ci95": 12.1026,
+        "n": 5
+      },
+      "ambulance_delay": {
+        "mean": 14.346,
+        "std": 1.9918,
+        "ci95": 1.7458,
+        "n": 5
+      },
+      "max_ambulance_delay": {
+        "mean": 63.7228,
+        "std": 20.0614,
+        "ci95": 17.5846,
+        "n": 5
+      },
+      "corridor_time": {
+        "mean": 92.6884,
+        "std": 4.2504,
+        "ci95": 3.7256,
+        "n": 5
+      },
+      "amb_completion_rate": {
+        "mean": 0.9617,
+        "std": 0.0344,
+        "ci95": 0.0302,
+        "n": 5
+      },
+      "detection_to_priority_sec": {
+        "mean": 0.7742,
+        "std": 0.2198,
+        "ci95": 0.1927,
+        "n": 5
+      },
+      "amb_blockage_duration": {
+        "mean": 38.0,
+        "std": 21.1187,
+        "ci95": 18.5114,
+        "n": 5
+      },
+      "backlog": {
+        "mean": 0.2,
+        "std": 0.4,
+        "ci95": 0.3506,
+        "n": 5
+      },
+      "teleports": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "deadlock_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "conflict_green_events": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": 0.0,
+        "n": 5
+      },
+      "preemption_timeout_events": {
+        "mean": 0.6,
+        "std": 0.4899,
+        "ci95": 0.4294,
+        "n": 5
+      }
+    }
+  },
+  "by_scenario": {
+    "peak": {
+      "fixed": {
+        "avg_passenger_wait": {
+          "mean": 106.944,
+          "std": 3.0838,
+          "ci95": 2.7031,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 99.5105,
+          "std": 2.5422,
+          "ci95": 2.2284,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 228.6709,
+          "std": 7.883,
+          "ci95": 6.9098,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 78.3434,
+          "std": 3.2523,
+          "ci95": 2.8508,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 141.4,
+          "std": 10.5186,
+          "ci95": 9.2199,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1804.8,
+          "std": 6.3056,
+          "ci95": 5.5271,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 89.9506,
+          "std": 12.3266,
+          "ci95": 10.8048,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 283.0953,
+          "std": 28.8244,
+          "ci95": 25.2657,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 166.6605,
+          "std": 14.6564,
+          "ci95": 12.8469,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9209,
+          "std": 0.0401,
+          "ci95": 0.0351,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "actuated": {
+        "avg_passenger_wait": {
+          "mean": 84.2312,
+          "std": 1.3684,
+          "ci95": 1.1994,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 77.1873,
+          "std": 0.7986,
+          "ci95": 0.7,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 152.3449,
+          "std": 4.0931,
+          "ci95": 3.5877,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 55.4921,
+          "std": 0.9677,
+          "ci95": 0.8483,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 101.4,
+          "std": 9.972,
+          "ci95": 8.7408,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1843.8,
+          "std": 16.9163,
+          "ci95": 14.8278,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 67.2314,
+          "std": 4.3093,
+          "ci95": 3.7772,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 165.2996,
+          "std": 10.4397,
+          "ci95": 9.1508,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 144.7808,
+          "std": 5.9674,
+          "ci95": 5.2307,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9414,
+          "std": 0.034,
+          "ci95": 0.0298,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "maxpressure": {
+        "avg_passenger_wait": {
+          "mean": 105.0311,
+          "std": 33.7955,
+          "ci95": 29.6231,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 103.3221,
+          "std": 32.1305,
+          "ci95": 28.1636,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 302.919,
+          "std": 164.0596,
+          "ci95": 143.8046,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 84.363,
+          "std": 33.8451,
+          "ci95": 29.6665,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 166.4,
+          "std": 107.8992,
+          "ci95": 94.5778,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1784.2,
+          "std": 98.0906,
+          "ci95": 85.9802,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 70.7837,
+          "std": 18.1242,
+          "ci95": 15.8865,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 283.2138,
+          "std": 144.09,
+          "ci95": 126.3004,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 147.8122,
+          "std": 16.1776,
+          "ci95": 14.1803,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9269,
+          "std": 0.0522,
+          "ci95": 0.0458,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "ippo": {
+        "avg_passenger_wait": {
+          "mean": 67.8738,
+          "std": 2.2499,
+          "ci95": 1.9721,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 72.4155,
+          "std": 1.3693,
+          "ci95": 1.2002,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 152.4559,
+          "std": 2.4228,
+          "ci95": 2.1237,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 51.4133,
+          "std": 1.8467,
+          "ci95": 1.6187,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 95.6,
+          "std": 3.8262,
+          "ci95": 3.3538,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1849.2,
+          "std": 17.1744,
+          "ci95": 15.054,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 39.8483,
+          "std": 4.3271,
+          "ci95": 3.7928,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 127.0886,
+          "std": 15.8218,
+          "ci95": 13.8684,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 117.834,
+          "std": 6.987,
+          "ci95": 6.1244,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9522,
+          "std": 0.0415,
+          "ci95": 0.0364,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "ippo_coop": {
+        "avg_passenger_wait": {
+          "mean": 68.6633,
+          "std": 2.5268,
+          "ci95": 2.2148,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 73.003,
+          "std": 1.9985,
+          "ci95": 1.7518,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 153.6487,
+          "std": 6.0637,
+          "ci95": 5.3151,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 52.4976,
+          "std": 2.5162,
+          "ci95": 2.2055,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 88.0,
+          "std": 5.6214,
+          "ci95": 4.9274,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1852.4,
+          "std": 18.2713,
+          "ci95": 16.0155,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 34.3552,
+          "std": 4.2669,
+          "ci95": 3.7401,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 144.2985,
+          "std": 22.8707,
+          "ci95": 20.047,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 112.5097,
+          "std": 6.4283,
+          "ci95": 5.6346,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9468,
+          "std": 0.0364,
+          "ci95": 0.0319,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "mappo": {
+        "avg_passenger_wait": {
+          "mean": 77.3062,
+          "std": 2.7384,
+          "ci95": 2.4003,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 82.1538,
+          "std": 1.7907,
+          "ci95": 1.5696,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 185.0479,
+          "std": 7.6972,
+          "ci95": 6.7469,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 62.0051,
+          "std": 2.4462,
+          "ci95": 2.1442,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 118.0,
+          "std": 10.6395,
+          "ci95": 9.326,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1825.0,
+          "std": 21.1376,
+          "ci95": 18.528,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 38.9357,
+          "std": 8.3418,
+          "ci95": 7.3119,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 176.813,
+          "std": 51.2347,
+          "ci95": 44.9092,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 116.995,
+          "std": 10.8347,
+          "ci95": 9.497,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.957,
+          "std": 0.0369,
+          "ci95": 0.0324,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "mappo_preempt": {
+        "avg_passenger_wait": {
+          "mean": 75.665,
+          "std": 2.654,
+          "ci95": 2.3264,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 78.706,
+          "std": 2.0514,
+          "ci95": 1.7981,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 170.8882,
+          "std": 6.4761,
+          "ci95": 5.6766,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 58.2881,
+          "std": 2.6882,
+          "ci95": 2.3563,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 110.2,
+          "std": 11.9566,
+          "ci95": 10.4804,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1846.8,
+          "std": 13.8766,
+          "ci95": 12.1634,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 14.2329,
+          "std": 1.7928,
+          "ci95": 1.5715,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 74.1459,
+          "std": 15.8057,
+          "ci95": 13.8543,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 92.5322,
+          "std": 4.2331,
+          "ci95": 3.7104,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.957,
+          "std": 0.0369,
+          "ci95": 0.0324,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        }
+      },
+      "mappo_preempt_live": {
+        "avg_passenger_wait": {
+          "mean": 75.7936,
+          "std": 3.1176,
+          "ci95": 2.7327,
+          "n": 5
+        },
+        "avg_vehicle_wait": {
+          "mean": 78.314,
+          "std": 1.7847,
+          "ci95": 1.5644,
+          "n": 5
+        },
+        "p95_wait": {
+          "mean": 168.9847,
+          "std": 5.1611,
+          "ci95": 4.5239,
+          "n": 5
+        },
+        "avg_queue": {
+          "mean": 57.8758,
+          "std": 2.3175,
+          "ci95": 2.0314,
+          "n": 5
+        },
+        "max_queue": {
+          "mean": 105.2,
+          "std": 11.5482,
+          "ci95": 10.1224,
+          "n": 5
+        },
+        "throughput": {
+          "mean": 1844.4,
+          "std": 13.8072,
+          "ci95": 12.1026,
+          "n": 5
+        },
+        "ambulance_delay": {
+          "mean": 14.346,
+          "std": 1.9918,
+          "ci95": 1.7458,
+          "n": 5
+        },
+        "max_ambulance_delay": {
+          "mean": 63.7228,
+          "std": 20.0614,
+          "ci95": 17.5846,
+          "n": 5
+        },
+        "corridor_time": {
+          "mean": 92.6884,
+          "std": 4.2504,
+          "ci95": 3.7256,
+          "n": 5
+        },
+        "amb_completion_rate": {
+          "mean": 0.9617,
+          "std": 0.0344,
+          "ci95": 0.0302,
+          "n": 5
+        },
+        "detection_to_priority_sec": {
+          "mean": 0.7742,
+          "std": 0.2198,
+          "ci95": 0.1927,
+          "n": 5
+        },
+        "amb_blockage_duration": {
+          "mean": 38.0,
+          "std": 21.1187,
+          "ci95": 18.5114,
+          "n": 5
+        },
+        "backlog": {
+          "mean": 0.2,
+          "std": 0.4,
+          "ci95": 0.3506,
+          "n": 5
+        },
+        "teleports": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "deadlock_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "conflict_green_events": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 5
+        },
+        "preemption_timeout_events": {
+          "mean": 0.6,
+          "std": 0.4899,
+          "ci95": 0.4294,
+          "n": 5
+        }
+      }
+    }
+  },
+  "audit_verified": true
+}

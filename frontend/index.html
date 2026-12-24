@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%2338bdf8'/></svg>"
+    />
+    <title>AICUXORA — Live 3D Traffic Signal Control (PS-03)</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene-canvas"></canvas>
+
+      <div class="hud-root">
+        <header class="top-bar glass">
+          <div class="brand">
+            <button
+              id="btn-toggle-drawer"
+              class="btn drawer-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="left-panel"
+            >
+              Menu
+            </button>
+            <span class="brand-dot"></span>
+            <span class="brand-title">AICUXORA</span>
+            <span class="brand-sub">PS-03 · 2×3 Left-Hand Grid</span>
+          </div>
+
+          <div class="top-metrics">
+            <span id="conn-badge" class="badge badge-warn">Connecting</span>
+            <span class="pill">t = <strong id="sim-time">0.0</strong> s</span>
+            <span class="pill"><strong id="fps-val">0</strong> FPS</span>
+            <span id="corridor-timer-pill" class="pill pill-amb hidden">Amb: <strong id="amb-corridor-val">0</strong></span>
+            <span id="preempt-banner" class="badge badge-preempt hidden">Preemption STANDBY</span>
+          </div>
+
+          <div class="top-controls">
+            <div class="btn-group" role="group" aria-label="Quality">
+              <button class="q-btn" type="button" data-quality="low">Low</button>
+              <button class="q-btn active" type="button" data-quality="medium">Med</button>
+              <button class="q-btn" type="button" data-quality="high">High</button>
+            </div>
+            <button id="btn-pause" class="btn btn-primary" type="button">Pause</button>
+            <label class="speed-wrap">
+              <span>Speed</span>
+              <input id="speed-slider" type="range" min="0.5" max="10" step="0.5" value="1" />
+              <strong id="speed-val">1.0x</strong>
+            </label>
+            <button id="btn-overview" class="btn" type="button">Overview</button>
+            <button id="btn-follow-amb" class="btn" type="button">Follow Amb</button>
+            <button id="btn-eval-metrics" class="btn" type="button">Eval Metrics</button>
+            <button id="btn-duel-mode" class="btn btn-accent" type="button">Live 3D Duel</button>
+            <button id="btn-replay-mode" class="btn btn-accent" type="button">Judge Replay</button>
+          </div>
+        </header>
+
+        <div id="scenario-director-banner" class="scenario-banner glass hidden">
+          <div class="scenario-banner-main">
+            <span id="scenario-banner-tag" class="scenario-tag">SCENARIO</span>
+            <strong id="scenario-banner-title">Peak Hour</strong>
+            <span id="scenario-banner-sub" class="scenario-banner-sub"></span>
+          </div>
+          <div id="scenario-banner-meta" class="scenario-banner-meta"></div>
+        </div>
+
+        <div id="stress-overlay" class="stress-overlay glass hidden" aria-live="polite">
+          <div class="stress-overlay-head">
+            <span>JUNCTION STRESS</span>
+            <span id="stress-overlay-summary" class="stress-summary-tag">Spillback Watch</span>
+          </div>
+          <div id="stress-overlay-list" class="stress-overlay-list"></div>
+        </div>
+
+        <div class="hud-middle">
+          <aside id="left-panel" class="left-panel glass">
+            <div class="panel-tabs" role="tablist" aria-label="Sidebar Panels">
+              <button
+                class="panel-tab active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-tab="controls"
+              >
+                Controls
+              </button>
+              <button
+                class="panel-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="watch"
+              >
+                AI Watch <span id="watch-count-badge" class="tab-badge">0</span>
+              </button>
+              <button
+                class="panel-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="junctions"
+              >
+                Junctions
+              </button>
+            </div>
+
+            <div id="tab-controls" class="tab-pane active" role="tabpanel">
+              <section class="panel-section">
+                <h3>Quick Controllers</h3>
+                <div id="controller-buttons" class="ctrl-grid">
+                  <button class="c-btn active" type="button" data-ctrl="fixed">Fixed-Time</button>
+                  <button class="c-btn" type="button" data-ctrl="actuated">Actuated</button>
+                  <button class="c-btn" type="button" data-ctrl="corridor">IPPO Corridor</button>
+                  <button class="c-btn" type="button" data-ctrl="mappo_preempt" disabled>MAPPO + Priority</button>
+                </div>
+                <label class="ctrl-select-label" for="controller-select">All Controllers</label>
+                <select id="controller-select" class="ctrl-select" aria-label="All Controllers">
+                  <option value="fixed" selected>Fixed-Time</option>
+                </select>
+              </section>
+
+              <section class="panel-section">
+                <h3>Scenario &amp; Demand</h3>
+                <div class="form-row">
+                  <select id="scenario-select">
+                    <optgroup label="Urban Traffic">
+                      <option value="peak" selected>Peak Hour</option>
+                      <option value="cars_light">Light Traffic</option>
+                      <option value="mixed">Mixed Traffic</option>
+                      <option value="rush_asymmetric">Asymmetric Rush</option>
+                      <option value="spillback_stress">Spillback Stress</option>
+                      <option value="ambulance_frequent">Frequent Ambulances</option>
+                    </optgroup>
+                    <optgroup label="Stress Scenarios">
+                      <option value="bus_stop">Bus Stop Obstruction</option>
+                      <option value="surge">Demand Surge</option>
+                      <option value="motorcycles">Motorcycle Surge</option>
+                      <option value="rain">Rain (Reduced Speed)</option>
+                    </optgroup>
+                    <optgroup label="Multi-Ambulance">
+                      <option value="amb_multi_junction">Multiple Junctions</option>
+                      <option value="amb_conflicting">Conflicting Ambulances</option>
+                      <option value="amb_compatible">Compatible EW Ambulances</option>
+                      <option value="amb_three_plus">Three+ Converging Ambulances</option>
+                      <option value="amb_spillback">Spillback Recovery</option>
+                      <option value="amb_bus_blocked">Bus Obstruction Priority</option>
+                    </optgroup>
+                  </select>
+                  <input id="seed-input" type="number" min="0" max="999" value="0" title="Seed" />
+                  <button id="btn-reset" class="btn btn-accent" type="button">Reset</button>
+                </div>
+                <button id="btn-spawn-amb" class="btn btn-danger full-width" type="button">Spawn Ambulance</button>
+              </section>
+            </div>
+
+            <div id="tab-watch" class="tab-pane hidden" role="tabpanel">
+              <div id="spillback-status" class="spillback-pill">Spillback monitor · ready</div>
+              <div id="ai-watch-list" class="ai-watch-list">
+                <div class="watch-empty">
+                  All junctions in normal policy mode — spawn an ambulance or wait for corridor demand.
+                </div>
+              </div>
+            </div>
+
+            <div id="tab-junctions" class="tab-pane hidden" role="tabpanel">
+              <section class="panel-section">
+                <h3>Junction Signals (J1–J6)</h3>
+                <div id="signals-grid" class="signals-grid"></div>
+              </section>
+            </div>
+          </aside>
+
+          <aside id="chart-panel" class="chart-panel glass">
+            <div class="chart-header">
+              <h3>KPI History</h3>
+              <div class="chart-legend">
+                <span class="leg-pax">Pax delay (s)</span>
+                <span class="leg-q">Queue (veh)</span>
+                <button id="btn-toggle-chart" class="btn-mini" type="button">Hide</button>
+              </div>
+            </div>
+            <div id="chart-body">
+              <canvas id="kpi-chart" width="260" height="122"></canvas>
+              <p class="chart-note">Note: values straight after a switch reflect previous controller's queues.</p>
+            </div>
+          </aside>
+        </div>
+
+        <section id="kpi-dock" class="kpi-dock glass">
+          <div class="kpi-card">
+            <span class="kpi-label">Avg Pax Delay</span>
+            <span class="kpi-value"><strong id="kpi-pax-wait">0.0</strong> <small>s/pax</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Amb Delay</span>
+            <span class="kpi-value"><strong id="kpi-amb-delay">0.0</strong> <small>s/amb</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Corridor Time</span>
+            <span class="kpi-value"><strong id="kpi-corridor">0.0</strong> <small>s</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Queue (Avg/Max)</span>
+            <span class="kpi-value"><strong id="kpi-queue">0</strong> <small>veh (<span id="kpi-queue-stats">0.0/0</span>)</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Throughput</span>
+            <span class="kpi-value"><strong id="kpi-throughput">0</strong> <small>veh</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Backlog</span>
+            <span class="kpi-value"><strong id="kpi-backlog">0</strong> <small>veh</small></span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Teleports</span>
+            <span class="kpi-value"><strong id="kpi-teleports">0</strong> <small>veh</small></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Side-by-Side Replay Comparison Overlay for Judges -->
+      <div id="replay-overlay" class="replay-overlay hidden">
+        <div class="replay-topbar glass">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <span class="brand-title">Judge Side-by-Side Replay</span>
+            <span id="replay-label" class="brand-sub">Loading...</span>
+          </div>
+          <div class="top-controls">
+            <button id="replay-play-btn" class="btn btn-primary" type="button">Pause</button>
+            <label class="speed-wrap">
+              <span>Speed</span>
+              <input id="replay-speed" type="range" min="0.5" max="10" step="0.5" value="2" />
+              <strong id="replay-speed-val">2.0x</strong>
+            </label>
+            <label class="speed-wrap">
+              <span>Clock</span>
+              <input id="replay-scrubber" type="range" min="0" max="300" step="1" value="0" style="width:140px;" />
+              <strong id="replay-clock">0.0 / 300.0 s</strong>
+            </label>
+            <button id="btn-exit-replay" class="btn btn-danger" type="button">Back to Live</button>
+          </div>
+        </div>
+
+        <div class="replay-grid">
+          <div class="replay-pane">
+            <div class="replay-pane-header glass">
+              <strong>Fixed-Time (Tuned)</strong>
+              <span id="replay-fixed-kpis">Pax delay: 0.0 s | Amb: 0.0 s | Q: 0 | Thru: 0</span>
+            </div>
+            <canvas id="replay-canvas-fixed"></canvas>
+          </div>
+          <div class="replay-pane">
+            <div class="replay-pane-header glass">
+              <strong>MAPPO (RL Policy)</strong>
+              <span id="replay-mappo-kpis">Pax delay: 0.0 s | Amb: 0.0 s | Q: 0 | Thru: 0</span>
+            </div>
+            <canvas id="replay-canvas-mappo"></canvas>
+          </div>
+        </div>
+
+        <div id="replay-summary-bar" class="replay-summary glass"></div>
+      </div>
+
+      <!-- Side-by-Side Live 3D Duel Overlay -->
+      <div id="duel-overlay" class="duel-overlay hidden">
+        <div class="duel-topbar glass">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <span class="brand-title">Live 3D Duel</span>
+            <span id="duel-status-badge" class="badge badge-warn">Idle</span>
+            <span class="pill">t = <strong id="duel-clock">0.0</strong> s</span>
+          </div>
+          <div class="top-controls duel-controls">
+            <select id="duel-scenario-select" aria-label="Duel Scenario">
+              <optgroup label="Multi-Ambulance">
+                <option value="amb_multi_junction" selected>Multiple Junctions</option>
+                <option value="amb_conflicting">Conflicting Ambulances</option>
+                <option value="amb_compatible">Compatible EW Ambulances</option>
+                <option value="amb_three_plus">Three+ Converging Ambulances</option>
+                <option value="amb_spillback">Spillback Recovery</option>
+                <option value="amb_bus_blocked">Bus Obstruction Priority</option>
+              </optgroup>
+              <optgroup label="Urban Traffic">
+                <option value="peak">Peak Hour</option>
+                <option value="mixed">Mixed Traffic</option>
+                <option value="cars_light">Light Traffic</option>
+                <option value="rush_asymmetric">Asymmetric Rush</option>
+                <option value="spillback_stress">Spillback Stress</option>
+                <option value="ambulance_frequent">Frequent Ambulances</option>
+              </optgroup>
+              <optgroup label="Stress Scenarios">
+                <option value="bus_stop">Bus Stop Obstruction</option>
+                <option value="surge">Demand Surge</option>
+                <option value="motorcycles">Motorcycle Surge</option>
+                <option value="rain">Rain (Reduced Speed)</option>
+              </optgroup>
+            </select>
+            <input id="duel-seed-input" type="number" min="0" max="999" value="0" title="Seed" aria-label="Duel Seed" />
+            <button id="duel-reset-btn" class="btn btn-accent" type="button">Restart</button>
+            <button id="duel-play-btn" class="btn btn-primary" type="button">Pause</button>
+            <label class="speed-wrap">
+              <span>Speed</span>
+              <input id="duel-speed" type="range" min="0.5" max="5" step="0.5" value="1" />
+              <strong id="duel-speed-val">1.0x</strong>
+            </label>
+            <button id="duel-overview-btn" class="btn" type="button">Overview</button>
+            <button id="duel-follow-amb-btn" class="btn" type="button">Follow Amb</button>
+            <div id="duel-junction-bar" class="btn-group duel-j-group" role="group" aria-label="Duel Junction Focus">
+              <button class="duel-j-btn" type="button" data-jid="J1">J1</button>
+              <button class="duel-j-btn" type="button" data-jid="J2">J2</button>
+              <button class="duel-j-btn" type="button" data-jid="J3">J3</button>
+              <button class="duel-j-btn" type="button" data-jid="J4">J4</button>
+              <button class="duel-j-btn" type="button" data-jid="J5">J5</button>
+              <button class="duel-j-btn" type="button" data-jid="J6">J6</button>
+            </div>
+            <button id="duel-dispatch-btn" class="btn btn-danger" type="button">Dispatch W→E</button>
+            <button id="duel-pair-btn" class="btn btn-danger" type="button">Dispatch Two</button>
+            <button id="btn-exit-duel" class="btn" type="button">Exit to Single 3D</button>
+          </div>
+        </div>
+
+        <div id="duel-scenario-banner" class="scenario-banner glass hidden">
+          <div class="scenario-banner-main">
+            <span class="scenario-tag">DUEL SCENARIO</span>
+            <strong id="duel-banner-title">Multiple Junctions</strong>
+            <span id="duel-banner-sub" class="scenario-banner-sub"></span>
+          </div>
+          <div id="duel-banner-meta" class="scenario-banner-meta"></div>
+        </div>
+
+        <div id="duel-stress-overlay" class="stress-overlay duel-stress-overlay glass hidden" aria-live="polite">
+          <div class="stress-overlay-head">
+            <span>JUNCTION STRESS</span>
+            <span id="duel-stress-summary" class="stress-summary-tag">Spillback Watch</span>
+          </div>
+          <div id="duel-stress-list" class="stress-overlay-list"></div>
+        </div>
+
+        <div class="duel-grid">
+          <div class="duel-pane">
+            <div class="duel-pane-header glass">
+              <div class="duel-model-row">
+                <span class="duel-side-tag">Left</span>
+                <select id="duel-left-select" class="duel-model-select" aria-label="Left Model"></select>
+                <button id="duel-left-ai-btn" class="btn-mini duel-ai-toggle" type="button">AI Watch (0)</button>
+              </div>
+              <div id="duel-left-metrics" class="duel-metrics-strip"></div>
+            </div>
+            <canvas id="duel-canvas-left"></canvas>
+            <div id="duel-left-ai-drawer" class="duel-ai-chip glass hidden"></div>
+          </div>
+
+          <div class="duel-pane">
+            <div class="duel-pane-header glass">
+              <div class="duel-model-row">
+                <span class="duel-side-tag">Right</span>
+                <select id="duel-right-select" class="duel-model-select" aria-label="Right Model"></select>
+                <button id="duel-right-ai-btn" class="btn-mini duel-ai-toggle" type="button">AI Watch (0)</button>
+              </div>
+              <div id="duel-right-metrics" class="duel-metrics-strip"></div>
+            </div>
+            <canvas id="duel-canvas-right"></canvas>
+            <div id="duel-right-ai-drawer" class="duel-ai-chip glass hidden"></div>
+          </div>
+        </div>
+
+        <div id="duel-summary-bar" class="duel-summary glass"></div>
+      </div>
+
+      <div id="eval-modal" class="eval-overlay hidden" role="dialog" aria-labelledby="eval-modal-title">
+        <div class="eval-card glass">
+          <div class="eval-header">
+            <div>
+              <h2 id="eval-modal-title" class="eval-title">EVALUATION &amp; PROVENANCE</h2>
+              <p id="eval-meta" class="eval-meta">SUMO / libsumo · sumo_net/grid_2x3.net.xml · 175 runs · 1800s horizon</p>
+            </div>
+            <button id="btn-hide-eval" class="btn-mini eval-hide-btn" type="button">Hide</button>
+          </div>
+          <div id="eval-tabs" class="eval-tabs"></div>
+          <div class="eval-table-wrap">
+            <table class="eval-table">
+              <thead>
+                <tr id="eval-thead-row">
+                  <th>Controller</th>
+                  <th>Pax wait</th>
+                  <th>Amb delay</th>
+                  <th>Queue</th>
+                </tr>
+              </thead>
+              <tbody id="eval-tbody"></tbody>
+            </table>
+          </div>
+          <p id="eval-footnote" class="eval-footnote">Held-out evaluation artifacts from the repository; live KPIs above come directly from SUMO.</p>
+        </div>
+      </div>
+
+      <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-card glass">
+          <div class="loading-title">Loading 3D Indian City &amp; Traffic Assets…</div>
+          <div class="loading-track"><div id="loading-fill" class="loading-fill"></div></div>
+          <div id="loading-status" class="loading-status">Initializing network…</div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

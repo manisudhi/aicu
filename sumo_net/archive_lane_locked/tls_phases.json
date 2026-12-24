@@ -1,0 +1,872 @@
+{
+  "junctions": [
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6"
+  ],
+  "neighbors": {
+    "J1": {
+      "N": null,
+      "E": "J2",
+      "S": "J4",
+      "W": null
+    },
+    "J2": {
+      "N": null,
+      "E": "J3",
+      "S": "J5",
+      "W": "J1"
+    },
+    "J3": {
+      "N": null,
+      "E": null,
+      "S": "J6",
+      "W": "J2"
+    },
+    "J4": {
+      "N": "J1",
+      "E": "J5",
+      "S": null,
+      "W": null
+    },
+    "J5": {
+      "N": "J2",
+      "E": "J6",
+      "S": null,
+      "W": "J4"
+    },
+    "J6": {
+      "N": "J3",
+      "E": null,
+      "S": null,
+      "W": "J5"
+    }
+  },
+  "phase_names": {
+    "0": "EW_through_left",
+    "1": "NS_through_left",
+    "2": "EW_protected_right",
+    "3": "NS_protected_right"
+  },
+  "tls": {
+    "J1": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "J4_to_J1.240_0",
+          "to_lane": "J1_to_W1_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "J4_to_J1.240_0",
+          "to_lane": "J1_to_N1_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "J4_to_J1.240_1",
+          "to_lane": "J1_to_N1_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "J4_to_J1.240_2",
+          "to_lane": "J1_to_J2_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "J2_to_J1.240_0",
+          "to_lane": "J1_to_J4_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "J2_to_J1.240_0",
+          "to_lane": "J1_to_W1_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "J2_to_J1.240_1",
+          "to_lane": "J1_to_W1_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "J2_to_J1.240_2",
+          "to_lane": "J1_to_N1_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "N1_to_J1.240_0",
+          "to_lane": "J1_to_J2_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "N1_to_J1.240_0",
+          "to_lane": "J1_to_J4_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "N1_to_J1.240_1",
+          "to_lane": "J1_to_J4_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "N1_to_J1.240_2",
+          "to_lane": "J1_to_W1_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "W1_to_J1.240_0",
+          "to_lane": "J1_to_N1_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "W1_to_J1.240_0",
+          "to_lane": "J1_to_J2_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "W1_to_J1.240_1",
+          "to_lane": "J1_to_J2_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "W1_to_J1.240_2",
+          "to_lane": "J1_to_J4_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    },
+    "J2": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "J5_to_J2.240_0",
+          "to_lane": "J2_to_J1_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "J5_to_J2.240_0",
+          "to_lane": "J2_to_N2_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "J5_to_J2.240_1",
+          "to_lane": "J2_to_N2_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "J5_to_J2.240_2",
+          "to_lane": "J2_to_J3_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "J3_to_J2.240_0",
+          "to_lane": "J2_to_J5_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "J3_to_J2.240_0",
+          "to_lane": "J2_to_J1_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "J3_to_J2.240_1",
+          "to_lane": "J2_to_J1_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "J3_to_J2.240_2",
+          "to_lane": "J2_to_N2_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "N2_to_J2.240_0",
+          "to_lane": "J2_to_J3_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "N2_to_J2.240_0",
+          "to_lane": "J2_to_J5_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "N2_to_J2.240_1",
+          "to_lane": "J2_to_J5_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "N2_to_J2.240_2",
+          "to_lane": "J2_to_J1_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "J1_to_J2.240_0",
+          "to_lane": "J2_to_N2_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "J1_to_J2.240_0",
+          "to_lane": "J2_to_J3_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "J1_to_J2.240_1",
+          "to_lane": "J2_to_J3_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "J1_to_J2.240_2",
+          "to_lane": "J2_to_J5_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    },
+    "J3": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "J6_to_J3.240_0",
+          "to_lane": "J3_to_J2_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "J6_to_J3.240_0",
+          "to_lane": "J3_to_N3_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "J6_to_J3.240_1",
+          "to_lane": "J3_to_N3_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "J6_to_J3.240_2",
+          "to_lane": "J3_to_E3_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "E3_to_J3.240_0",
+          "to_lane": "J3_to_J6_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "E3_to_J3.240_0",
+          "to_lane": "J3_to_J2_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "E3_to_J3.240_1",
+          "to_lane": "J3_to_J2_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "E3_to_J3.240_2",
+          "to_lane": "J3_to_N3_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "N3_to_J3.240_0",
+          "to_lane": "J3_to_E3_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "N3_to_J3.240_0",
+          "to_lane": "J3_to_J6_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "N3_to_J3.240_1",
+          "to_lane": "J3_to_J6_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "N3_to_J3.240_2",
+          "to_lane": "J3_to_J2_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "J2_to_J3.240_0",
+          "to_lane": "J3_to_N3_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "J2_to_J3.240_0",
+          "to_lane": "J3_to_E3_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "J2_to_J3.240_1",
+          "to_lane": "J3_to_E3_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "J2_to_J3.240_2",
+          "to_lane": "J3_to_J6_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    },
+    "J4": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "S4_to_J4.240_0",
+          "to_lane": "J4_to_W4_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "S4_to_J4.240_0",
+          "to_lane": "J4_to_J1_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "S4_to_J4.240_1",
+          "to_lane": "J4_to_J1_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "S4_to_J4.240_2",
+          "to_lane": "J4_to_J5_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "J5_to_J4.240_0",
+          "to_lane": "J4_to_S4_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "J5_to_J4.240_0",
+          "to_lane": "J4_to_W4_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "J5_to_J4.240_1",
+          "to_lane": "J4_to_W4_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "J5_to_J4.240_2",
+          "to_lane": "J4_to_J1_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "J1_to_J4.240_0",
+          "to_lane": "J4_to_J5_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "J1_to_J4.240_0",
+          "to_lane": "J4_to_S4_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "J1_to_J4.240_1",
+          "to_lane": "J4_to_S4_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "J1_to_J4.240_2",
+          "to_lane": "J4_to_W4_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "W4_to_J4.240_0",
+          "to_lane": "J4_to_J1_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "W4_to_J4.240_0",
+          "to_lane": "J4_to_J5_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "W4_to_J4.240_1",
+          "to_lane": "J4_to_J5_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "W4_to_J4.240_2",
+          "to_lane": "J4_to_S4_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    },
+    "J5": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "S5_to_J5.240_0",
+          "to_lane": "J5_to_J4_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "S5_to_J5.240_0",
+          "to_lane": "J5_to_J2_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "S5_to_J5.240_1",
+          "to_lane": "J5_to_J2_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "S5_to_J5.240_2",
+          "to_lane": "J5_to_J6_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "J6_to_J5.240_0",
+          "to_lane": "J5_to_S5_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "J6_to_J5.240_0",
+          "to_lane": "J5_to_J4_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "J6_to_J5.240_1",
+          "to_lane": "J5_to_J4_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "J6_to_J5.240_2",
+          "to_lane": "J5_to_J2_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "J2_to_J5.240_0",
+          "to_lane": "J5_to_J6_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "J2_to_J5.240_0",
+          "to_lane": "J5_to_S5_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "J2_to_J5.240_1",
+          "to_lane": "J5_to_S5_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "J2_to_J5.240_2",
+          "to_lane": "J5_to_J4_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "J4_to_J5.240_0",
+          "to_lane": "J5_to_J2_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "J4_to_J5.240_0",
+          "to_lane": "J5_to_J6_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "J4_to_J5.240_1",
+          "to_lane": "J5_to_J6_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "J4_to_J5.240_2",
+          "to_lane": "J5_to_S5_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    },
+    "J6": {
+      "num_links": 16,
+      "green_states": {
+        "0": "rrrrGGGrrrrrGGGr",
+        "1": "GGGrrrrrGGGrrrrr",
+        "2": "rrrrrrrGrrrrrrrG",
+        "3": "rrrGrrrrrrrGrrrr"
+      },
+      "yellow_states": {
+        "0": "rrrryyyrrrrryyyr",
+        "1": "yyyrrrrryyyrrrrr",
+        "2": "rrrrrrryrrrrrrry",
+        "3": "rrryrrrrrrryrrrr"
+      },
+      "all_red": "rrrrrrrrrrrrrrrr",
+      "sumo_phase_indices": {
+        "0": 0,
+        "1": 3,
+        "2": 6,
+        "3": 9
+      },
+      "links": [
+        {
+          "index": 0,
+          "from_lane": "S6_to_J6.240_0",
+          "to_lane": "J6_to_J5_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 1,
+          "from_lane": "S6_to_J6.240_0",
+          "to_lane": "J6_to_J3_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 2,
+          "from_lane": "S6_to_J6.240_1",
+          "to_lane": "J6_to_J3_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 3,
+          "from_lane": "S6_to_J6.240_2",
+          "to_lane": "J6_to_E6_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 4,
+          "from_lane": "E6_to_J6.240_0",
+          "to_lane": "J6_to_S6_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 5,
+          "from_lane": "E6_to_J6.240_0",
+          "to_lane": "J6_to_J5_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 6,
+          "from_lane": "E6_to_J6.240_1",
+          "to_lane": "J6_to_J5_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 7,
+          "from_lane": "E6_to_J6.240_2",
+          "to_lane": "J6_to_J3_1",
+          "direction": "r",
+          "axis": "EW"
+        },
+        {
+          "index": 8,
+          "from_lane": "J3_to_J6.240_0",
+          "to_lane": "J6_to_E6_0",
+          "direction": "l",
+          "axis": "NS"
+        },
+        {
+          "index": 9,
+          "from_lane": "J3_to_J6.240_0",
+          "to_lane": "J6_to_S6_0",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 10,
+          "from_lane": "J3_to_J6.240_1",
+          "to_lane": "J6_to_S6_1",
+          "direction": "s",
+          "axis": "NS"
+        },
+        {
+          "index": 11,
+          "from_lane": "J3_to_J6.240_2",
+          "to_lane": "J6_to_J5_1",
+          "direction": "r",
+          "axis": "NS"
+        },
+        {
+          "index": 12,
+          "from_lane": "J5_to_J6.240_0",
+          "to_lane": "J6_to_J3_0",
+          "direction": "l",
+          "axis": "EW"
+        },
+        {
+          "index": 13,
+          "from_lane": "J5_to_J6.240_0",
+          "to_lane": "J6_to_E6_0",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 14,
+          "from_lane": "J5_to_J6.240_1",
+          "to_lane": "J6_to_E6_1",
+          "direction": "s",
+          "axis": "EW"
+        },
+        {
+          "index": 15,
+          "from_lane": "J5_to_J6.240_2",
+          "to_lane": "J6_to_S6_1",
+          "direction": "r",
+          "axis": "EW"
+        }
+      ]
+    }
+  }
+}

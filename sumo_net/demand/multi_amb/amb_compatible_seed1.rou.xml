@@ -1,0 +1,345 @@
+<routes>
+    <vType id="two_wheeler" vClass="motorcycle" guiShape="motorcycle" length="2.0" width="0.75" accel="2.8" decel="4.5" minGap="0.8" maxSpeed="13.89" sigma="0.5" laneChangeModel="SL2015" latAlignment="nice" minGapLat="0.3" maxSpeedLat="1.5" lcSublane="1.3" lcSpeedGain="1.8" lcCooperative="0.8" lcKeepRight="0" color="0.2,0.8,0.9">
+        <param key="passengers" value="1.2"/>
+    </vType>
+    <vType id="auto_rickshaw" vClass="passenger" guiShape="passenger/hatchback" length="2.7" width="1.35" accel="1.8" decel="3.5" minGap="1.0" maxSpeed="11.11" sigma="0.5" laneChangeModel="SL2015" latAlignment="nice" minGapLat="0.4" maxSpeedLat="1.2" lcSublane="1.1" lcSpeedGain="1.4" lcCooperative="0.9" lcKeepRight="0" color="1.0,0.85,0.0">
+        <param key="passengers" value="2.5"/>
+    </vType>
+    <vType id="car" vClass="passenger" guiShape="passenger" length="4.2" width="1.75" accel="2.4" decel="4.5" minGap="1.5" maxSpeed="13.89" sigma="0.4" laneChangeModel="SL2015" latAlignment="center" minGapLat="0.45" maxSpeedLat="1.0" lcSublane="1.0" lcSpeedGain="1.2" lcCooperative="1.0" lcKeepRight="0" color="0.2,0.5,0.95">
+        <param key="passengers" value="2.0"/>
+    </vType>
+    <vType id="bus" vClass="bus" guiShape="bus" length="10.5" width="2.45" accel="1.1" decel="3.0" minGap="2.2" maxSpeed="11.11" sigma="0.4" laneChangeModel="SL2015" latAlignment="center" minGapLat="0.55" maxSpeedLat="0.7" lcSublane="0.4" lcPushy="0.1" lcCooperative="0.8" lcKeepRight="0" color="0.9,0.4,0.1">
+        <param key="passengers" value="40"/>
+    </vType>
+    <vType id="ambulance" vClass="emergency" guiShape="emergency" length="5.0" width="1.95" accel="2.8" decel="4.5" minGap="1.5" maxSpeed="16.67" sigma="0.3" laneChangeModel="SL2015" latAlignment="center" minGapLat="0.35" maxSpeedLat="1.6" lcSublane="1.5" lcSpeedGain="2.0" lcCooperative="1.0" lcKeepRight="0" color="1.0,0.1,0.1">
+        <param key="passengers" value="1.0"/>
+        <param key="has.bluelight.device" value="false"/>
+    </vType>
+    <vehicle id="amb_compatible_s1_bg_0" type="auto_rickshaw" depart="0.50" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_1" type="car" depart="2.79" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_2" type="two_wheeler" depart="5.08" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_3" type="two_wheeler" depart="7.62" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_4" type="car" depart="8.12" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_5" type="two_wheeler" depart="13.72" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_6" type="auto_rickshaw" depart="13.85" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J5 J2_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_7" type="car" depart="20.51" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_8" type="auto_rickshaw" depart="20.68" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_9" type="car" depart="27.64" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_10" type="two_wheeler" depart="28.51" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J5 J6_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_w_1_0" type="ambulance" depart="30.00" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_e_1_0" type="ambulance" depart="30.50" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_11" type="car" depart="34.48" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_12" type="auto_rickshaw" depart="45.99" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_13" type="car" depart="47.55" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_14" type="two_wheeler" depart="64.65" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J5 J2_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_15" type="car" depart="67.81" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_16" type="auto_rickshaw" depart="74.04" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_17" type="two_wheeler" depart="78.50" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_18" type="bus" depart="84.91" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_19" type="car" depart="86.61" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_20" type="car" depart="89.81" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_21" type="two_wheeler" depart="90.71" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J5 J2_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_w_1_1" type="ambulance" depart="95.00" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_22" type="two_wheeler" depart="95.19" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J2 J5_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_e_1_1" type="ambulance" depart="95.50" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_23" type="two_wheeler" depart="97.16" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_24" type="car" depart="97.41" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_25" type="auto_rickshaw" depart="98.09" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J5 J2_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_26" type="bus" depart="100.07" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J2 J5_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_27" type="car" depart="103.14" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_28" type="car" depart="104.52" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_29" type="two_wheeler" depart="108.24" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_30" type="car" depart="109.17" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_31" type="bus" depart="109.27" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_32" type="two_wheeler" depart="110.51" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_33" type="bus" depart="118.08" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_34" type="auto_rickshaw" depart="118.88" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_35" type="auto_rickshaw" depart="119.69" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_36" type="two_wheeler" depart="121.83" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_37" type="car" depart="125.56" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_38" type="bus" depart="128.26" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J2 J5_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_39" type="car" depart="129.67" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_40" type="two_wheeler" depart="136.78" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_41" type="car" depart="136.92" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_42" type="car" depart="138.30" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_43" type="bus" depart="139.46" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_44" type="car" depart="143.14" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J5 J6_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_45" type="auto_rickshaw" depart="151.44" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_46" type="auto_rickshaw" depart="151.54" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_47" type="auto_rickshaw" depart="154.50" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_48" type="car" depart="157.73" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_49" type="car" depart="158.31" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_50" type="car" depart="161.49" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_51" type="car" depart="163.21" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_w_1_2" type="ambulance" depart="165.00" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_e_1_2" type="ambulance" depart="165.50" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_52" type="two_wheeler" depart="165.56" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_53" type="car" depart="169.02" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_54" type="two_wheeler" depart="172.03" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J5 J6_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_55" type="bus" depart="176.62" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_56" type="two_wheeler" depart="177.05" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_57" type="two_wheeler" depart="180.71" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_58" type="auto_rickshaw" depart="181.43" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_59" type="two_wheeler" depart="192.20" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J5 J6_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_60" type="car" depart="192.34" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_61" type="two_wheeler" depart="192.45" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_62" type="two_wheeler" depart="194.00" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_63" type="two_wheeler" depart="194.89" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_64" type="two_wheeler" depart="196.87" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_65" type="auto_rickshaw" depart="203.31" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_66" type="two_wheeler" depart="207.91" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_67" type="auto_rickshaw" depart="208.59" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_68" type="auto_rickshaw" depart="221.11" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_69" type="two_wheeler" depart="222.45" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_70" type="auto_rickshaw" depart="224.95" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_71" type="two_wheeler" depart="225.05" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_72" type="bus" depart="225.95" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_73" type="car" depart="226.05" departLane="best" departSpeed="max">
+        <route edges="S5_to_J5 S5_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_74" type="auto_rickshaw" depart="230.13" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_75" type="auto_rickshaw" depart="230.95" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_76" type="two_wheeler" depart="233.56" departLane="best" departSpeed="max">
+        <route edges="N1_to_J1 N1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_77" type="two_wheeler" depart="241.70" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_78" type="two_wheeler" depart="242.14" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_79" type="car" depart="243.95" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_80" type="auto_rickshaw" depart="245.45" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_81" type="two_wheeler" depart="247.47" departLane="best" departSpeed="max">
+        <route edges="S6_to_J6 S6_to_J6.240 J6_to_J3 J6_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_82" type="two_wheeler" depart="248.09" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_S4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_83" type="two_wheeler" depart="250.25" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_84" type="two_wheeler" depart="250.82" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_85" type="two_wheeler" depart="251.96" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_86" type="car" depart="257.25" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_N3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_87" type="two_wheeler" depart="260.51" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_88" type="car" depart="260.64" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_89" type="car" depart="261.69" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_90" type="two_wheeler" depart="265.13" departLane="best" departSpeed="max">
+        <route edges="E6_to_J6 E6_to_J6.240 J6_to_J5 J6_to_J5.240 J5_to_J4 J5_to_J4.240 J4_to_W4"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_91" type="two_wheeler" depart="268.00" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_92" type="two_wheeler" depart="273.18" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_93" type="two_wheeler" depart="274.00" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_J6 J3_to_J6.240 J6_to_E6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_94" type="auto_rickshaw" depart="274.77" departLane="best" departSpeed="max">
+        <route edges="W4_to_J4 W4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_J6 J5_to_J6.240 J6_to_S6"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_95" type="bus" depart="276.66" departLane="best" departSpeed="max">
+        <route edges="N3_to_J3 N3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_96" type="auto_rickshaw" depart="282.97" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_97" type="car" depart="287.80" departLane="best" departSpeed="max">
+        <route edges="W1_to_J1 W1_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_N2"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_98" type="two_wheeler" depart="294.10" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_J2 J1_to_J2.240 J2_to_J3 J2_to_J3.240 J3_to_E3"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_99" type="two_wheeler" depart="294.27" departLane="best" departSpeed="max">
+        <route edges="E3_to_J3 E3_to_J3.240 J3_to_J2 J3_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_N1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_100" type="bus" depart="295.86" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J1 J4_to_J1.240 J1_to_W1"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_101" type="auto_rickshaw" depart="296.55" departLane="best" departSpeed="max">
+        <route edges="S4_to_J4 S4_to_J4.240 J4_to_J5 J4_to_J5.240 J5_to_S5"/>
+    </vehicle>
+    <vehicle id="amb_compatible_s1_bg_102" type="two_wheeler" depart="296.98" departLane="best" departSpeed="max">
+        <route edges="N2_to_J2 N2_to_J2.240 J2_to_J1 J2_to_J1.240 J1_to_J4 J1_to_J4.240 J4_to_W4"/>
+    </vehicle>
+</routes>

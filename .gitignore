@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+node_modules/
+frontend/dist/
+sumo_net/tmp/
+*.log
+tripinfo*.xml
+.DS_Store
+Thumbs.db
+.env
+checkpoints/**/*resume*

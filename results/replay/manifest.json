@@ -1,0 +1,33 @@
+{
+  "scenario": "ambulance_frequent",
+  "seed": 100,
+  "split": "test",
+  "horizon": 300,
+  "file": "comparison.json.gz",
+  "size_bytes": 225010,
+  "frame_count": 301,
+  "route_file": "sumo_net/demand/test/ambulance_frequent_seed100.rou.xml",
+  "route_sha256": "6896ed07cbbfea678aa31a483a76b5e5cd08ce9480f28d11497d4cca1f24de5d",
+  "fixed_summary": {
+    "avg_passenger_wait": 55.0128,
+    "ambulance_delay": 39.252,
+    "corridor_time": 89.5253,
+    "avg_queue": 18.4,
+    "max_queue": 41,
+    "queue": 41,
+    "throughput": 64,
+    "backlog": 0,
+    "teleports": 0
+  },
+  "mappo_summary": {
+    "avg_passenger_wait": 41.9866,
+    "ambulance_delay": 14.453,
+    "corridor_time": 75.4587,
+    "avg_queue": 15.38,
+    "max_queue": 34,
+    "queue": 27,
+    "throughput": 66,
+    "backlog": 0,
+    "teleports": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "green_durations": [
+    25,
+    20,
+    10,
+    10
+  ],
+  "offsets": {
+    "J1": 0,
+    "J2": 20,
+    "J3": 40,
+    "J4": 10,
+    "J5": 30,
+    "J6": 50
+  },
+  "offset_step_sec": 20,
+  "tuned_on": {
+    "split": "train",
+    "scenarios": [
+      "mixed",
+      "rush_asymmetric"
+    ],
+    "seed": 0,
+    "horizon_sec": 600
+  },
+  "mean_avg_passenger_wait": 83.0167
+}

@@ -1,0 +1,177 @@
+{
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "id": 20,
+      "name": "Two compatible EW ambulance movements",
+      "category": "ambulance",
+      "setup": "J2 W->E through + E->W through from SUMO net",
+      "expected": "SUMO foes permits same phase 0",
+      "actual": "Compatible EW through verified (phase=0, links=(13, 14)/(5, 6))",
+      "status": "PASS",
+      "duration_sec": 0.0
+    },
+    {
+      "id": 21,
+      "name": "Two conflicting ambulance movements",
+      "category": "ambulance",
+      "setup": "J2 W->E through vs S->W left from SUMO net",
+      "expected": "SUMO foes marks movements incompatible",
+      "actual": "Conflict detected cleanly: W->E (p0) vs S->W (p1)",
+      "status": "PASS",
+      "duration_sec": 0.0
+    },
+    {
+      "id": 28,
+      "name": "Registry lifecycle & disappearance cleanup",
+      "category": "ambulance",
+      "setup": "Synthetic ambulance inserted, duplicated, moved J2->J3, then removed",
+      "expected": "Zero duplicates, clean removal",
+      "actual": "Discovery, dedup, junction transition, and removal verified",
+      "status": "PASS",
+      "duration_sec": 0.0
+    },
+    {
+      "id": 22,
+      "name": "3+ simultaneous ambulances & immediate handoff",
+      "category": "ambulance",
+      "setup": "W, E, and N ambulances at J2 simultaneously, then W/E clear",
+      "expected": "W+E grouped, N retained and immediately served",
+      "actual": "Compatible pair grouped (a_w,a_e), a_n queued, then served immediately on clear",
+      "status": "PASS",
+      "duration_sec": 0.0
+    },
+    {
+      "id": 33,
+      "name": "Preemption timeout, safe release & reset",
+      "category": "ambulance",
+      "setup": "Hold ambulance at J1 past max_hold=20s then reset",
+      "expected": "Timeout releases + cooldown + clean reset",
+      "actual": "max_hold released safely into NORMAL_CONTROL cooldown; reset restored IDLE",
+      "status": "PASS",
+      "duration_sec": 0.0
+    },
+    {
+      "id": 42,
+      "name": "v2 observation dims & missing-ambulance mask",
+      "category": "marl",
+      "setup": "2 ambulances on J2 W, 0 on J2 E",
+      "expected": "Exact count, 2nd ETA, mask=1 on W and 0 on E",
+      "actual": "OBS_DIM_V2=131, STATE_DIM_V2=800, zero+mask verified",
+      "status": "PASS",
+      "duration_sec": 0.001
+    },
+    {
+      "id": 42,
+      "name": "Checkpoint obs_dim mismatch rejection",
+      "category": "marl",
+      "setup": "Feed 131-dim obs into 107-dim MARLController",
+      "expected": "Raises ValueError safely",
+      "actual": "v1 checkpoint loaded (OBS_DIM=107) and rejected incompatible v2 obs (131)",
+      "status": "PASS",
+      "duration_sec": 0.037
+    },
+    {
+      "id": 20,
+      "name": "SUMO amb_compatible (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_compatible seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=42.0s amb=2.7s grp=9 seq=0 blk=0 d2p=0.0s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 1.103
+    },
+    {
+      "id": 21,
+      "name": "SUMO amb_conflicting (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_conflicting seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=48.5s amb=7.7s grp=0 seq=7 blk=0 d2p=1.9s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 0.875
+    },
+    {
+      "id": 22,
+      "name": "SUMO amb_three_plus (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_three_plus seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=37.1s amb=6.3s grp=5 seq=6 blk=0 d2p=1.5s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 0.77
+    },
+    {
+      "id": 25,
+      "name": "SUMO amb_bus_blocked (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_bus_blocked seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=46.2s amb=5.7s grp=0 seq=0 blk=0 d2p=0.0s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 0.883
+    },
+    {
+      "id": 26,
+      "name": "SUMO amb_spillback (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_spillback seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=46.2s amb=2.3s grp=0 seq=0 blk=0 d2p=0.0s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 1.281
+    },
+    {
+      "id": 23,
+      "name": "SUMO amb_multi_junction (LiveEngine)",
+      "category": "multi_amb_sumo",
+      "setup": "240s SUMO run on amb_multi_junction seed=0 with LivePreemptionWrapper",
+      "expected": "0 signal conflicts, 0 teleports, valid diagnostics",
+      "actual": "pax=42.1s amb=6.3s grp=0 seq=18 blk=0 d2p=2.5s conflicts=0",
+      "status": "PASS",
+      "duration_sec": 0.966
+    },
+    {
+      "id": 38,
+      "name": "Live controller switching & mid-emergency reset",
+      "category": "integration",
+      "setup": "Switch across all 5 modes during amb_three_plus then reset",
+      "expected": "No exceptions, signal match 6/6, zero stale registry state",
+      "actual": "Fixed->Actuated->MAPPO->Preempt->LiveEngine->Reset clean, signal match 6/6",
+      "status": "PASS",
+      "duration_sec": 0.381
+    },
+    {
+      "id": 1,
+      "name": "Traffic scenario: cars_light",
+      "category": "traffic",
+      "setup": "180s SUMO run on cars_light seed=0",
+      "expected": "Completes cleanly with 0 teleports",
+      "actual": "pax=24.3s amb=5.7s q=4.7 thru=15 tele=0",
+      "status": "PASS",
+      "duration_sec": 0.391
+    },
+    {
+      "id": 12,
+      "name": "Traffic scenario: spillback_stress",
+      "category": "traffic",
+      "setup": "180s SUMO run on spillback_stress seed=0",
+      "expected": "Completes cleanly with 0 teleports",
+      "actual": "pax=42.1s amb=6.0s q=20.6 thru=38 tele=0",
+      "status": "PASS",
+      "duration_sec": 0.706
+    },
+    {
+      "id": 3,
+      "name": "Traffic scenario: peak",
+      "category": "traffic",
+      "setup": "180s SUMO run on peak seed=0",
+      "expected": "Completes cleanly with 0 teleports",
+      "actual": "pax=44.7s amb=7.7s q=23.3 thru=53 tele=0",
+      "status": "PASS",
+      "duration_sec": 0.738
+    }
+  ]
+}

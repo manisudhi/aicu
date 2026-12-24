@@ -1,0 +1,602 @@
+{
+  "network": "sumo_net/grid_2x3.net.xml",
+  "vtypes": "sumo_net/vtypes.add.xml",
+  "duration_sec": 1800,
+  "scenarios": [
+    "cars_light",
+    "mixed",
+    "rush_asymmetric",
+    "spillback_stress",
+    "ambulance_frequent"
+  ],
+  "train_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "test_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "files": {
+    "train": {
+      "cars_light": {
+        "0": {
+          "path": "sumo_net/demand/train/cars_light_seed0.rou.xml",
+          "counts": {
+            "two_wheeler": 45,
+            "auto_rickshaw": 20,
+            "car": 361,
+            "bus": 19,
+            "ambulance": 8
+          },
+          "total": 453
+        },
+        "1": {
+          "path": "sumo_net/demand/train/cars_light_seed1.rou.xml",
+          "counts": {
+            "two_wheeler": 31,
+            "auto_rickshaw": 28,
+            "car": 354,
+            "bus": 17,
+            "ambulance": 14
+          },
+          "total": 444
+        },
+        "2": {
+          "path": "sumo_net/demand/train/cars_light_seed2.rou.xml",
+          "counts": {
+            "two_wheeler": 29,
+            "auto_rickshaw": 32,
+            "car": 362,
+            "bus": 18,
+            "ambulance": 16
+          },
+          "total": 457
+        },
+        "3": {
+          "path": "sumo_net/demand/train/cars_light_seed3.rou.xml",
+          "counts": {
+            "two_wheeler": 36,
+            "auto_rickshaw": 22,
+            "car": 388,
+            "bus": 18,
+            "ambulance": 13
+          },
+          "total": 477
+        },
+        "4": {
+          "path": "sumo_net/demand/train/cars_light_seed4.rou.xml",
+          "counts": {
+            "two_wheeler": 32,
+            "auto_rickshaw": 19,
+            "car": 384,
+            "bus": 17,
+            "ambulance": 12
+          },
+          "total": 464
+        }
+      },
+      "mixed": {
+        "0": {
+          "path": "sumo_net/demand/train/mixed_seed0.rou.xml",
+          "counts": {
+            "two_wheeler": 406,
+            "auto_rickshaw": 170,
+            "car": 262,
+            "bus": 72,
+            "ambulance": 9
+          },
+          "total": 919
+        },
+        "1": {
+          "path": "sumo_net/demand/train/mixed_seed1.rou.xml",
+          "counts": {
+            "two_wheeler": 416,
+            "auto_rickshaw": 188,
+            "car": 242,
+            "bus": 72,
+            "ambulance": 15
+          },
+          "total": 933
+        },
+        "2": {
+          "path": "sumo_net/demand/train/mixed_seed2.rou.xml",
+          "counts": {
+            "two_wheeler": 377,
+            "auto_rickshaw": 182,
+            "car": 259,
+            "bus": 70,
+            "ambulance": 22
+          },
+          "total": 910
+        },
+        "3": {
+          "path": "sumo_net/demand/train/mixed_seed3.rou.xml",
+          "counts": {
+            "two_wheeler": 401,
+            "auto_rickshaw": 186,
+            "car": 224,
+            "bus": 76,
+            "ambulance": 17
+          },
+          "total": 904
+        },
+        "4": {
+          "path": "sumo_net/demand/train/mixed_seed4.rou.xml",
+          "counts": {
+            "two_wheeler": 385,
+            "auto_rickshaw": 165,
+            "car": 225,
+            "bus": 73,
+            "ambulance": 10
+          },
+          "total": 858
+        }
+      },
+      "rush_asymmetric": {
+        "0": {
+          "path": "sumo_net/demand/train/rush_asymmetric_seed0.rou.xml",
+          "counts": {
+            "two_wheeler": 512,
+            "auto_rickshaw": 256,
+            "car": 299,
+            "bus": 98,
+            "ambulance": 16
+          },
+          "total": 1181
+        },
+        "1": {
+          "path": "sumo_net/demand/train/rush_asymmetric_seed1.rou.xml",
+          "counts": {
+            "two_wheeler": 505,
+            "auto_rickshaw": 236,
+            "car": 274,
+            "bus": 87,
+            "ambulance": 19
+          },
+          "total": 1121
+        },
+        "2": {
+          "path": "sumo_net/demand/train/rush_asymmetric_seed2.rou.xml",
+          "counts": {
+            "two_wheeler": 499,
+            "auto_rickshaw": 293,
+            "car": 288,
+            "bus": 102,
+            "ambulance": 15
+          },
+          "total": 1197
+        },
+        "3": {
+          "path": "sumo_net/demand/train/rush_asymmetric_seed3.rou.xml",
+          "counts": {
+            "two_wheeler": 507,
+            "auto_rickshaw": 283,
+            "car": 270,
+            "bus": 107,
+            "ambulance": 17
+          },
+          "total": 1184
+        },
+        "4": {
+          "path": "sumo_net/demand/train/rush_asymmetric_seed4.rou.xml",
+          "counts": {
+            "two_wheeler": 577,
+            "auto_rickshaw": 292,
+            "car": 281,
+            "bus": 106,
+            "ambulance": 28
+          },
+          "total": 1284
+        }
+      },
+      "spillback_stress": {
+        "0": {
+          "path": "sumo_net/demand/train/spillback_stress_seed0.rou.xml",
+          "counts": {
+            "two_wheeler": 652,
+            "auto_rickshaw": 336,
+            "car": 380,
+            "bus": 143,
+            "ambulance": 35
+          },
+          "total": 1546
+        },
+        "1": {
+          "path": "sumo_net/demand/train/spillback_stress_seed1.rou.xml",
+          "counts": {
+            "two_wheeler": 634,
+            "auto_rickshaw": 333,
+            "car": 354,
+            "bus": 139,
+            "ambulance": 39
+          },
+          "total": 1499
+        },
+        "2": {
+          "path": "sumo_net/demand/train/spillback_stress_seed2.rou.xml",
+          "counts": {
+            "two_wheeler": 603,
+            "auto_rickshaw": 326,
+            "car": 347,
+            "bus": 149,
+            "ambulance": 25
+          },
+          "total": 1450
+        },
+        "3": {
+          "path": "sumo_net/demand/train/spillback_stress_seed3.rou.xml",
+          "counts": {
+            "two_wheeler": 611,
+            "auto_rickshaw": 313,
+            "car": 375,
+            "bus": 135,
+            "ambulance": 31
+          },
+          "total": 1465
+        },
+        "4": {
+          "path": "sumo_net/demand/train/spillback_stress_seed4.rou.xml",
+          "counts": {
+            "two_wheeler": 581,
+            "auto_rickshaw": 350,
+            "car": 378,
+            "bus": 134,
+            "ambulance": 29
+          },
+          "total": 1472
+        }
+      },
+      "ambulance_frequent": {
+        "0": {
+          "path": "sumo_net/demand/train/ambulance_frequent_seed0.rou.xml",
+          "counts": {
+            "two_wheeler": 411,
+            "auto_rickshaw": 207,
+            "car": 250,
+            "bus": 65,
+            "ambulance": 84
+          },
+          "total": 1017
+        },
+        "1": {
+          "path": "sumo_net/demand/train/ambulance_frequent_seed1.rou.xml",
+          "counts": {
+            "two_wheeler": 380,
+            "auto_rickshaw": 207,
+            "car": 234,
+            "bus": 65,
+            "ambulance": 73
+          },
+          "total": 959
+        },
+        "2": {
+          "path": "sumo_net/demand/train/ambulance_frequent_seed2.rou.xml",
+          "counts": {
+            "two_wheeler": 373,
+            "auto_rickshaw": 199,
+            "car": 234,
+            "bus": 66,
+            "ambulance": 82
+          },
+          "total": 954
+        },
+        "3": {
+          "path": "sumo_net/demand/train/ambulance_frequent_seed3.rou.xml",
+          "counts": {
+            "two_wheeler": 374,
+            "auto_rickshaw": 219,
+            "car": 237,
+            "bus": 58,
+            "ambulance": 87
+          },
+          "total": 975
+        },
+        "4": {
+          "path": "sumo_net/demand/train/ambulance_frequent_seed4.rou.xml",
+          "counts": {
+            "two_wheeler": 376,
+            "auto_rickshaw": 216,
+            "car": 236,
+            "bus": 88,
+            "ambulance": 77
+          },
+          "total": 993
+        }
+      }
+    },
+    "test": {
+      "cars_light": {
+        "100": {
+          "path": "sumo_net/demand/test/cars_light_seed100.rou.xml",
+          "counts": {
+            "two_wheeler": 29,
+            "auto_rickshaw": 25,
+            "car": 367,
+            "bus": 17,
+            "ambulance": 12
+          },
+          "total": 450
+        },
+        "101": {
+          "path": "sumo_net/demand/test/cars_light_seed101.rou.xml",
+          "counts": {
+            "two_wheeler": 39,
+            "auto_rickshaw": 28,
+            "car": 344,
+            "bus": 13,
+            "ambulance": 16
+          },
+          "total": 440
+        },
+        "102": {
+          "path": "sumo_net/demand/test/cars_light_seed102.rou.xml",
+          "counts": {
+            "two_wheeler": 34,
+            "auto_rickshaw": 24,
+            "car": 383,
+            "bus": 15,
+            "ambulance": 17
+          },
+          "total": 473
+        },
+        "103": {
+          "path": "sumo_net/demand/test/cars_light_seed103.rou.xml",
+          "counts": {
+            "two_wheeler": 42,
+            "auto_rickshaw": 23,
+            "car": 364,
+            "bus": 16,
+            "ambulance": 14
+          },
+          "total": 459
+        },
+        "104": {
+          "path": "sumo_net/demand/test/cars_light_seed104.rou.xml",
+          "counts": {
+            "two_wheeler": 48,
+            "auto_rickshaw": 20,
+            "car": 358,
+            "bus": 15,
+            "ambulance": 22
+          },
+          "total": 463
+        }
+      },
+      "mixed": {
+        "100": {
+          "path": "sumo_net/demand/test/mixed_seed100.rou.xml",
+          "counts": {
+            "two_wheeler": 371,
+            "auto_rickshaw": 182,
+            "car": 209,
+            "bus": 79,
+            "ambulance": 19
+          },
+          "total": 860
+        },
+        "101": {
+          "path": "sumo_net/demand/test/mixed_seed101.rou.xml",
+          "counts": {
+            "two_wheeler": 397,
+            "auto_rickshaw": 168,
+            "car": 221,
+            "bus": 64,
+            "ambulance": 17
+          },
+          "total": 867
+        },
+        "102": {
+          "path": "sumo_net/demand/test/mixed_seed102.rou.xml",
+          "counts": {
+            "two_wheeler": 381,
+            "auto_rickshaw": 194,
+            "car": 246,
+            "bus": 71,
+            "ambulance": 16
+          },
+          "total": 908
+        },
+        "103": {
+          "path": "sumo_net/demand/test/mixed_seed103.rou.xml",
+          "counts": {
+            "two_wheeler": 403,
+            "auto_rickshaw": 188,
+            "car": 252,
+            "bus": 72,
+            "ambulance": 20
+          },
+          "total": 935
+        },
+        "104": {
+          "path": "sumo_net/demand/test/mixed_seed104.rou.xml",
+          "counts": {
+            "two_wheeler": 380,
+            "auto_rickshaw": 176,
+            "car": 228,
+            "bus": 81,
+            "ambulance": 26
+          },
+          "total": 891
+        }
+      },
+      "rush_asymmetric": {
+        "100": {
+          "path": "sumo_net/demand/test/rush_asymmetric_seed100.rou.xml",
+          "counts": {
+            "two_wheeler": 556,
+            "auto_rickshaw": 238,
+            "car": 282,
+            "bus": 95,
+            "ambulance": 28
+          },
+          "total": 1199
+        },
+        "101": {
+          "path": "sumo_net/demand/test/rush_asymmetric_seed101.rou.xml",
+          "counts": {
+            "two_wheeler": 514,
+            "auto_rickshaw": 254,
+            "car": 273,
+            "bus": 110,
+            "ambulance": 30
+          },
+          "total": 1181
+        },
+        "102": {
+          "path": "sumo_net/demand/test/rush_asymmetric_seed102.rou.xml",
+          "counts": {
+            "two_wheeler": 501,
+            "auto_rickshaw": 259,
+            "car": 278,
+            "bus": 100,
+            "ambulance": 25
+          },
+          "total": 1163
+        },
+        "103": {
+          "path": "sumo_net/demand/test/rush_asymmetric_seed103.rou.xml",
+          "counts": {
+            "two_wheeler": 533,
+            "auto_rickshaw": 240,
+            "car": 306,
+            "bus": 98,
+            "ambulance": 32
+          },
+          "total": 1209
+        },
+        "104": {
+          "path": "sumo_net/demand/test/rush_asymmetric_seed104.rou.xml",
+          "counts": {
+            "two_wheeler": 574,
+            "auto_rickshaw": 259,
+            "car": 283,
+            "bus": 80,
+            "ambulance": 21
+          },
+          "total": 1217
+        }
+      },
+      "spillback_stress": {
+        "100": {
+          "path": "sumo_net/demand/test/spillback_stress_seed100.rou.xml",
+          "counts": {
+            "two_wheeler": 647,
+            "auto_rickshaw": 324,
+            "car": 350,
+            "bus": 163,
+            "ambulance": 39
+          },
+          "total": 1523
+        },
+        "101": {
+          "path": "sumo_net/demand/test/spillback_stress_seed101.rou.xml",
+          "counts": {
+            "two_wheeler": 582,
+            "auto_rickshaw": 330,
+            "car": 369,
+            "bus": 122,
+            "ambulance": 22
+          },
+          "total": 1425
+        },
+        "102": {
+          "path": "sumo_net/demand/test/spillback_stress_seed102.rou.xml",
+          "counts": {
+            "two_wheeler": 659,
+            "auto_rickshaw": 362,
+            "car": 346,
+            "bus": 131,
+            "ambulance": 27
+          },
+          "total": 1525
+        },
+        "103": {
+          "path": "sumo_net/demand/test/spillback_stress_seed103.rou.xml",
+          "counts": {
+            "two_wheeler": 660,
+            "auto_rickshaw": 325,
+            "car": 364,
+            "bus": 133,
+            "ambulance": 32
+          },
+          "total": 1514
+        },
+        "104": {
+          "path": "sumo_net/demand/test/spillback_stress_seed104.rou.xml",
+          "counts": {
+            "two_wheeler": 632,
+            "auto_rickshaw": 328,
+            "car": 397,
+            "bus": 130,
+            "ambulance": 38
+          },
+          "total": 1525
+        }
+      },
+      "ambulance_frequent": {
+        "100": {
+          "path": "sumo_net/demand/test/ambulance_frequent_seed100.rou.xml",
+          "counts": {
+            "two_wheeler": 386,
+            "auto_rickshaw": 191,
+            "car": 252,
+            "bus": 63,
+            "ambulance": 75
+          },
+          "total": 967
+        },
+        "101": {
+          "path": "sumo_net/demand/test/ambulance_frequent_seed101.rou.xml",
+          "counts": {
+            "two_wheeler": 362,
+            "auto_rickshaw": 198,
+            "car": 255,
+            "bus": 71,
+            "ambulance": 85
+          },
+          "total": 971
+        },
+        "102": {
+          "path": "sumo_net/demand/test/ambulance_frequent_seed102.rou.xml",
+          "counts": {
+            "two_wheeler": 363,
+            "auto_rickshaw": 194,
+            "car": 245,
+            "bus": 52,
+            "ambulance": 81
+          },
+          "total": 935
+        },
+        "103": {
+          "path": "sumo_net/demand/test/ambulance_frequent_seed103.rou.xml",
+          "counts": {
+            "two_wheeler": 358,
+            "auto_rickshaw": 209,
+            "car": 273,
+            "bus": 82,
+            "ambulance": 58
+          },
+          "total": 980
+        },
+        "104": {
+          "path": "sumo_net/demand/test/ambulance_frequent_seed104.rou.xml",
+          "counts": {
+            "two_wheeler": 427,
+            "auto_rickshaw": 200,
+            "car": 241,
+            "bus": 70,
+            "ambulance": 94
+          },
+          "total": 1032
+        }
+      }
+    }
+  }
+}

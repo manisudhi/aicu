@@ -1,0 +1,21 @@
+<configuration>
+    <input>
+        <net-file value="grid_2x3.net.xml"/>
+        <route-files value="demand/train/mixed_seed0.rou.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="1800"/>
+        <step-length value="1.0"/>
+    </time>
+    <processing>
+        <lateral-resolution value="0.8"/>
+        <time-to-teleport value="-1"/>
+        <collision.action value="warn"/>
+        <ignore-route-errors value="false"/>
+    </processing>
+    <report>
+        <verbose value="false"/>
+        <no-step-log value="true"/>
+    </report>
+</configuration>

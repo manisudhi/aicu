@@ -1,0 +1,13 @@
+eclipse-sumo==1.29.0
+sumo-data==1.29.0
+libsumo==1.29.0
+traci==1.29.0
+sumolib==1.29.0
+numpy==2.5.5
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+websockets==17.4
+pydantic==2.14.4
+httpx==0.29.0
+torch==2.16.0
+matplotlib==3.11.2

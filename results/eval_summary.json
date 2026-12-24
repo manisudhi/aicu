@@ -1,0 +1,57 @@
+{
+  "split": "test",
+  "horizon": 1800,
+  "controllers": [
+    "fixed",
+    "actuated",
+    "maxpressure",
+    "ippo",
+    "ippo_coop",
+    "mappo",
+    "mappo_preempt"
+  ],
+  "scenarios": [
+    "cars_light",
+    "mixed",
+    "rush_asymmetric",
+    "spillback_stress",
+    "ambulance_frequent"
+  ],
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104
+  ],
+  "total_runs": 175,
+  "elapsed_sec": 156.92,
+  "demand_hashes": {
+    "cars_light:seed100": "60908d43842a9d1348954283b608258bf6274550deca5c3bbef730ba7fad9e7d",
+    "cars_light:seed101": "3cda508a6d36af47e6476b5b89f0c9f7cad52aef0e4d69c51ad5ef52b3f23ab4",
+    "cars_light:seed102": "6fc123dfa8fc5c036562800e191e3e205c5a89b60a40303b964e804ff9068ead",
+    "cars_light:seed103": "751fa16053edd771e76b26f995024c2511c9e4a7a0bbe2c70e1e070154e9e75c",
+    "cars_light:seed104": "5f218d018fa2cb2eefeba6009dbe3ae55514c38f62392f1228f8615ff2b9e408",
+    "mixed:seed100": "7e10c282d55bffd3a9b4278355e905a60b4c2b4e16e5636498c102a894437788",
+    "mixed:seed101": "712de9c2e3afecd0c655d30c53415d303b3e0a217a44955d49339720d636858a",
+    "mixed:seed102": "e3966ad8eed4e9edba8ab56f8c7eb7f468667223ff675a8c56b6c15f9eaed292",
+    "mixed:seed103": "0abf45f6b5b39015157aa3793a62f935207a572cb1b350c6f1b3a99b117b3e2d",
+    "mixed:seed104": "a5a3df199609d1356e3e2614e5f535fc01377ed683b844aa6ab4c8ad433927ba",
+    "rush_asymmetric:seed100": "2252c3c92c867e8e3f85590ba30b4f3cdb21d5244e2990e4ad993229d3915b43",
+    "rush_asymmetric:seed101": "e88f14cd681dff83b76b0d72df01173c264cfd406c35f9a7b2eeddff6caefa56",
+    "rush_asymmetric:seed102": "99456e7d496a4dfe4974b1c1a83bca27012d8b082a891a75a513708d7e8d0c6d",
+    "rush_asymmetric:seed103": "25332c552e924de8f2a9be156887b006ac8eee7b35b044b6c5e5fcdded43345b",
+    "rush_asymmetric:seed104": "743cb2f4e837cb33d1755b1682271676abaaedfbcae531d971cdd85b5110c8f8",
+    "spillback_stress:seed100": "b7b0d6e56dc59fab023e5fb51af9d084b42e14da15bd449c05a356efb7ea3bfc",
+    "spillback_stress:seed101": "8ffa1d37e16ce14907a503d8123fd7e79191ac99d18e1e74db14bf1097491634",
+    "spillback_stress:seed102": "ba603c78cb0f3940cf200faaa4ca9f31652e1734940e3f3febe4193731ede054",
+    "spillback_stress:seed103": "b84a1b9a8d1db4802a3c96d6714f22b944798aef097b5c830348ee268eab3e45",
+    "spillback_stress:seed104": "99d2920c5810a60c515cd8e2294ef2b81a31cd04c9ece2db0417d1fc4aba330b",
+    "ambulance_frequent:seed100": "6896ed07cbbfea678aa31a483a76b5e5cd08ce9480f28d11497d4cca1f24de5d",
+    "ambulance_frequent:seed101": "501901ebea7ec6a198b118c9acf33dceeb44bd362ee3935edd7bd580108fbb13",
+    "ambulance_frequent:seed102": "b4240ed4c487790867c4b8295118f4bd2bef59cc9b98c5944ffbb1b3e5d468a5",
+    "ambulance_frequent:seed103": "af6ccdbad1961e16a316ee1912638dbeb036b207359478dc96e2ca7e1c4f42eb",
+    "ambulance_frequent:seed104": "f40005bd2eb7448e12916124b101fc45b5fe67ff4cfb6393b239a199352c3e03"
+  },
+  "deadlocked_runs": []
+}

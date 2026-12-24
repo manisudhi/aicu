@@ -1,0 +1,63 @@
+{
+  "network": "sumo_net/grid_2x3.net.xml",
+  "duration_sec": 300,
+  "scenarios": [
+    "amb_compatible",
+    "amb_conflicting",
+    "amb_three_plus",
+    "amb_spillback",
+    "amb_bus_blocked",
+    "amb_multi_junction"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "files": {
+    "amb_compatible": {
+      "0": "sumo_net/demand/multi_amb/amb_compatible_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_compatible_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_compatible_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_compatible_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_compatible_seed4.rou.xml"
+    },
+    "amb_conflicting": {
+      "0": "sumo_net/demand/multi_amb/amb_conflicting_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_conflicting_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_conflicting_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_conflicting_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_conflicting_seed4.rou.xml"
+    },
+    "amb_three_plus": {
+      "0": "sumo_net/demand/multi_amb/amb_three_plus_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_three_plus_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_three_plus_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_three_plus_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_three_plus_seed4.rou.xml"
+    },
+    "amb_spillback": {
+      "0": "sumo_net/demand/multi_amb/amb_spillback_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_spillback_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_spillback_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_spillback_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_spillback_seed4.rou.xml"
+    },
+    "amb_bus_blocked": {
+      "0": "sumo_net/demand/multi_amb/amb_bus_blocked_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_bus_blocked_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_bus_blocked_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_bus_blocked_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_bus_blocked_seed4.rou.xml"
+    },
+    "amb_multi_junction": {
+      "0": "sumo_net/demand/multi_amb/amb_multi_junction_seed0.rou.xml",
+      "1": "sumo_net/demand/multi_amb/amb_multi_junction_seed1.rou.xml",
+      "2": "sumo_net/demand/multi_amb/amb_multi_junction_seed2.rou.xml",
+      "3": "sumo_net/demand/multi_amb/amb_multi_junction_seed3.rou.xml",
+      "4": "sumo_net/demand/multi_amb/amb_multi_junction_seed4.rou.xml"
+    }
+  }
+}

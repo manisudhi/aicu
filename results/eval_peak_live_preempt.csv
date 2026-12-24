@@ -1,0 +1,6 @@
+controller,scenario,seed,avg_passenger_wait,ambulance_delay,corridor_time,avg_queue,max_queue,throughput,backlog,teleports
+mappo_preempt_live,peak,0,74.6062,20.9255,97.9014,56.6622,97,1855,0,0
+mappo_preempt_live,peak,1,77.4994,15.8138,90.7603,65.445,130,1780,1,0
+mappo_preempt_live,peak,2,70.4225,31.8635,114.1503,54.4144,105,1831,0,0
+mappo_preempt_live,peak,3,76.5856,23.6442,104.2002,62.0361,105,1852,0,0
+mappo_preempt_live,peak,4,74.3694,21.2754,97.5263,57.1517,101,1839,0,0
