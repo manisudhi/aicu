@@ -240,11 +240,16 @@ def side(
                     sc_str = str(cmd["scenario"])
                     env.scenario = sc_str
                     state.scenario = sc_str
+                if cmd.get("freeze_static_spawns") and hasattr(env, "freeze_static_spawns"):
+                    env._spawns_frozen = False
+                    env.freeze_static_spawns()
+                if cmd.get("stop_all_spawns") and hasattr(env, "stop_all_spawns"):
+                    env.stop_all_spawns()
                 weather = cmd.get("weather")
                 if isinstance(weather, (list, tuple)) and len(weather) >= 2:
                     env.set_weather_profile(float(weather[0]), float(weather[1]))
                 spawns = cmd.get("spawns")
-                if isinstance(spawns, list) and spawns:
+                if isinstance(spawns, list) and spawns and not cmd.get("stop_all_spawns"):
                     env.apply_spawn_batch(spawns)
             elif cmd == "dispatch":
                 try:
@@ -631,7 +636,7 @@ async def compare(ws: WebSocket) -> None:
                     await _cleanup_workers(workers)
                     workers = []
                     cfg = new_cfg
-                    director.reset(cfg["scenario"], cfg["seed"], dynamic_mode=False)
+                    director.reset(cfg["scenario"], cfg["seed"], dynamic_mode=(cfg["scenario"] == "spillback_stress"))
                     queued_spawns.clear()
                     last_sim_time = 0.0
                     last_active_vehicles = 0
@@ -639,7 +644,7 @@ async def compare(ws: WebSocket) -> None:
                     continue
 
                 if cmd == "reset":
-                    director.reset(cfg["scenario"], cfg["seed"], dynamic_mode=False)
+                    director.reset(cfg["scenario"], cfg["seed"], dynamic_mode=(cfg["scenario"] == "spillback_stress"))
                     queued_spawns.clear()
                     last_sim_time = 0.0
                     last_active_vehicles = 0
@@ -700,6 +705,8 @@ async def compare(ws: WebSocket) -> None:
                 worker_cmd: dict[str, Any] = {
                     "cmd": "step",
                     "scenario": cfg["scenario"],
+                    "freeze_static_spawns": bool(director.dynamic_mode),
+                    "stop_all_spawns": director.spillback_stage in ("clearing", "cleared"),
                     "spawns": step_spawns,
                     "weather": [weather[0], weather[1]],
                 }

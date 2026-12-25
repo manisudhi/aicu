@@ -36,6 +36,10 @@ from backend.protocol import (
 )
 from backend.scenario_director import ALL_LIVE_SCENARIOS
 from backend.sim_process import SimManager
+from backend.v2_live import V2SimManager
+from env.v2_network import V2NetworkRegistry
+
+USE_V2_LIVE = os.environ.get("AICUXORA_V2", "0").strip() in ("1", "true", "yes")
 
 
 class _ClientHub:
@@ -234,7 +238,10 @@ async def _pump_frames() -> None:
                     "preempted_junctions": preempted,
                     "ambulances": latest_tick.get("ambulances", []),
                     "vehicles": latest_tick["vehicles"],
+                    "pedestrians": latest_tick.get("pedestrians", []),
+                    "pedestrian_crossings": latest_tick.get("pedestrian_crossings", {}),
                     "signals": latest_tick["signals"],
+                    "world_state_summary": latest_tick.get("world_state_summary"),
                     "kpis": latest_tick["kpis"],
                     "outgoing_occ": outgoing_occ,
                     "spillback_edges": spillback_edges,
@@ -255,8 +262,11 @@ async def _pump_frames() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_network_payload()
-    sim = SimManager(initial_scenario="peak", initial_seed=0, initial_controller="fixed")
+    if USE_V2_LIVE:
+        sim: Any = V2SimManager(initial_scenario="peak", initial_seed=0, initial_controller="maxpressure")
+    else:
+        get_network_payload()
+        sim = SimManager(initial_scenario="peak", initial_seed=0, initial_controller="fixed")
     sim.start()
     _state.sim = sim
     _state.pump_task = asyncio.create_task(_pump_frames())
@@ -293,6 +303,8 @@ async def get_health() -> dict[str, Any]:
 
 @app.get("/network")
 async def get_network() -> dict[str, Any]:
+    if USE_V2_LIVE:
+        return V2NetworkRegistry().export_viewer_network_payload()
     return get_network_payload()
 
 

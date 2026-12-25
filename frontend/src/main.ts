@@ -994,10 +994,16 @@ function applyScenarioFocusTarget(target: string | undefined): void {
 function updateScenarioBannerUi(banner?: ScenarioDirectorInfo): void {
   if (!banner || !banner.title) {
     scenarioBanner.classList.add("hidden");
+    scenarioBannerTitle.textContent = "";
+    scenarioBannerSub.textContent = "";
+    scenarioBannerMeta.textContent = "";
     return;
   }
   if (!banner.dynamic_mode && banner.transition_seq === 0) {
     scenarioBanner.classList.add("hidden");
+    scenarioBannerTitle.textContent = "";
+    scenarioBannerSub.textContent = "";
+    scenarioBannerMeta.textContent = "";
     return;
   }
   scenarioBanner.classList.remove("hidden");

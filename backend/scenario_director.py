@@ -448,15 +448,15 @@ class ScenarioDirector:
         self.switched_at = 0.0
         self.last_burst_at = -999.0
         self.spawn_counter = 0
-        self.dynamic_mode = False
-        self.spillback_stage = "idle"
+        self.dynamic_mode = self.scenario == "spillback_stress"
+        self.spillback_stage = "accumulate" if self.dynamic_mode else "idle"
         self.spillback_peak = 0
         self.weather: tuple[float, float] = (
             SCENARIO_PROFILES[self.scenario].speed_factor,
             SCENARIO_PROFILES[self.scenario].accel_factor,
         )
 
-    def reset(self, scenario: str, seed: int, dynamic_mode: bool = False) -> None:
+    def reset(self, scenario: str, seed: int, dynamic_mode: bool | None = None) -> None:
         self.scenario = scenario if scenario in SCENARIO_PROFILES else "peak"
         self.seed = int(seed)
         self._rng = random.Random(_scenario_seed_hash(self.scenario, self.seed))
@@ -464,8 +464,8 @@ class ScenarioDirector:
         self.switched_at = 0.0
         self.last_burst_at = -999.0
         self.spawn_counter = 0
-        self.dynamic_mode = bool(dynamic_mode)
-        self.spillback_stage = "idle"
+        self.dynamic_mode = (self.scenario == "spillback_stress") if dynamic_mode is None else bool(dynamic_mode)
+        self.spillback_stage = "accumulate" if self.dynamic_mode else "idle"
         self.spillback_peak = 0
         prof = SCENARIO_PROFILES[self.scenario]
         self.weather = (prof.speed_factor, prof.accel_factor)
@@ -564,6 +564,8 @@ class ScenarioDirector:
         spawns: list[dict[str, Any]] = []
 
         if self.dynamic_mode:
+            if self.spillback_stage == "idle":
+                self.spillback_stage = "accumulate"
             if active_vehicles > self.spillback_peak:
                 self.spillback_peak = int(active_vehicles)
             if self.spillback_stage == "accumulate" and active_vehicles >= prof.active_cap:

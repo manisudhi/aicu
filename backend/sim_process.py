@@ -523,7 +523,12 @@ def _sim_worker_main(
         state.seed = resolved_seed
         env.split = resolved_split
         next_obs, next_info = env.reset(scenario=state.scenario, seed=state.seed)
-        director.reset(state.scenario, state.seed, dynamic_mode=False)
+        director.reset(state.scenario, state.seed, dynamic_mode=(state.scenario == "spillback_stress"))
+        if director.dynamic_mode:
+            env._spawns_frozen = False
+            env.horizon_hold = False
+            if hasattr(env, "freeze_static_spawns"):
+                env.freeze_static_spawns()
         state.junction_stress = compute_junction_stress(env)
         state.director_banner = director.banner_payload(0)
         if hasattr(ctrl_ref[0], "reset_preemption_state"):
@@ -539,6 +544,8 @@ def _sim_worker_main(
 
     try:
         obs, info = env.reset(scenario=state.scenario, seed=state.seed)
+        if director.dynamic_mode and hasattr(env, "freeze_static_spawns"):
+            env.freeze_static_spawns()
         last_info = info
         ctrl_ref[0].reset()
         env.set_sumo_actuated(bool(getattr(ctrl_ref[0], "uses_sumo_actuated", False)))

@@ -162,6 +162,7 @@ def launch_demo(
     backend_port: int = 8000,
     frontend_port: int = 5173,
     open_browser: bool = True,
+    use_v2: bool = False,
 ) -> None:
     check_dependencies(install_frontend_if_missing=True)
     npm_bin = _npm_executable()
@@ -169,6 +170,8 @@ def launch_demo(
 
     be_env = os.environ.copy()
     be_env["AICUXORA_FRONTEND_URL"] = f"http://127.0.0.1:{frontend_port}"
+    if use_v2:
+        be_env["AICUXORA_V2"] = "1"
     popen_kwargs: dict = {"cwd": ROOT, "env": be_env}
     fe_env = os.environ.copy()
     fe_env["VITE_BACKEND_URL"] = f"http://127.0.0.1:{backend_port}"
@@ -247,6 +250,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000, help="Backend port (default: 8000).")
     parser.add_argument("--frontend-port", type=int, default=5173, help="Frontend port (default: 5173).")
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open browser.")
+    parser.add_argument("--v2", action="store_true", help="Launch v2 24-state + pedestrian live engine.")
     args = parser.parse_args()
 
     if args.check:
@@ -256,6 +260,7 @@ def main() -> None:
         backend_port=args.port,
         frontend_port=args.frontend_port,
         open_browser=not args.no_browser,
+        use_v2=bool(args.v2),
     )
 
 
