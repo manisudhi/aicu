@@ -115,7 +115,8 @@ def verify_40_features_and_uncertainty() -> tuple[list[dict[str, Any]], list[dic
         _rec("A03", isinstance(amb_any["A03_connected_path"]["connected_passage_exists"], bool), amb_any["A03_connected_path"]["samples_0_5m"] == 21, str(amb_any["A03_connected_path"]), "21_samples")
         _rec("A04", amb_any["A04_blockers"]["count"] >= 0, amb_any["A04_blockers"]["clear_est_s"] >= 0.0, str(amb_any["A04_blockers"]), "clear>=0")
         _rec("A05", amb_any["A05_yielding_space"]["refuge_m"] >= 0.0, amb_any["A05_yielding_space"]["status"] == "observed", str(amb_any["A05_yielding_space"]), "observed")
-        _rec("A06", isinstance(amb_any["A06_turn_exit_clear"]["box_occupied"], bool), amb_any["A06_turn_exit_clear"]["status"] == "observed", str(amb_any["A06_turn_exit_clear"]), "observed")
+        exp_a06_st = "unknown" if amb_any["A06_turn_exit_clear"]["exit_turn"] == "unknown" else "observed"
+        _rec("A06", isinstance(amb_any["A06_turn_exit_clear"]["box_occupied"], bool), amb_any["A06_turn_exit_clear"]["status"] == exp_a06_st, str(amb_any["A06_turn_exit_clear"]), f"status={exp_a06_st}")
         _rec("A07", amb_any["A07_arrival_bounds"]["early_s"] <= amb_any["A07_arrival_bounds"]["median_s"] <= amb_any["A07_arrival_bounds"]["late_s"] + 1e-6, amb_any["A07_arrival_bounds"]["status"] == "estimated", str(amb_any["A07_arrival_bounds"]), "early<=med<=late")
         _rec("A08", isinstance(amb_any["A08_progress"]["moving"], bool), isinstance(amb_any["A08_progress"]["entered_box"], bool), str(amb_any["A08_progress"]), "bools")
         _rec("A09", amb_any["A09_conflicts"]["co_amb_count"] >= 1, "shared_exit_conflicts" in amb_any["A09_conflicts"], str(amb_any["A09_conflicts"]), "shared_exit_key")

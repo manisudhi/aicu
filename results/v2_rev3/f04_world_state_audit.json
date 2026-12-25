@@ -1,0 +1,125 @@
+{
+  "a05_three_bus_refuge": {
+    "status": "PASS",
+    "three_bus_res": {
+      "sample_points_count": 21,
+      "connected_passage_exists": false,
+      "max_free_opening_m": 1.05,
+      "raw_width_margin_m": -0.9,
+      "narrowest_connected_margin_m": -1.05,
+      "first_pinch_m": 12.5,
+      "usable_refuge_width_m": 1.05,
+      "yielding_vehicle_margin_2w_m": 0.3,
+      "yielding_vehicle_margin_auto_m": -0.3,
+      "blocker_count": 3,
+      "first_blocker_class": "bus",
+      "first_blocker_ind": "r",
+      "blocker_clear_est_s": 13.67,
+      "amb_lat_center_m": 5.25,
+      "amb_edges_m": [
+        4.275,
+        6.225
+      ],
+      "unknown_lateral_count": 0,
+      "reachability_status": "observed"
+    },
+    "missing_lat_status": "unknown"
+  },
+  "c09_c02_once_per_edge": {
+    "status": "PASS",
+    "c09": {
+      "stock_delta": 2,
+      "total_inflow": 2,
+      "feeder_inflow": 0,
+      "unexplained_inflow": 2,
+      "departed": 3,
+      "status": "estimated"
+    },
+    "c02": {
+      "tail_dist_m": 20.0,
+      "closing_speed_mps": 32.0,
+      "time_to_spillback_s": 0.6,
+      "status": "estimated"
+    }
+  },
+  "c12_wave_arrival_error": {
+    "status": "PASS",
+    "c12": {
+      "mean_arrival_error_s": 6.5,
+      "max_arrival_error_s": 6.5,
+      "samples": 1,
+      "spread_s": 0.0,
+      "status": "observed"
+    }
+  },
+  "a12_no_silent_s_and_m06": {
+    "status": "PASS",
+    "a12_red": {
+      "serving_movement": false,
+      "rem_green_s": 0.0,
+      "usable_rem_green_s": 0.0,
+      "rear_clear_need_s": 6.2,
+      "can_clear_in_green": false,
+      "status": "observed"
+    },
+    "a12_green": {
+      "serving_movement": true,
+      "rem_green_s": 40.0,
+      "usable_rem_green_s": 40.0,
+      "rear_clear_need_s": 3.6,
+      "can_clear_in_green": true,
+      "status": "estimated"
+    },
+    "m06": {
+      "count": 4,
+      "by_class": {
+        "cycle": 1,
+        "handcart": 1,
+        "long_truck": 1,
+        "wrong_way": 1
+      },
+      "status": "observed"
+    }
+  },
+  "sensor_boundaries_and_leakage": {
+    "status": "PASS",
+    "boundaries": {
+      "39.9": {
+        "obs_40_r": 1,
+        "zone_40_150": 0,
+        "total_150": 1
+      },
+      "40.0": {
+        "obs_40_r": 1,
+        "zone_40_150": 0,
+        "total_150": 1
+      },
+      "40.1": {
+        "obs_40_r": 0,
+        "zone_40_150": 1,
+        "total_150": 1
+      },
+      "149.9": {
+        "obs_40_r": 0,
+        "zone_40_150": 1,
+        "total_150": 1
+      },
+      "150.0": {
+        "obs_40_r": 0,
+        "zone_40_150": 1,
+        "total_150": 1
+      },
+      "150.1": {
+        "obs_40_r": 0,
+        "zone_40_150": 0,
+        "total_150": 0
+      }
+    },
+    "route_permutation_invariant": true
+  },
+  "live_sumo_40_features": {
+    "status": "PASS",
+    "feature_count": 40,
+    "sample_amb_observed": true
+  }
+}

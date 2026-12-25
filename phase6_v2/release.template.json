@@ -1,0 +1,20 @@
+{
+  "owner_approved": false,
+  "status": "HOLD",
+  "readiness_report": "",
+  "report_sha256": "",
+  "eligible": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+  "profile": "damped_balanced",
+  "dt": 1,
+  "workers": 6,
+  "seed": 12345,
+  "hours": null,
+  "targets": {
+    "min_throughput": null,
+    "min_ambulance_fraction": null,
+    "max_movement_wait_s": null,
+    "max_ambulance_wait_p95_s": null,
+    "max_cost": null
+  },
+  "hashes": {}
+}

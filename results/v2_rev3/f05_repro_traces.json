@@ -1,0 +1,1050 @@
+[
+  {
+    "scenario": "ped_market",
+    "seed": 15,
+    "controller": "blocker_16p",
+    "priority": false,
+    "duration_s": 3600.0,
+    "spawned": 2923,
+    "completed": 2644,
+    "dont_walk": 1,
+    "clearance": 7,
+    "veh_occ": 0,
+    "clear_while_occ": 1,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 2780.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 3,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2168",
+          "pos": [
+            576.82,
+            303.351
+          ],
+          "speed": 0.2,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 2781.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 2983.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "empty",
+          "inside_count": 0,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2354",
+          "pos": [
+            576.82,
+            303.426
+          ],
+          "speed": 0.14,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 2984.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 2983.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "inside_ids": [
+            "ped_ped_market_2354"
+          ]
+        },
+        "next_step": {
+          "t": 2984.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 3036.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "empty",
+          "inside_count": 0,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2390",
+          "pos": [
+            576.82,
+            303.38
+          ],
+          "speed": 0.3,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3037.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 3096.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "empty",
+          "inside_count": 0,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2426",
+          "pos": [
+            576.82,
+            303.403
+          ],
+          "speed": 0.27,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3097.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 3132.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 2,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2456",
+          "pos": [
+            576.82,
+            303.448
+          ],
+          "speed": 0.18,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3133.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 3236.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2567",
+          "pos": [
+            576.82,
+            303.494
+          ],
+          "speed": 0.29,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3237.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 3248.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 2,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2563",
+          "pos": [
+            576.82,
+            303.332
+          ],
+          "speed": 0.36,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3249.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 3443.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 2,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_market_2706",
+          "pos": [
+            576.82,
+            303.36
+          ],
+          "speed": 0.29,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 3444.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      }
+    ],
+    "episodes": [
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 2780.0,
+        "end_t": 3443.0,
+        "ticks": 7
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 2983.0,
+        "end_t": 2983.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 2983.0,
+        "end_t": 2983.0,
+        "ticks": 1
+      }
+    ]
+  },
+  {
+    "scenario": "ped_market",
+    "seed": 15,
+    "controller": "cond_24p",
+    "priority": true,
+    "duration_s": 3600.0,
+    "spawned": 2923,
+    "completed": 1111,
+    "dont_walk": 0,
+    "clearance": 0,
+    "veh_occ": 0,
+    "clear_while_occ": 0,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [],
+    "episodes": []
+  },
+  {
+    "scenario": "ped_school",
+    "seed": 1,
+    "controller": "blocker_16p",
+    "priority": false,
+    "duration_s": 3600.0,
+    "spawned": 2536,
+    "completed": 2554,
+    "dont_walk": 0,
+    "clearance": 0,
+    "veh_occ": 0,
+    "clear_while_occ": 0,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [],
+    "episodes": []
+  },
+  {
+    "scenario": "ped_school",
+    "seed": 1,
+    "controller": "cond_24p",
+    "priority": true,
+    "duration_s": 3600.0,
+    "spawned": 2536,
+    "completed": 735,
+    "dont_walk": 0,
+    "clearance": 0,
+    "veh_occ": 0,
+    "clear_while_occ": 0,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [],
+    "episodes": []
+  },
+  {
+    "scenario": "ped_station",
+    "seed": 10,
+    "controller": "blocker_16p",
+    "priority": false,
+    "duration_s": 3600.0,
+    "spawned": 3031,
+    "completed": 2916,
+    "dont_walk": 0,
+    "clearance": 0,
+    "veh_occ": 0,
+    "clear_while_occ": 0,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [],
+    "episodes": []
+  },
+  {
+    "scenario": "ped_station",
+    "seed": 10,
+    "controller": "cond_24p",
+    "priority": true,
+    "duration_s": 3600.0,
+    "spawned": 3031,
+    "completed": 1016,
+    "dont_walk": 9,
+    "clearance": 39,
+    "veh_occ": 4,
+    "clear_while_occ": 6,
+    "pose_jumps": 0,
+    "sumo_lane": 0,
+    "sumo_junc": 0,
+    "sample_traces": [
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1728.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1375",
+          "pos": [
+            576.82,
+            303.241
+          ],
+          "speed": 0.28,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 1729.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1780.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 2,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1424",
+          "pos": [
+            576.82,
+            303.379
+          ],
+          "speed": 0.21,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 1781.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1823.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 2,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1441",
+          "pos": [
+            576.82,
+            303.342
+          ],
+          "speed": 0.29,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 1824.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 1847.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "empty",
+          "inside_count": 0,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1482",
+          "pos": [
+            576.82,
+            303.467
+          ],
+          "speed": 0.32,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 1848.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 1847.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "inside_ids": [
+            "ped_ped_station_1482"
+          ]
+        },
+        "next_step": {
+          "t": 1848.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "vehicle_entered_occupied_crossing",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 1847.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "veh_id": "ped_station_s10_bus_1184",
+          "veh_type": "bus",
+          "veh_pos": [
+            578.693,
+            302.274
+          ],
+          "inside_ids": [
+            "ped_ped_station_1482"
+          ]
+        },
+        "next_step": {
+          "t": 1848.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "vehicle_entered_occupied_crossing",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "empty"
+        },
+        "incident_step": {
+          "t": 1847.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "veh_id": "ped_station_s10_car_982",
+          "veh_type": "car",
+          "veh_pos": [
+            582.318,
+            296.75
+          ],
+          "inside_ids": [
+            "ped_ped_station_1482"
+          ]
+        },
+        "next_step": {
+          "t": 1848.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "vehicle_entered_occupied_crossing",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1848.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "veh_id": "ped_station_s10_bus_1184",
+          "veh_type": "bus",
+          "veh_pos": [
+            581.878,
+            302.274
+          ],
+          "inside_ids": [
+            "ped_ped_station_1482"
+          ]
+        },
+        "next_step": {
+          "t": 1849.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "vehicle_entered_occupied_crossing",
+        "classification": "true_violation",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1849.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "veh_id": "ped_station_s10_bus_1184",
+          "veh_type": "bus",
+          "veh_pos": [
+            586.124,
+            302.274
+          ],
+          "inside_ids": [
+            "ped_ped_station_1482"
+          ]
+        },
+        "next_step": {
+          "t": 1850.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 1862.0,
+          "junction": "J5",
+          "arm": "W",
+          "signal_state": "DONT_WALK",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            576.25,
+            282.5,
+            578.85,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1488",
+          "pos": [
+            576.82,
+            303.443
+          ],
+          "speed": 0.11,
+          "from_road": ":J5_w3",
+          "to_road": ":J5_c3"
+        },
+        "next_step": {
+          "t": 1863.0,
+          "signal_state": "DONT_WALK",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 2089.0,
+          "junction": "J5",
+          "arm": "E",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            603.15,
+            282.5,
+            605.75,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1675",
+          "pos": [
+            605.18,
+            282.513
+          ],
+          "speed": 0.29,
+          "from_road": ":J5_w1",
+          "to_road": ":J5_c1"
+        },
+        "next_step": {
+          "t": 2090.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "prior_step": {
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        },
+        "incident_step": {
+          "t": 2098.0,
+          "junction": "J5",
+          "arm": "E",
+          "signal_state": "CLEARANCE",
+          "tls_char_sent": "r",
+          "physical_occupancy": "occupied",
+          "inside_count": 1,
+          "crossing_bounds": [
+            603.15,
+            282.5,
+            605.75,
+            303.5
+          ],
+          "ped_id": "ped_ped_station_1691",
+          "pos": [
+            605.18,
+            282.643
+          ],
+          "speed": 0.17,
+          "from_road": ":J5_w1",
+          "to_road": ":J5_c1"
+        },
+        "next_step": {
+          "t": 2099.0,
+          "signal_state": "CLEARANCE",
+          "tls_char": "r",
+          "physical_occupancy": "occupied"
+        }
+      }
+    ],
+    "episodes": [
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 1728.0,
+        "end_t": 3558.0,
+        "ticks": 23
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 1847.0,
+        "end_t": 3390.0,
+        "ticks": 4
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 1847.0,
+        "end_t": 1847.0,
+        "ticks": 1
+      },
+      {
+        "kind": "vehicle_entered_occupied_crossing",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 1847.0,
+        "end_t": 1849.0,
+        "ticks": 4
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "E",
+        "start_t": 2089.0,
+        "end_t": 3553.0,
+        "ticks": 14
+      },
+      {
+        "kind": "entered_during_dont_walk",
+        "classification": "premature_signal_release",
+        "junction": "J5",
+        "arm": "E",
+        "start_t": 2301.0,
+        "end_t": 3285.0,
+        "ticks": 5
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "S",
+        "start_t": 2831.0,
+        "end_t": 2831.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 2851.0,
+        "end_t": 2851.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "E",
+        "start_t": 3019.0,
+        "end_t": 3019.0,
+        "ticks": 1
+      },
+      {
+        "kind": "entered_during_clearance",
+        "classification": "boundary_step_entry",
+        "junction": "J5",
+        "arm": "N",
+        "start_t": 3038.0,
+        "end_t": 3038.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "E",
+        "start_t": 3153.0,
+        "end_t": 3153.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "E",
+        "start_t": 3285.0,
+        "end_t": 3285.0,
+        "ticks": 1
+      },
+      {
+        "kind": "marked_clear_while_occupied",
+        "classification": "true_violation",
+        "junction": "J5",
+        "arm": "W",
+        "start_t": 3390.0,
+        "end_t": 3390.0,
+        "ticks": 1
+      }
+    ]
+  }
+]

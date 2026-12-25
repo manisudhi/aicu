@@ -1,0 +1,6 @@
+scenario,controller,duration_s,amb_active_ticks,max_simultaneous_amb,handoffs_observed,blue_light_disabled_ok,sumo_collisions,teleports,status
+amb_bus_blocked,cond_prot_24p,300.0,151,3,79,True,0,0,PASS
+amb_spillback,cond_prot_24p,300.0,325,11,160,True,0,0,PASS
+amb_three_plus,cond_prot_24p,300.0,310,9,151,True,0,0,PASS
+amb_corridor_3j,cond_prot_24p,300.0,103,7,33,True,0,0,PASS
+three_bus_block_and_handoff_expiry,cond_prot_24p,10.0,1,1,1,True,0,0,PASS

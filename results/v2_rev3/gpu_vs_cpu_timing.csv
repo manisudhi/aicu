@@ -1,0 +1,2 @@
+device,frames,cpu_s,gpu_s,cpu_fps,gpu_fps,peak_vram_mb,obb,glb,ped_veh,parity_exact
+NVIDIA GeForce RTX 4070 Laptop GPU,180,1.2154,1.5383,148.1,117.01,104.15,120,46,6,True

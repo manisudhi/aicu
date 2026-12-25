@@ -1,0 +1,38 @@
+{
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "training_started": false,
+  "optimizer_steps": 0,
+  "norm_updates": 0,
+  "hold_blocked": true,
+  "legacy_8p_blocked": true,
+  "obs_dim_per_junction": 1090,
+  "global_state_dim": 6540,
+  "num_actions": 24,
+  "param_count": 1629849,
+  "cpu_vs_gpu_max_logit_diff": 3e-08,
+  "cpu_vs_gpu_max_val_diff": 7e-08,
+  "masked_action_max_prob": 0.0,
+  "peak_vram_mb": 18.66,
+  "batch_throughput": {
+    "B1": {
+      "ms_per_batch": 3.657,
+      "decisions_per_sec": 273.5
+    },
+    "B8": {
+      "ms_per_batch": 2.56,
+      "decisions_per_sec": 3124.7
+    },
+    "B32": {
+      "ms_per_batch": 3.046,
+      "decisions_per_sec": 10505.6
+    }
+  },
+  "gru_state_delta": 0.027628,
+  "gat_neighbor_j1_delta": 0.00283,
+  "alive_features_count": 40,
+  "serialization_roundtrip_diff": 0.0,
+  "reward_clean_mean": 0.0,
+  "reward_collision_mean": -2.6667,
+  "reward_ped_viol_mean": -3.3333,
+  "status": "PASS"
+}

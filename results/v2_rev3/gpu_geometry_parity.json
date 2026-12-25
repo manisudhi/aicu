@@ -1,0 +1,131 @@
+{
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "peak_vram_mb": 104.15,
+  "synthetic_cases": [
+    {
+      "case": "dual_bus_gap_1.05",
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "parity_ok": true
+    },
+    {
+      "case": "dual_bus_gap_0.2",
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "parity_ok": true
+    },
+    {
+      "case": "dual_bus_gap_0.05",
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "parity_ok": true
+    },
+    {
+      "case": "dual_bus_gap_0.01",
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "parity_ok": true
+    },
+    {
+      "case": "dual_bus_gap_-0.02",
+      "cpu_obb": 1,
+      "gpu_obb": 1,
+      "cpu_glb": 1,
+      "gpu_glb": 1,
+      "parity_ok": true
+    },
+    {
+      "case": "dual_bus_gap_-0.25",
+      "cpu_obb": 1,
+      "gpu_obb": 1,
+      "cpu_glb": 1,
+      "gpu_glb": 1,
+      "parity_ok": true
+    },
+    {
+      "case": "nested_containment",
+      "cpu_obb": 1,
+      "gpu_obb": 1,
+      "cpu_glb": 1,
+      "gpu_glb": 1,
+      "parity_ok": true
+    },
+    {
+      "case": "ped_veh_boundary",
+      "cpu_pv": 1,
+      "gpu_pv": 1,
+      "parity_ok": true
+    }
+  ],
+  "live_frames": 180,
+  "live_frames_dt025": 240,
+  "cpu_time_s": 1.2154,
+  "gpu_time_s": 1.5383,
+  "cpu_fps": 148.1,
+  "gpu_fps": 117.01,
+  "counts": {
+    "obb": 120,
+    "glb": 46,
+    "ped_veh": 6
+  },
+  "counts_dt025": {
+    "obb": 0,
+    "glb": 0
+  },
+  "threejs_playback_parity": [
+    {
+      "speed_x": 0.25,
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "rot_jumps": 1,
+      "parity": true
+    },
+    {
+      "speed_x": 1.0,
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "rot_jumps": 1,
+      "parity": true
+    },
+    {
+      "speed_x": 2.0,
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "rot_jumps": 1,
+      "parity": true
+    },
+    {
+      "speed_x": 5.0,
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "rot_jumps": 1,
+      "parity": true
+    },
+    {
+      "speed_x": 10.0,
+      "cpu_obb": 0,
+      "gpu_obb": 0,
+      "cpu_glb": 0,
+      "gpu_glb": 0,
+      "rot_jumps": 1,
+      "parity": true
+    }
+  ],
+  "parity_exact": true
+}
