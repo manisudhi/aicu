@@ -75,6 +75,7 @@ class IndianTrafficEnvV2:
         scenario: str = "mixed",
         enable_pedestrians: bool = True,
         blue_light_mode: bool = False,
+        vtypes_file: Path = VTYPES_ADD_XML,
         net_xml: Path = V2_NET_XML,
         tls_phases_json: Path = V2_TLS_PHASES_JSON,
     ) -> None:
@@ -91,6 +92,7 @@ class IndianTrafficEnvV2:
         self.scenario = scenario
         self.enable_pedestrians = enable_pedestrians
         self.blue_light_mode = blue_light_mode
+        self.vtypes_file = Path(vtypes_file)
 
         self.net = V2NetworkRegistry(net_xml=net_xml, tls_phases_json=tls_phases_json)
         self.pedestrians = PedestrianCrossingManager(self.net, seed=seed)
@@ -125,7 +127,7 @@ class IndianTrafficEnvV2:
             "-r",
             str(self.route_file),
             "-a",
-            str(VTYPES_ADD_XML),
+            str(self.vtypes_file),
             "--step-length",
             f"{self.dt:.2f}",
             "--lateral-resolution",

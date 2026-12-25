@@ -75,61 +75,151 @@ class WorldStateEngineV2:
         edge_vehs: list[dict[str, Any]],
         edge_len: float,
     ) -> dict[str, Any]:
-        """Sample continuous lateral positions using SUMO's 0.5m lateral-resolution grid."""
+        """2D longitudinal-lateral topological reachability check sampled at 0.5m lateral resolution."""
         amb_pos = float(amb["lane_pos"])
-        amb_w = VEH_FOOTPRINT["ambulance"][1]
-        grid_samples = [0.25 + 0.5 * i for i in range(21)]  # 0.25 .. 10.25 across 10.5m carriageway
+        amb_len, amb_w, _ = VEH_FOOTPRINT["ambulance"]
+        req_width = amb_w + 0.15  # 1.95 m + 0.15 m safety margin = 2.10 m
+        grid_samples = [0.25 + 0.5 * i for i in range(21)]  # 0.25 .. 10.25 across 10.5 m carriageway
         ahead = [
             vs for vs in edge_vehs
             if vs["id"] != amb["id"] and float(vs["lane_pos"]) > amb_pos
         ]
-        # Track connected free lateral clearance ahead to stop line
-        narrowest_margin = 10.5 - amb_w
-        first_pinch_m = max(0.0, edge_len - amb_pos)
-        blockers = []
-        refuge_space_m = 0.0
         try:
             amb_lat = float(libsumo.vehicle.getLateralLanePosition(amb["id"])) + 5.25
         except Exception:
-            amb_lat = 5.25
+            amb_lat = float(amb.get("lat_center_m", 5.25))
 
+        if not ahead:
+            return {
+                "sample_points_count": len(grid_samples),
+                "connected_passage_exists": True,
+                "narrowest_connected_margin_m": round(10.5 - req_width, 3),
+                "first_pinch_m": round(max(0.0, edge_len - amb_pos), 2),
+                "usable_refuge_width_m": round(10.5 - amb_w, 2),
+                "blocker_count": 0,
+                "first_blocker_class": None,
+                "first_blocker_ind": None,
+                "blocker_clear_est_s": 0.0,
+                "amb_lat_center_m": round(amb_lat, 3),
+                "amb_edges_m": [round(amb_lat - amb_w * 0.5, 3), round(amb_lat + amb_w * 0.5, 3)],
+            }
+
+        # Precompute [back, front, lat_min, lat_max, vehicle] intervals for all vehicles ahead
+        occ_boxes: list[tuple[float, float, float, float, dict[str, Any]]] = []
         for vs in ahead:
-            v_pos = float(vs["lane_pos"])
+            v_front = float(vs["lane_pos"])
+            v_len = float(vs.get("length", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[0]))
             v_w = VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1]
-            try:
-                v_lat = float(libsumo.vehicle.getLateralLanePosition(vs["id"])) + 5.25
-            except Exception:
-                v_lat = 5.25
-            # Available clear strip left + right around blocker
-            clear_left = max(0.0, v_lat - v_w * 0.5)
-            clear_right = max(0.0, 10.5 - (v_lat + v_w * 0.5))
-            best_open = max(clear_left, clear_right)
-            margin = best_open - amb_w
-            if margin < narrowest_margin:
-                narrowest_margin = margin
-                first_pinch_m = min(first_pinch_m, v_pos - amb_pos)
-            refuge_space_m = max(refuge_space_m, clear_left + clear_right)
-            if margin < 0.3:
-                blockers.append(
+            v_back = v_front - v_len
+            if "lat_center_m" in vs:
+                v_lat = float(vs["lat_center_m"])
+            else:
+                try:
+                    v_lat = float(libsumo.vehicle.getLateralLanePosition(vs["id"])) + 5.25
+                except Exception:
+                    v_lat = 5.25
+            occ_boxes.append((v_back, v_front, max(0.0, v_lat - v_w * 0.5), min(10.5, v_lat + v_w * 0.5), vs))
+
+        # Evaluate cross-sections from ambulance front bumper to stop line at 2.0 m steps + every vehicle rear/front
+        slices_s = sorted(
+            {min(edge_len, max(amb_pos, b[0])) for b in occ_boxes}
+            | {min(edge_len, amb_pos + 2.0 * k) for k in range(int(max(1.0, edge_len - amb_pos) // 2.0) + 1)}
+        )
+
+        # Track connected open lateral intervals [y0, y1] starting at ambulance lateral position
+        reachable_intervals: list[tuple[float, float]] = [(max(0.0, amb_lat - req_width * 0.5), min(10.5, amb_lat + req_width * 0.5))]
+        narrowest_margin = 10.5 - req_width
+        first_pinch_m = max(0.0, edge_len - amb_pos)
+        pinch_blockers: list[dict[str, Any]] = []
+        connected_ok = True
+        max_refuge_span = 0.0
+
+        for s in slices_s:
+            # All vehicles whose longitudinal extent intersects a 1.0m window around slice s
+            hits = [b for b in occ_boxes if b[0] <= s + 0.5 and b[1] >= s - 0.5]
+            if not hits:
+                continue
+            # Merge occupied lateral intervals across hits
+            segs = sorted((h[2], h[3]) for h in hits)
+            merged: list[tuple[float, float]] = []
+            for y0, y1 in segs:
+                if not merged or y0 > merged[-1][1]:
+                    merged.append((y0, y1))
+                else:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], y1))
+
+            # Invert merged occupied segments inside [0.0, 10.5] -> free open lateral intervals
+            open_spans: list[tuple[float, float]] = []
+            cur = 0.0
+            for oy0, oy1 in merged:
+                if oy0 > cur:
+                    open_spans.append((cur, oy0))
+                cur = max(cur, oy1)
+            if cur < 10.5:
+                open_spans.append((cur, 10.5))
+
+            # Filter open spans reachable from previous longitudinal slice with <= 2.0 m lateral transition & >= req_width
+            next_reachable: list[tuple[float, float]] = []
+            best_open_here = max((o1 - o0 for o0, o1 in open_spans), default=0.0)
+            max_refuge_span = max(max_refuge_span, sum(o1 - o0 for o0, o1 in open_spans))
+            for o0, o1 in open_spans:
+                if (o1 - o0) + 1e-6 < req_width:
+                    continue
+                if any(min(o1, r1 + 2.0) - max(o0, r0 - 2.0) >= 0.4 for r0, r1 in reachable_intervals):
+                    next_reachable.append((o0, o1))
+
+            margin_here = best_open_here - req_width
+            if margin_here < narrowest_margin:
+                narrowest_margin = margin_here
+                first_pinch_m = min(first_pinch_m, max(0.0, s - amb_pos))
+
+            if not next_reachable:
+                connected_ok = False
+                if not pinch_blockers:
+                    first_pinch_m = max(0.0, s - amb_pos)
+                    for b in hits:
+                        vs_b = b[4]
+                        pinch_blockers.append(
+                            {
+                                "veh_id": vs_b["id"],
+                                "class": vs_b["type"],
+                                "dist_ahead_m": round(max(0.0, float(vs_b["lane_pos"]) - amb_pos), 2),
+                                "speed": round(float(vs_b["speed"]), 2),
+                                "observed_ind": vs_b.get("ind", ""),
+                            }
+                        )
+                break
+            reachable_intervals = next_reachable
+
+        if not connected_ok and not pinch_blockers:
+            for b in occ_boxes:
+                vs_b = b[4]
+                pinch_blockers.append(
                     {
-                        "veh_id": vs["id"],
-                        "class": vs["type"],
-                        "dist_ahead_m": round(v_pos - amb_pos, 2),
-                        "speed": round(float(vs["speed"]), 2),
-                        "observed_ind": vs.get("ind", ""),
+                        "veh_id": vs_b["id"],
+                        "class": vs_b["type"],
+                        "dist_ahead_m": round(max(0.0, float(vs_b["lane_pos"]) - amb_pos), 2),
+                        "speed": round(float(vs_b["speed"]), 2),
+                        "observed_ind": vs_b.get("ind", ""),
                     }
                 )
+
         return {
             "sample_points_count": len(grid_samples),
+            "connected_passage_exists": connected_ok,
             "narrowest_connected_margin_m": round(narrowest_margin, 3),
             "first_pinch_m": round(first_pinch_m, 2),
-            "usable_refuge_width_m": round(refuge_space_m, 2),
-            "blocker_count": len(blockers),
-            "first_blocker_class": blockers[0]["class"] if blockers else None,
-            "first_blocker_ind": blockers[0]["observed_ind"] if blockers else None,
+            "usable_refuge_width_m": round(max_refuge_span, 2),
+            "blocker_count": len(pinch_blockers),
+            "first_blocker_class": pinch_blockers[0]["class"] if pinch_blockers else None,
+            "first_blocker_ind": pinch_blockers[0]["observed_ind"] if pinch_blockers else None,
             "blocker_clear_est_s": round(
-                (blockers[0]["dist_ahead_m"] + 8.0) / max(1.2, blockers[0]["speed"] + 1.5), 2
-            ) if blockers else 0.0,
+                max(
+                    (blk["dist_ahead_m"] + 8.0) / max(1.2, blk["speed"] + 1.5)
+                    for blk in pinch_blockers
+                ),
+                2,
+            ) if pinch_blockers else 0.0,
             "amb_lat_center_m": round(amb_lat, 3),
             "amb_edges_m": [round(amb_lat - amb_w * 0.5, 3), round(amb_lat + amb_w * 0.5, 3)],
         }
@@ -159,7 +249,6 @@ class WorldStateEngineV2:
                     for vl in self.net.vehicle_links[jid]:
                         if vl.from_edge == old_e and vl.to_edge == new_e:
                             discharged_by_movement[(jid, vl.movement_id)].append(vs)
-                            # Register upstream released wave on downstream link new_e
                             self._released_waves.setdefault(new_e, []).append(
                                 {
                                     "t_rel": sim_t,
@@ -169,29 +258,72 @@ class WorldStateEngineV2:
                                     "from_junction": jid,
                                 }
                             )
+                            # Register A11 cross-junction handoff whenever an ambulance crosses jid onto new_e toward neighbor
+                            if vs["type"] == "ambulance":
+                                to_j = next(
+                                    (j2 for j2 in JUNCTION_IDS if new_e in self.net.incoming_edges[j2].values()),
+                                    None,
+                                )
+                                if to_j is not None:
+                                    self._amb_handoffs[vid] = {
+                                        "from_junction": jid,
+                                        "to_junction": to_j,
+                                        "link_edge": new_e,
+                                        "observed_turn_at_upstream": vl.direction,
+                                        "issued_t": sim_t,
+                                        "acked": True,
+                                        "expired": False,
+                                        "route_revised": False,
+                                    }
                             break
         for vid, vs in cur_edges.items():
             if not vs["road_id"].startswith(":"):
                 self._prev_edge_of_veh[vid] = vs["road_id"]
+                if vid in self._amb_handoffs:
+                    ho = self._amb_handoffs[vid]
+                    if sim_t - ho["issued_t"] > 60.0:
+                        ho["expired"] = True
+                    elif vs["road_id"] != ho["link_edge"] and vs["road_id"] not in self.net.incoming_edges[ho["to_junction"]].values():
+                        ho["route_revised"] = True
         for gone in set(self._prev_edge_of_veh.keys()) - set(cur_edges.keys()):
             self._prev_edge_of_veh.pop(gone, None)
+            self._amb_handoffs.pop(gone, None)
 
-        # Group vehicles by road_id
         by_edge: dict[str, list[dict[str, Any]]] = {}
         for vs in vehs:
             by_edge.setdefault(vs["road_id"], []).append(vs)
 
-        # Boundary outside demand held (C14)
         try:
             pending_ext = int(libsumo.simulation.getLoadedNumber()) - int(libsumo.simulation.getDepartedNumber())
         except Exception:
             pending_ext = 0
         pending_ext = max(0, pending_ext)
 
-        # Active crossing state per junction
         crossings_snap = env.pedestrians.snapshot_crossings()
         junction_obs: dict[str, Any] = {}
-        blocked_links_count = 0
+        blocked_graph: dict[str, set[str]] = {jid: set() for jid in JUNCTION_IDS}
+
+        # Precompute network-wide ambulance signatures for A09 pairwise conflict detection
+        all_amb_sigs: list[dict[str, Any]] = []
+        for j2 in JUNCTION_IDS:
+            for arm2 in ARMS:
+                eid2 = self.net.incoming_edges[j2][arm2]
+                elen2 = self.net.edge_lengths.get(eid2, 263.0)
+                for v2 in by_edge.get(eid2, []):
+                    if v2["type"] != "ambulance":
+                        continue
+                    ds2 = max(0.0, elen2 - float(v2["lane_pos"]))
+                    ind2 = v2.get("ind") or "s"
+                    out2 = next((vl.to_edge for vl in self.net.vehicle_links[j2] if vl.approach == arm2 and vl.direction == ind2), None)
+                    all_amb_sigs.append({
+                        "id": v2["id"],
+                        "jid": j2,
+                        "arm": arm2,
+                        "axis": "NS" if arm2 in ("N", "S") else "EW",
+                        "ind": ind2,
+                        "to_edge": out2,
+                        "eta_s": ds2 / max(float(v2["speed"]), 5.0),
+                    })
 
         for jid in JUNCTION_IDS:
             rt = env._signals[jid]
@@ -265,8 +397,13 @@ class WorldStateEngineV2:
                 self._prev_tail_dist[vl.from_edge] = (halted_tail_dist, sim_t)
                 time_to_spillback_s = round(halted_tail_dist / closing_spd, 1) if closing_spd > 0.2 else None
 
-                if nearest_exit_obst < 25.0 and len(inc_vehs) >= 4:
-                    blocked_links_count += 1
+                if nearest_exit_obst < 25.0 and len(inc_vehs) >= 4 and demand_pcu >= 3.0:
+                    for arm_k, out_e in self.net.outgoing_edges[jid].items():
+                        if out_e == vl.to_edge:
+                            nbr = self.net.neighbors[jid].get(arm_k)
+                            if nbr in JUNCTION_IDS:
+                                blocked_graph[jid].add(nbr)
+                            break
 
                 # Prune stale released waves > 90s on vl.from_edge
                 waves = [w for w in self._released_waves.get(vl.from_edge, []) if sim_t - w["t_rel"] <= 90.0]
@@ -336,21 +473,64 @@ class WorldStateEngineV2:
                     trk = self._amb_tracks.setdefault(vs["id"], {"req_t": sim_t, "ack_t": sim_t, "entered": False, "cleared": False})
                     # Blocker route handoff ONLY if blocker is observed within <=40 m or upstream authorized
                     blocker_ind = lat_info["first_blocker_ind"] if (lat_info["first_blocker_class"] and lat_info["first_pinch_m"] <= 40.0) else None
+                    ho_rec = self._amb_handoffs.get(vs["id"])
+                    ho_valid = ho_rec is not None and not ho_rec.get("expired", False) and not ho_rec.get("route_revised", False)
+                    same_j_conf = [
+                        s2 for s2 in all_amb_sigs
+                        if s2["id"] != vs["id"] and s2["jid"] == jid and (
+                            s2["arm"] != arm and (s2["axis"] != ("NS" if arm in ("N", "S") else "EW") or abs(s2["eta_s"] - eta_c) < 15.0)
+                        )
+                    ]
+                    exit_obs_turn = vs.get("ind") or "s"
+                    exit_target_e = next((vl.to_edge for vl in self.net.vehicle_links[jid] if vl.approach == arm and vl.direction == exit_obs_turn), None)
+                    shared_exit_conf = [
+                        s2 for s2 in all_amb_sigs
+                        if s2["id"] != vs["id"] and s2["to_edge"] and s2["to_edge"] == exit_target_e
+                    ]
+                    min_rel_eta = min((abs(s2["eta_s"] - eta_c) for s2 in all_amb_sigs if s2["id"] != vs["id"] and s2["jid"] == jid), default=None)
+                    planned_g_s = 25.0 if rt.current_phase in (0, 1) else 15.0
+                    rem_green_budget = max(0.0, planned_g_s - rt.green_elapsed_s) if rt.stage == "GREEN" else 0.0
+                    rear_clear_need = (dist_stop + VEH_FOOTPRINT["ambulance"][0]) / max(3.0, spd)
                     amb_list_j.append(
                         {
                             "id": vs["id"],
                             "A01_status": {"active": True, "req_age_s": round(sim_t - trk["req_t"], 1), "status": "observed"},
                             "A02_pose": {"arm": arm, "dist_stop_m": round(dist_stop, 2), "lat_center_m": lat_info["amb_lat_center_m"], "lat_edges_m": lat_info["amb_edges_m"], "observed_ind": vs.get("ind", ""), "status": "observed"},
-                            "A03_connected_path": {"margin_m": lat_info["narrowest_connected_margin_m"], "pinch_m": lat_info["first_pinch_m"], "samples_0_5m": lat_info["sample_points_count"], "status": "observed"},
+                            "A03_connected_path": {
+                                "connected_passage_exists": lat_info["connected_passage_exists"],
+                                "margin_m": lat_info["narrowest_connected_margin_m"],
+                                "pinch_m": lat_info["first_pinch_m"],
+                                "samples_0_5m": lat_info["sample_points_count"],
+                                "status": "observed",
+                            },
                             "A04_blockers": {"count": lat_info["blocker_count"], "first_class": lat_info["first_blocker_class"], "clear_est_s": lat_info["blocker_clear_est_s"], "blocker_observed_ind": blocker_ind, "status": "observed"},
                             "A05_yielding_space": {"refuge_m": lat_info["usable_refuge_width_m"], "status": "observed"},
-                            "A06_turn_exit_clear": {"box_occupied": rt.box_occupied, "exit_clear_m": corridor_obs.get(f"{arm}_{vs.get('ind') or 's'}", {}).get("C01_exit_space", {}).get("clear_dist_m"), "status": "observed"},
+                            "A06_turn_exit_clear": {"box_occupied": rt.box_occupied, "exit_clear_m": corridor_obs.get(f"{arm}_{exit_obs_turn}", {}).get("C01_exit_space", {}).get("clear_dist_m"), "status": "observed"},
                             "A07_arrival_bounds": {"early_s": round(dist_stop / 16.0, 1), "median_s": round(eta_c, 1), "late_s": round(dist_stop / max(2.0, spd), 1), "status": "estimated"},
                             "A08_progress": {"moving": vs["speed"] > 0.5, "entered_box": trk["entered"], "status": "observed"},
-                            "A09_conflicts": {"co_amb_count": sum(1 for v2 in vehs if v2["type"] == "ambulance"), "status": "observed"},
+                            "A09_conflicts": {
+                                "co_amb_count": len(all_amb_sigs),
+                                "conflicting_at_junction": len(same_j_conf),
+                                "shared_exit_conflicts": len(shared_exit_conf),
+                                "min_rel_arrival_s": round(min_rel_eta, 2) if min_rel_eta is not None else None,
+                                "status": "observed",
+                            },
                             "A10_delay_cause": {"stationary": vs["speed"] < 0.5, "cause": lat_info["first_blocker_class"] or "signal_or_queue", "status": "observed"},
-                            "A11_handoff": {"blocker_handoff_ind": blocker_ind, "upstream_known": vs["id"] in self._amb_handoffs, "status": "observed" if blocker_ind else "unknown"},
-                            "A12_rem_green_vs_clear": {"rem_green_s": round(max(0.0, 15.0 - rt.green_elapsed_s), 1), "rear_clear_need_s": round((dist_stop + VEH_FOOTPRINT["ambulance"][0]) / max(3.5, spd), 1), "status": "estimated"},
+                            "A11_handoff": {
+                                "blocker_handoff_ind": blocker_ind,
+                                "upstream_handoff_valid": ho_valid,
+                                "age_s": round(sim_t - ho_rec["issued_t"], 1) if ho_rec else None,
+                                "acked": ho_rec.get("acked", False) if ho_rec else False,
+                                "expired": ho_rec.get("expired", False) if ho_rec else False,
+                                "route_revised": ho_rec.get("route_revised", False) if ho_rec else False,
+                                "status": "observed" if (blocker_ind or ho_valid) else "unknown",
+                            },
+                            "A12_rem_green_vs_clear": {
+                                "rem_green_s": round(rem_green_budget, 1),
+                                "rear_clear_need_s": round(rear_clear_need, 1),
+                                "can_clear_in_green": rem_green_budget >= rear_clear_need,
+                                "status": "estimated",
+                            },
                             "A13_roadway_id": {"edge_id": eid, "match_conf": 1.0, "status": "observed"},
                         }
                     )
@@ -365,7 +545,20 @@ class WorldStateEngineV2:
                 "ambulances": amb_list_j,
             }
 
-        self._circular_block_age_s = (self._circular_block_age_s + dt_step) if blocked_links_count >= 3 else 0.0
+        # C15 True directed cycle detection of length >= 3 across inter-junction links
+        cycle_edges: set[tuple[str, str]] = set()
+        for start_j in JUNCTION_IDS:
+            stack: list[tuple[str, list[str]]] = [(start_j, [start_j])]
+            while stack:
+                cur_j, path = stack.pop()
+                for nxt_j in blocked_graph[cur_j]:
+                    if nxt_j == start_j and len(path) >= 3:
+                        for a, b in zip(path, path[1:] + [start_j]):
+                            cycle_edges.add((a, b))
+                    elif nxt_j not in path and len(path) < 6:
+                        stack.append((nxt_j, path + [nxt_j]))
+        circular_active = len(cycle_edges) >= 3
+        self._circular_block_age_s = (self._circular_block_age_s + dt_step) if circular_active else 0.0
         return {
             "schema_version": "obs_schema_v2",
             "t": round(sim_t, 2),
@@ -373,7 +566,13 @@ class WorldStateEngineV2:
             "feature_ids": list(FEATURE_REGISTER_IDS),
             "network": {
                 "C14_boundary_held": {"waiting_outside": pending_ext, "status": "observed"},
-                "C15_circular_blockage": {"blocked_links_count": blocked_links_count, "circular_active": blocked_links_count >= 3, "duration_s": round(self._circular_block_age_s, 1), "status": "observed"},
+                "C15_circular_blockage": {
+                    "cycle_links_count": len(cycle_edges),
+                    "blocked_directed_links": sum(len(v) for v in blocked_graph.values()),
+                    "circular_active": circular_active,
+                    "duration_s": round(self._circular_block_age_s, 1),
+                    "status": "observed",
+                },
             },
             "junctions": junction_obs,
         }

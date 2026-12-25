@@ -81,7 +81,7 @@ def audit_sumo_vs_glb_dimensions() -> dict[str, Any]:
 
 
 def load_normalized_vehicle_meshes() -> dict[str, dict[str, Any]]:
-    """Load all 7 vehicle GLBs applying Three.js extractNormalizedParts exact centering & scaling."""
+    """Load all 7 vehicle GLBs + articulated 3D pedestrian mesh matching pedestrians.ts."""
     out: dict[str, dict[str, Any]] = {}
     for mk, target_dims in MODEL_SPECS.items():
         path = MODELS_DIR / f"{mk}.glb"
@@ -129,6 +129,25 @@ def load_normalized_vehicle_meshes() -> dict[str, dict[str, Any]]:
             "dims": target_dims,
             "normalized_size": [round(float(x), 4) for x in (nb_max - nb_min)],
         }
+
+    # Build actual 3D pedestrian mesh matching frontend/src/scene/pedestrians.ts
+    torso = trimesh.creation.box(extents=[0.42, 0.58, 0.24])
+    torso.apply_translation([0.0, 0.92, 0.0])
+    head = trimesh.creation.icosphere(subdivisions=1, radius=0.14)
+    head.apply_translation([0.0, 1.38, 0.0])
+    legs = trimesh.creation.cylinder(radius=0.13, height=0.64, sections=8)
+    legs.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2.0, [1.0, 0.0, 0.0]))
+    legs.apply_translation([0.0, 0.34, 0.0])
+    ped_mesh = trimesh.util.concatenate([legs, torso, head])
+    ped_verts = np.asarray(ped_mesh.vertices, dtype=np.float64)
+    ped_faces = np.asarray(ped_mesh.faces, dtype=np.int32)
+    out["pedestrian"] = {
+        "vertices": ped_verts,
+        "faces": ped_faces,
+        "n_triangles": int(len(ped_faces)),
+        "dims": (0.42, 1.52, 0.24),
+        "normalized_size": [round(float(x), 4) for x in (ped_verts.max(axis=0) - ped_verts.min(axis=0))],
+    }
     return out
 
 
@@ -351,27 +370,37 @@ def check_frame_3d_collisions(
         pzs = np.array([-float(pd["y"]) for pd in pedestrians], dtype=np.float64)
         pd2 = (pxs[:, None] - vxs[None, :]) ** 2 + (pzs[:, None] - vzs[None, :]) ** 2
         pi, vi = np.where(pd2 <= vls[None, :] ** 2)
+        pm = meshes.get("pedestrian")
         for p_idx, v_idx in zip(pi.tolist(), vi.tolist()):
             pd = pedestrians[p_idx]
             vs, vp = poses[v_idx]
             ped_pose = {
                 "x3": float(pd["x"]),
+                "y3": 0.22,
                 "z3": -float(pd["y"]),
-                "rot_y": math.pi - math.radians(float(pd["angle"])),
-                "width": 0.45,
-                "length": 0.45,
+                "rot_y": -math.radians(float(pd["angle"])) + math.pi,
+                "scale_z": 1.0,
+                "width": 0.42,
+                "length": 0.24,
             }
             ov, pen, _, _ = _sat_obb_overlap_and_gaps(ped_pose, vp)
             if ov:
-                ped_veh_intersections.append(
-                    {
-                        "t": round(sim_t, 2),
-                        "ped_id": pd["id"],
-                        "veh_id": vs["id"],
-                        "veh_type": vs["type"],
-                        "penetration_m": round(pen, 4),
-                    }
-                )
+                hit_mesh = True
+                if pm is not None:
+                    ma = meshes[vp["model_key"]]
+                    wva = _transform_mesh_world(ma, vp)
+                    wvp = _transform_mesh_world(pm, ped_pose)
+                    hit_mesh = _triangles_intersect_mt(wva[ma["faces"]], wvp[pm["faces"]])
+                if hit_mesh:
+                    ped_veh_intersections.append(
+                        {
+                            "t": round(sim_t, 2),
+                            "ped_id": pd["id"],
+                            "veh_id": vs["id"],
+                            "veh_type": vs["type"],
+                            "penetration_m": round(pen, 4),
+                        }
+                    )
 
     return {
         "obb_overlaps": obb_overlaps,
@@ -480,6 +509,33 @@ def _write_blocker_acceptance_route() -> Path:
     return p
 
 
+def _summarize_episodes(events: list[dict[str, Any]], key_a: str, key_b: str, dt_sample: float) -> tuple[int, float]:
+    """Group frame hits into distinct collision episodes and compute total penetration duration (s)."""
+    by_pair: dict[tuple[str, str], list[float]] = {}
+    for ev in events:
+        a, b = str(ev[key_a]), str(ev[key_b])
+        pair = (a, b) if a <= b else (b, a)
+        by_pair.setdefault(pair, []).append(float(ev["t"]))
+    episodes = 0
+    total_dur = 0.0
+    gap_tol = max(0.3, dt_sample * 1.5)
+    for ts in by_pair.values():
+        ts = sorted(set(ts))
+        if not ts:
+            continue
+        episodes += 1
+        ep_start = ts[0]
+        prev = ts[0]
+        for t in ts[1:]:
+            if t - prev > gap_tol:
+                total_dur += max(dt_sample, prev - ep_start + dt_sample)
+                episodes += 1
+                ep_start = t
+            prev = t
+        total_dur += max(dt_sample, prev - ep_start + dt_sample)
+    return episodes, round(total_dur, 2)
+
+
 def run_scenario_collision_audit(
     meshes: dict[str, dict[str, Any]],
     rou_path: Path,
@@ -489,8 +545,17 @@ def run_scenario_collision_audit(
     duration_s: float = 120.0,
     playback_speed: float = 5.0,
     phase_cycle: list[int] | None = None,
+    vtypes_file: Path = VTYPES_ADD_XML,
+    vtypes_label: str = "orig",
 ) -> dict[str, Any]:
-    env = IndianTrafficEnvV2(rou_path, action_mode=action_mode, dt=dt, seed=15, scenario=scenario)
+    env = IndianTrafficEnvV2(
+        rou_path,
+        action_mode=action_mode,
+        dt=dt,
+        seed=15,
+        scenario=scenario,
+        vtypes_file=vtypes_file,
+    )
     env.reset()
     cycle = phase_cycle or list(env.allowed_phases)
 
@@ -500,17 +565,20 @@ def run_scenario_collision_audit(
     all_rot_jumps = []
     min_long = float("inf")
     min_lat = float("inf")
+    arrived = 0
 
     steps = int(duration_s / 5.0)
     prev_vehs: list[dict[str, Any]] = []
     prev_peds: list[dict[str, Any]] = []
     prev_t = 0.0
+    dt_sample = dt / max(2, min(5, int(round(2 * max(1.0, playback_speed / 2.5)))))
 
     for si in range(steps):
         p = cycle[si % len(cycle)]
         acts = {jid: cycle[(si + ji) % len(cycle)] for ji, jid in enumerate(JUNCTION_IDS)} if len(cycle) > 1 else {jid: p for jid in JUNCTION_IDS}
         env._substep_history.clear()
         snap = env.step(acts, record_substeps=True)
+        arrived += sum(int(h.get("arrived", 0)) for h in env._substep_history)
         pmap = {jid: st["phase"] for jid, st in snap["signals"].items()}
         for h in env._substep_history:
             res = check_frame_3d_collisions(meshes, h["vehicles"], h["pedestrians"], h["t"], pmap)
@@ -536,12 +604,17 @@ def run_scenario_collision_audit(
 
     final_safety = env.snapshot()["safety"]
     env.close()
+    obb_eps, obb_dur = _summarize_episodes(all_obb, "veh_a", "veh_b", dt_sample)
+    glb_eps, glb_dur = _summarize_episodes(all_glb, "veh_a", "veh_b", dt_sample)
+    pv_eps, pv_dur = _summarize_episodes(all_pv, "ped_id", "veh_id", dt_sample)
     return {
         "scenario": scenario,
+        "vtypes_label": vtypes_label,
         "action_mode": action_mode,
         "dt": dt,
         "duration_s": duration_s,
         "playback_speed": playback_speed,
+        "throughput_veh": arrived,
         "channels": {
             "1_sumo_lane_gap_collisions": final_safety["sumo_lane_gap_collisions"],
             "2_sumo_junction_collisions": final_safety["sumo_junction_collisions"],
@@ -549,11 +622,20 @@ def run_scenario_collision_audit(
             "4_threejs_glb_mesh_intersections": len(all_glb),
             "5_ped_veh_mesh_intersections": len(all_pv),
         },
+        "episodes_and_duration": {
+            "obb_episodes": obb_eps,
+            "obb_penetration_dur_s": obb_dur,
+            "glb_episodes": glb_eps,
+            "glb_penetration_dur_s": glb_dur,
+            "ped_veh_episodes": pv_eps,
+            "ped_veh_dur_s": pv_dur,
+        },
         "explained_collisions": final_safety["explained_collisions"],
         "unexplained_collisions": final_safety["unexplained_collisions"],
         "teleports": final_safety["teleports"],
         "veh_pose_jumps": final_safety["veh_pose_jumps"],
         "rotation_path_errors": len(all_rot_jumps),
+        "sample_rot_errors": all_rot_jumps[:3],
         "ped_entered_dont_walk": final_safety["ped_entered_dont_walk"],
         "ped_entered_clearance": final_safety["ped_entered_clearance"],
         "veh_entered_occupied_crossing": final_safety["veh_entered_occupied_crossing"],
@@ -568,17 +650,44 @@ def main() -> None:
     dims_audit = audit_sumo_vs_glb_dimensions()
     meshes = load_normalized_vehicle_meshes()
     blocker_rou = _write_blocker_acceptance_route()
+    damped_xml = ROOT / "sumo_net" / "v2" / "vtypes_v2_damped.add.xml"
+    strict_xml = ROOT / "sumo_net" / "v2" / "vtypes_v2_strict.add.xml"
 
+    configs = [
+        ("orig", VTYPES_ADD_XML),
+        ("damped_balanced", damped_xml),
+        ("damped_strict", strict_xml),
+    ]
     runs = []
-    for args in [
-        (blocker_rou, "mixed_blocker_acceptance", "comb_24p", 0.25, 120.0, 1.0),
-        (blocker_rou, "mixed_blocker_speed10x", "base_8p", 1.0, 100.0, 10.0),
-        (ROOT / "sumo_net" / "v2" / "demand_v2" / "bus_stop_s0_3600s.rou.xml", "bus_stop", "new_16p", 0.25, 90.0, 5.0),
-        (ROOT / "sumo_net" / "v2" / "demand_v2" / "ped_market_s15_3600s.rou.xml", "ped_market", "comb_24p", 1.0, 90.0, 0.25),
-    ]:
-        r = run_scenario_collision_audit(meshes, *args)
-        print(f"COMPLETED {args[1]} ({args[2]} dt={args[3]}): {r['channels']}", flush=True)
-        runs.append(r)
+    # Core 4 acceptance checks on orig + SL2015 damping comparison on bus_stop & mixed_blocker_acceptance
+    for label, vxml in configs:
+        r_blk = run_scenario_collision_audit(
+            meshes, blocker_rou, "mixed_blocker_acceptance", "comb_24p", 0.25, 90.0, 1.0,
+            vtypes_file=vxml, vtypes_label=label,
+        )
+        print(f"DONE mixed_blocker ({label}): eps={r_blk['episodes_and_duration']} thru={r_blk['throughput_veh']}", flush=True)
+        runs.append(r_blk)
+        r_bus = run_scenario_collision_audit(
+            meshes, ROOT / "sumo_net" / "v2" / "demand_v2" / "bus_stop_s0_3600s.rou.xml", "bus_stop", "new_16p", 0.25, 90.0, 5.0,
+            vtypes_file=vxml, vtypes_label=label,
+        )
+        print(f"DONE bus_stop ({label}): eps={r_bus['episodes_and_duration']} thru={r_bus['throughput_veh']}", flush=True)
+        runs.append(r_bus)
+
+    r_10x = run_scenario_collision_audit(
+        meshes, blocker_rou, "mixed_blocker_speed10x", "base_8p", 1.0, 90.0, 10.0,
+        vtypes_file=VTYPES_ADD_XML, vtypes_label="orig",
+    )
+    print(f"DONE mixed_blocker_speed10x (orig): rot_err={r_10x['rotation_path_errors']} eps={r_10x['episodes_and_duration']}", flush=True)
+    runs.append(r_10x)
+
+    r_ped = run_scenario_collision_audit(
+        meshes, ROOT / "sumo_net" / "v2" / "demand_v2" / "ped_market_s15_3600s.rou.xml", "ped_market", "comb_24p", 1.0, 90.0, 0.25,
+        vtypes_file=damped_xml, vtypes_label="damped_balanced",
+    )
+    print(f"DONE ped_market (damped): eps={r_ped['episodes_and_duration']} ped_dw={r_ped['ped_entered_dont_walk']}", flush=True)
+    runs.append(r_ped)
+
     out = {
         "sumo_vs_glb_dims": dims_audit,
         "glb_triangle_counts": {k: v["n_triangles"] for k, v in meshes.items()},
@@ -586,7 +695,7 @@ def main() -> None:
     }
     report_path = ROOT / "sumo_net" / "v2" / "phase3_collision_report.json"
     report_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(json.dumps(out, indent=2))
+    print(f"Saved updated Phase 3 + SL2015 damping report to {report_path}", flush=True)
 
 
 if __name__ == "__main__":

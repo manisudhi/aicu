@@ -18,7 +18,7 @@ SIGNAL_CLEARANCE = "CLEARANCE"
 SIGNAL_DONT_WALK = "DONT_WALK"
 
 WALK_MIN_SEC = 7.0
-CLEARANCE_MIN_SEC = 6.0
+CLEARANCE_MIN_SEC = 16.0
 PED_SPEED_MPS = 1.32
 BLIND_AREA_DURATION_MOD = 0.08
 
@@ -169,7 +169,7 @@ class PedestrianCrossingManager:
             alt_arms = [a for a in ARMS if a != arm]
             out_arm = self.rng.choice(alt_arms)
             out_e = self.net.outgoing_edges[jid][out_arm]
-            depart_pos = max(10.0, inc_len - self.rng.uniform(4.0, 14.0))
+            depart_pos = max(10.0, inc_len - self.rng.uniform(12.0, 45.0))
             st = self.crossings[jid][arm]
             mode = junction_modes.get(jid, "ALL_RED")
             if jid in emergency_junctions:

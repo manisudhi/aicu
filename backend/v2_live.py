@@ -25,6 +25,8 @@ from backend.protocol import (  # noqa: E402
 from backend.scenario_director import ScenarioDirector  # noqa: E402
 from env.v2_baselines import (  # noqa: E402
     ActuatedV2Controller,
+    BlockerAwareNew16pController,
+    CondProtComb24pController,
     FixedTimeV2Controller,
     MaxPressureV2Controller,
 )
@@ -51,6 +53,10 @@ def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, An
         return "actuated", "comb_24p", ActuatedV2Controller("comb_24p", net)
     if name in ("fixed", "fixed_time"):
         return "fixed", "comb_24p", FixedTimeV2Controller("comb_24p", net)
+    if name in ("blocker_aware_16p", "p2_ippo_live", "ippo"):
+        return "blocker_aware_16p", "new_16p", BlockerAwareNew16pController(net)
+    if name in ("cond_prot_24p", "p4_mappo", "mappo", "mappo_preempt", "corridor"):
+        return "cond_prot_24p", "comb_24p", CondProtComb24pController(net)
     return "maxpressure", "comb_24p", MaxPressureV2Controller("comb_24p", net)
 
 

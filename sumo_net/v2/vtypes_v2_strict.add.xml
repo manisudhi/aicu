@@ -1,0 +1,18 @@
+<additional>
+    <vType id="two_wheeler" vClass="motorcycle" guiShape="motorcycle" length="2.0" width="0.75" accel="2.8" decel="4.5" minGap="1.35" maxSpeed="13.89" sigma="0.1" tau="1.2" laneChangeModel="SL2015" latAlignment="arbitrary" minGapLat="0.85" maxSpeedLat="0.45" lcSublane="0.60" lcSpeedGain="1.0" lcAssertive="1.0" lcPushy="0.0" lcSigma="0.0" lcCooperative="1.0" lcKeepRight="0" color="0.2,0.8,0.9">
+        <param key="passengers" value="1.2"/>
+    </vType>
+    <vType id="auto_rickshaw" vClass="passenger" guiShape="passenger/hatchback" length="2.7" width="1.35" accel="1.8" decel="3.5" minGap="1.60" maxSpeed="11.11" sigma="0.1" tau="1.2" laneChangeModel="SL2015" latAlignment="nice" minGapLat="0.95" maxSpeedLat="0.35" lcSublane="0.35" lcSpeedGain="0.8" lcAssertive="1.0" lcPushy="0.0" lcSigma="0.0" lcCooperative="1.0" lcKeepRight="0" color="1.0,0.85,0.0">
+        <param key="passengers" value="2.5"/>
+    </vType>
+    <vType id="car" vClass="passenger" guiShape="passenger" length="4.2" width="1.75" accel="2.4" decel="4.5" minGap="1.95" maxSpeed="13.89" sigma="0.1" tau="1.2" laneChangeModel="SL2015" latAlignment="nice" minGapLat="1.05" maxSpeedLat="0.30" lcSublane="0.20" lcSpeedGain="0.6" lcAssertive="1.0" lcPushy="0.0" lcSigma="0.0" lcCooperative="1.0" lcKeepRight="0" color="0.2,0.5,0.95">
+        <param key="passengers" value="2.0"/>
+    </vType>
+    <vType id="bus" vClass="bus" guiShape="bus" length="10.5" width="2.45" accel="1.1" decel="3.0" minGap="3.00" maxSpeed="11.11" sigma="0.05" tau="1.6" laneChangeModel="SL2015" latAlignment="center" minGapLat="1.65" maxSpeedLat="0.05" lcSublane="0.0" lcSpeedGain="0.0" lcAssertive="1.0" lcPushy="0.0" lcSigma="0.0" lcCooperative="1.0" lcKeepRight="0" color="0.9,0.4,0.1">
+        <param key="passengers" value="40"/>
+    </vType>
+    <vType id="ambulance" vClass="emergency" guiShape="emergency" length="5.0" width="1.95" accel="2.8" decel="4.5" minGap="1.90" maxSpeed="16.67" sigma="0.1" tau="1.2" laneChangeModel="SL2015" latAlignment="arbitrary" minGapLat="0.90" maxSpeedLat="0.55" lcSublane="0.50" lcSpeedGain="1.2" lcAssertive="1.0" lcPushy="0.0" lcSigma="0.0" lcCooperative="1.0" lcKeepRight="0" color="1.0,0.1,0.1">
+        <param key="passengers" value="1.0"/>
+        <param key="has.bluelight.device" value="false"/>
+    </vType>
+</additional>

@@ -64,151 +64,18 @@
     "car_sedan": 7488,
     "car_suv": 8310,
     "bus": 11518,
-    "ambulance": 7144
+    "ambulance": 7144,
+    "pedestrian": 124
   },
   "collision_acceptance_runs": [
     {
       "scenario": "mixed_blocker_acceptance",
+      "vtypes_label": "orig",
       "action_mode": "comb_24p",
       "dt": 0.25,
-      "duration_s": 120.0,
+      "duration_s": 90.0,
       "playback_speed": 1.0,
-      "channels": {
-        "1_sumo_lane_gap_collisions": 0,
-        "2_sumo_junction_collisions": 0,
-        "3_threejs_obb_overlaps": 69,
-        "4_threejs_glb_mesh_intersections": 58,
-        "5_ped_veh_mesh_intersections": 0
-      },
-      "explained_collisions": 0,
-      "unexplained_collisions": 0,
-      "teleports": 0,
-      "veh_pose_jumps": 0,
-      "rotation_path_errors": 0,
-      "ped_entered_dont_walk": 0,
-      "ped_entered_clearance": 0,
-      "veh_entered_occupied_crossing": 0,
-      "min_long_gap_m": 0.0281,
-      "min_lat_gap_m": 0.0098,
-      "sample_obb_conflict": [
-        {
-          "t": 86.0,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.1428,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        },
-        {
-          "t": 85.88,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.0557,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        },
-        {
-          "t": 86.25,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.3076,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        }
-      ],
-      "sample_glb_conflict": [
-        {
-          "t": 86.25,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.3076,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        },
-        {
-          "t": 86.5,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.4509,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        },
-        {
-          "t": 86.38,
-          "veh_a": "bg_bus.1",
-          "type_a": "bus",
-          "road_a": "J4_to_J1",
-          "veh_b": "bg_bus.3",
-          "type_b": "bus",
-          "road_b": "J4_to_J1",
-          "penetration_m": 0.3844,
-          "phases": {
-            "J1": 15,
-            "J2": 8,
-            "J3": 18,
-            "J4": 18,
-            "J5": 10,
-            "J6": 21
-          }
-        }
-      ]
-    },
-    {
-      "scenario": "mixed_blocker_speed10x",
-      "action_mode": "base_8p",
-      "dt": 1.0,
-      "duration_s": 100.0,
-      "playback_speed": 10.0,
+      "throughput_veh": 4,
       "channels": {
         "1_sumo_lane_gap_collisions": 0,
         "2_sumo_junction_collisions": 0,
@@ -216,42 +83,62 @@
         "4_threejs_glb_mesh_intersections": 0,
         "5_ped_veh_mesh_intersections": 0
       },
-      "explained_collisions": 0,
-      "unexplained_collisions": 0,
-      "teleports": 0,
-      "veh_pose_jumps": 0,
-      "rotation_path_errors": 1,
-      "ped_entered_dont_walk": 0,
-      "ped_entered_clearance": 0,
-      "veh_entered_occupied_crossing": 0,
-      "min_long_gap_m": 0.1089,
-      "min_lat_gap_m": 0.03,
-      "sample_obb_conflict": [],
-      "sample_glb_conflict": []
-    },
-    {
-      "scenario": "bus_stop",
-      "action_mode": "new_16p",
-      "dt": 0.25,
-      "duration_s": 90.0,
-      "playback_speed": 5.0,
-      "channels": {
-        "1_sumo_lane_gap_collisions": 0,
-        "2_sumo_junction_collisions": 0,
-        "3_threejs_obb_overlaps": 1946,
-        "4_threejs_glb_mesh_intersections": 1046,
-        "5_ped_veh_mesh_intersections": 0
+      "episodes_and_duration": {
+        "obb_episodes": 0,
+        "obb_penetration_dur_s": 0.0,
+        "glb_episodes": 0,
+        "glb_penetration_dur_s": 0.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
       },
       "explained_collisions": 0,
       "unexplained_collisions": 0,
       "teleports": 0,
       "veh_pose_jumps": 0,
       "rotation_path_errors": 0,
+      "sample_rot_errors": [],
       "ped_entered_dont_walk": 0,
       "ped_entered_clearance": 0,
       "veh_entered_occupied_crossing": 0,
-      "min_long_gap_m": -0.0184,
-      "min_lat_gap_m": -0.0002,
+      "min_long_gap_m": 0.0281,
+      "min_lat_gap_m": 0.0009,
+      "sample_obb_conflict": [],
+      "sample_glb_conflict": []
+    },
+    {
+      "scenario": "bus_stop",
+      "vtypes_label": "orig",
+      "action_mode": "new_16p",
+      "dt": 0.25,
+      "duration_s": 90.0,
+      "playback_speed": 5.0,
+      "throughput_veh": 0,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 1344,
+        "4_threejs_glb_mesh_intersections": 373,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 7,
+        "obb_penetration_dur_s": 84.01,
+        "glb_episodes": 6,
+        "glb_penetration_dur_s": 23.32,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 0,
+      "sample_rot_errors": [],
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": -0.002,
+      "min_lat_gap_m": -0.0011,
       "sample_obb_conflict": [
         {
           "t": 36.75,
@@ -263,12 +150,12 @@
           "road_b": "E6_to_J6",
           "penetration_m": 0.0245,
           "phases": {
-            "J1": 11,
+            "J1": 14,
             "J2": 15,
             "J3": 16,
-            "J4": 14,
+            "J4": 17,
             "J5": 18,
-            "J6": 16
+            "J6": 19
           }
         },
         {
@@ -281,12 +168,12 @@
           "road_b": "E6_to_J6",
           "penetration_m": 0.0941,
           "phases": {
-            "J1": 11,
+            "J1": 14,
             "J2": 15,
             "J3": 16,
-            "J4": 14,
+            "J4": 17,
             "J5": 18,
-            "J6": 16
+            "J6": 19
           }
         },
         {
@@ -299,207 +186,525 @@
           "road_b": "E6_to_J6",
           "penetration_m": 0.0444,
           "phases": {
-            "J1": 11,
+            "J1": 14,
             "J2": 15,
             "J3": 16,
-            "J4": 14,
+            "J4": 17,
             "J5": 18,
-            "J6": 16
+            "J6": 19
           }
         }
       ],
       "sample_glb_conflict": [
         {
-          "t": 61.5,
-          "veh_a": "bus_stop_s0_auto_rickshaw_19",
+          "t": 81.0,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
           "type_a": "auto_rickshaw",
           "road_a": "N1_to_J1",
           "veh_b": "bus_stop_s0_bus_16",
           "type_b": "bus",
           "road_b": "N1_to_J1",
-          "penetration_m": 0.6824,
+          "penetration_m": 0.498,
           "phases": {
-            "J1": 19,
+            "J1": 8,
             "J2": 18,
-            "J3": 13,
-            "J4": 19,
-            "J5": 18,
-            "J6": 16
+            "J3": 9,
+            "J4": 9,
+            "J5": 12,
+            "J6": 12
           }
         },
         {
-          "t": 61.44,
-          "veh_a": "bus_stop_s0_auto_rickshaw_19",
+          "t": 80.94,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
           "type_a": "auto_rickshaw",
           "road_a": "N1_to_J1",
           "veh_b": "bus_stop_s0_bus_16",
           "type_b": "bus",
           "road_b": "N1_to_J1",
-          "penetration_m": 0.413,
+          "penetration_m": 0.3467,
           "phases": {
-            "J1": 19,
+            "J1": 8,
             "J2": 18,
-            "J3": 13,
-            "J4": 19,
-            "J5": 18,
-            "J6": 16
+            "J3": 9,
+            "J4": 9,
+            "J5": 12,
+            "J6": 12
           }
         },
         {
-          "t": 61.75,
-          "veh_a": "bus_stop_s0_auto_rickshaw_19",
+          "t": 81.25,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
           "type_a": "auto_rickshaw",
           "road_a": "N1_to_J1",
           "veh_b": "bus_stop_s0_bus_16",
           "type_b": "bus",
           "road_b": "N1_to_J1",
-          "penetration_m": 1.2057,
+          "penetration_m": 0.764,
           "phases": {
-            "J1": 19,
+            "J1": 8,
             "J2": 18,
-            "J3": 13,
-            "J4": 19,
-            "J5": 18,
-            "J6": 16
+            "J3": 9,
+            "J4": 9,
+            "J5": 12,
+            "J6": 12
           }
         }
       ]
     },
     {
-      "scenario": "ped_market",
+      "scenario": "mixed_blocker_acceptance",
+      "vtypes_label": "damped_balanced",
       "action_mode": "comb_24p",
-      "dt": 1.0,
+      "dt": 0.25,
       "duration_s": 90.0,
-      "playback_speed": 0.25,
+      "playback_speed": 1.0,
+      "throughput_veh": 4,
       "channels": {
         "1_sumo_lane_gap_collisions": 0,
         "2_sumo_junction_collisions": 0,
-        "3_threejs_obb_overlaps": 63,
-        "4_threejs_glb_mesh_intersections": 6,
+        "3_threejs_obb_overlaps": 0,
+        "4_threejs_glb_mesh_intersections": 0,
         "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 0,
+        "obb_penetration_dur_s": 0.0,
+        "glb_episodes": 0,
+        "glb_penetration_dur_s": 0.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 0,
+      "sample_rot_errors": [],
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": 0.0611,
+      "min_lat_gap_m": 1.0339,
+      "sample_obb_conflict": [],
+      "sample_glb_conflict": []
+    },
+    {
+      "scenario": "bus_stop",
+      "vtypes_label": "damped_balanced",
+      "action_mode": "new_16p",
+      "dt": 0.25,
+      "duration_s": 90.0,
+      "playback_speed": 5.0,
+      "throughput_veh": 0,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 917,
+        "4_threejs_glb_mesh_intersections": 96,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 3,
+        "obb_penetration_dur_s": 57.32,
+        "glb_episodes": 2,
+        "glb_penetration_dur_s": 6.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 0,
+      "sample_rot_errors": [],
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": 0.0011,
+      "min_lat_gap_m": 0.0227,
+      "sample_obb_conflict": [
+        {
+          "t": 40.25,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.1519,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 40.12,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.0284,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 40.19,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.0933,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        }
+      ],
+      "sample_glb_conflict": [
+        {
+          "t": 71.75,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
+          "type_a": "auto_rickshaw",
+          "road_a": "N1_to_J1",
+          "veh_b": "bus_stop_s0_bus_16",
+          "type_b": "bus",
+          "road_b": "N1_to_J1",
+          "penetration_m": 0.6784,
+          "phases": {
+            "J1": 20,
+            "J2": 18,
+            "J3": 9,
+            "J4": 9,
+            "J5": 8,
+            "J6": 10
+          }
+        },
+        {
+          "t": 71.56,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
+          "type_a": "auto_rickshaw",
+          "road_a": "N1_to_J1",
+          "veh_b": "bus_stop_s0_bus_16",
+          "type_b": "bus",
+          "road_b": "N1_to_J1",
+          "penetration_m": 0.6337,
+          "phases": {
+            "J1": 20,
+            "J2": 18,
+            "J3": 9,
+            "J4": 9,
+            "J5": 8,
+            "J6": 10
+          }
+        },
+        {
+          "t": 71.62,
+          "veh_a": "bus_stop_s0_auto_rickshaw_29",
+          "type_a": "auto_rickshaw",
+          "road_a": "N1_to_J1",
+          "veh_b": "bus_stop_s0_bus_16",
+          "type_b": "bus",
+          "road_b": "N1_to_J1",
+          "penetration_m": 0.6916,
+          "phases": {
+            "J1": 20,
+            "J2": 18,
+            "J3": 9,
+            "J4": 9,
+            "J5": 8,
+            "J6": 10
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "mixed_blocker_acceptance",
+      "vtypes_label": "damped_strict",
+      "action_mode": "comb_24p",
+      "dt": 0.25,
+      "duration_s": 90.0,
+      "playback_speed": 1.0,
+      "throughput_veh": 4,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 0,
+        "4_threejs_glb_mesh_intersections": 0,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 0,
+        "obb_penetration_dur_s": 0.0,
+        "glb_episodes": 0,
+        "glb_penetration_dur_s": 0.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 0,
+      "sample_rot_errors": [],
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": -0.0165,
+      "min_lat_gap_m": 1.0372,
+      "sample_obb_conflict": [],
+      "sample_glb_conflict": []
+    },
+    {
+      "scenario": "bus_stop",
+      "vtypes_label": "damped_strict",
+      "action_mode": "new_16p",
+      "dt": 0.25,
+      "duration_s": 90.0,
+      "playback_speed": 5.0,
+      "throughput_veh": 0,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 767,
+        "4_threejs_glb_mesh_intersections": 9,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 2,
+        "obb_penetration_dur_s": 47.94,
+        "glb_episodes": 1,
+        "glb_penetration_dur_s": 0.56,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 0,
+      "sample_rot_errors": [],
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": -0.0083,
+      "min_lat_gap_m": 0.0026,
+      "sample_obb_conflict": [
+        {
+          "t": 43.25,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.193,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 43.12,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.0588,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 43.19,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.1293,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        }
+      ],
+      "sample_glb_conflict": [
+        {
+          "t": 43.75,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.4432,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 44.0,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.4595,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        },
+        {
+          "t": 43.81,
+          "veh_a": "bus_stop_s0_ambulance_8",
+          "type_a": "ambulance",
+          "road_a": "E6_to_J6",
+          "veh_b": "bus_stop_s0_two_wheeler_7",
+          "type_b": "two_wheeler",
+          "road_b": "E6_to_J6",
+          "penetration_m": 0.4479,
+          "phases": {
+            "J1": 14,
+            "J2": 15,
+            "J3": 16,
+            "J4": 17,
+            "J5": 18,
+            "J6": 19
+          }
+        }
+      ]
+    },
+    {
+      "scenario": "mixed_blocker_speed10x",
+      "vtypes_label": "orig",
+      "action_mode": "base_8p",
+      "dt": 1.0,
+      "duration_s": 90.0,
+      "playback_speed": 10.0,
+      "throughput_veh": 5,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 0,
+        "4_threejs_glb_mesh_intersections": 0,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 0,
+        "obb_penetration_dur_s": 0.0,
+        "glb_episodes": 0,
+        "glb_penetration_dur_s": 0.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
       },
       "explained_collisions": 0,
       "unexplained_collisions": 0,
       "teleports": 0,
       "veh_pose_jumps": 0,
       "rotation_path_errors": 1,
+      "sample_rot_errors": [
+        {
+          "t": 11.0,
+          "veh_id": "bus_w_turn_n_2",
+          "d_deg": 69.24
+        }
+      ],
       "ped_entered_dont_walk": 0,
       "ped_entered_clearance": 0,
       "veh_entered_occupied_crossing": 0,
-      "min_long_gap_m": -0.0465,
-      "min_lat_gap_m": 0.0099,
-      "sample_obb_conflict": [
+      "min_long_gap_m": 0.1089,
+      "min_lat_gap_m": 0.2978,
+      "sample_obb_conflict": [],
+      "sample_glb_conflict": []
+    },
+    {
+      "scenario": "ped_market",
+      "vtypes_label": "damped_balanced",
+      "action_mode": "comb_24p",
+      "dt": 1.0,
+      "duration_s": 90.0,
+      "playback_speed": 0.25,
+      "throughput_veh": 0,
+      "channels": {
+        "1_sumo_lane_gap_collisions": 0,
+        "2_sumo_junction_collisions": 0,
+        "3_threejs_obb_overlaps": 0,
+        "4_threejs_glb_mesh_intersections": 0,
+        "5_ped_veh_mesh_intersections": 0
+      },
+      "episodes_and_duration": {
+        "obb_episodes": 0,
+        "obb_penetration_dur_s": 0.0,
+        "glb_episodes": 0,
+        "glb_penetration_dur_s": 0.0,
+        "ped_veh_episodes": 0,
+        "ped_veh_dur_s": 0.0
+      },
+      "explained_collisions": 0,
+      "unexplained_collisions": 0,
+      "teleports": 0,
+      "veh_pose_jumps": 0,
+      "rotation_path_errors": 1,
+      "sample_rot_errors": [
         {
-          "t": 63.0,
-          "veh_a": "ped_market_s15_bus_17",
-          "type_a": "bus",
-          "road_a": "S6_to_J6",
-          "veh_b": "ped_market_s15_two_wheeler_8",
-          "type_b": "two_wheeler",
-          "road_b": "S6_to_J6",
-          "penetration_m": 0.1938,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
-        },
-        {
-          "t": 62.5,
-          "veh_a": "ped_market_s15_bus_17",
-          "type_a": "bus",
-          "road_a": "S6_to_J6",
-          "veh_b": "ped_market_s15_two_wheeler_8",
-          "type_b": "two_wheeler",
-          "road_b": "S6_to_J6",
-          "penetration_m": 0.0803,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
-        },
-        {
-          "t": 64.0,
-          "veh_a": "ped_market_s15_bus_17",
-          "type_a": "bus",
-          "road_a": "S6_to_J6",
-          "veh_b": "ped_market_s15_two_wheeler_8",
-          "type_b": "two_wheeler",
-          "road_b": "S6_to_J6",
-          "penetration_m": 0.1956,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
+          "t": 90.0,
+          "veh_id": "ped_market_s15_two_wheeler_38",
+          "d_deg": 76.57
         }
       ],
-      "sample_glb_conflict": [
-        {
-          "t": 73.0,
-          "veh_a": "ped_market_s15_auto_rickshaw_28",
-          "type_a": "auto_rickshaw",
-          "road_a": "N2_to_J2",
-          "veh_b": "ped_market_s15_two_wheeler_29",
-          "type_b": "two_wheeler",
-          "road_b": "N2_to_J2",
-          "penetration_m": 0.3832,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
-        },
-        {
-          "t": 72.5,
-          "veh_a": "ped_market_s15_auto_rickshaw_28",
-          "type_a": "auto_rickshaw",
-          "road_a": "N2_to_J2",
-          "veh_b": "ped_market_s15_two_wheeler_29",
-          "type_b": "two_wheeler",
-          "road_b": "N2_to_J2",
-          "penetration_m": 0.4043,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
-        },
-        {
-          "t": 74.0,
-          "veh_a": "ped_market_s15_auto_rickshaw_28",
-          "type_a": "auto_rickshaw",
-          "road_a": "N2_to_J2",
-          "veh_b": "ped_market_s15_two_wheeler_29",
-          "type_b": "two_wheeler",
-          "road_b": "N2_to_J2",
-          "penetration_m": 0.3997,
-          "phases": {
-            "J1": 12,
-            "J2": 13,
-            "J3": 14,
-            "J4": 10,
-            "J5": 9,
-            "J6": 8
-          }
-        }
-      ]
+      "ped_entered_dont_walk": 0,
+      "ped_entered_clearance": 0,
+      "veh_entered_occupied_crossing": 0,
+      "min_long_gap_m": -0.0225,
+      "min_lat_gap_m": -0.0913,
+      "sample_obb_conflict": [],
+      "sample_glb_conflict": []
     }
   ]
 }
