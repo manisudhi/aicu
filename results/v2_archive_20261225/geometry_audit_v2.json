@@ -1,0 +1,613 @@
+{
+  "edge_count": 34,
+  "vehicle_lane_width_m": 10.5,
+  "sidewalk_width_m": 2.0,
+  "max_vehicle_width_shrink_m": 0.0,
+  "max_vehicle_length_delta_m": 0.0,
+  "max_vehicle_endpoint_delta_m": 0.0,
+  "threejs_carriageway_half_width_m": 10.5,
+  "threejs_kerb_inner_offset_m": 10.5,
+  "threejs_footpath_band_m": [
+    10.76,
+    12.86
+  ],
+  "sumo_sidewalk_band_m": [
+    10.5,
+    12.5
+  ],
+  "sidewalk_within_footpath_corridor": true,
+  "junctions": {
+    "J1": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J1_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J1_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J1_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J1_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "J2": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J2_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J2_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J2_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J2_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "J3": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J3_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J3_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J3_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J3_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "J4": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J4_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J4_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J4_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J4_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "J5": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J5_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J5_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J5_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J5_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "J6": {
+      "N": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 14,
+        "crossing_edge": ":J6_c2",
+        "geom_conflicting_links": [
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "sumo_foe_links": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "E": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 13,
+        "crossing_edge": ":J6_c1",
+        "geom_conflicting_links": [
+          3,
+          4,
+          5,
+          6,
+          10
+        ],
+        "sumo_foe_links": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          10
+        ]
+      },
+      "S": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 12,
+        "crossing_edge": ":J6_c0",
+        "geom_conflicting_links": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "sumo_foe_links": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          11
+        ]
+      },
+      "W": {
+        "sidewalk_width_m": 2.0,
+        "crossing_width_m": 2.1,
+        "crossing_span_m": 21.0,
+        "stripe_width_m": 0.45,
+        "refuge_width_m": 0.0,
+        "tls_link_index": 15,
+        "crossing_edge": ":J6_c3",
+        "geom_conflicting_links": [
+          0,
+          4,
+          9,
+          10,
+          11
+        ],
+        "sumo_foe_links": [
+          0,
+          4,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    }
+  },
+  "runtime_verification": {
+    "tested_phases_per_junction": 24,
+    "ped_route_checks": 4
+  }
+}

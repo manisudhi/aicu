@@ -1,0 +1,6 @@
+<routes>
+    <route id="ra" edges="W1_to_J1 J1_to_N1"/>
+    <route id="rb" edges="W1_to_J1 J1_to_J4 J4_to_S4"/>
+    <vehicle id="dual_bus_a" type="bus" route="ra" depart="0.0" departLane="1" departPos="254.0" departPosLat="-2.0" departSpeed="4.0"/>
+    <vehicle id="dual_bus_b" type="bus" route="rb" depart="0.0" departLane="1" departPos="254.0" departPosLat="2.0" departSpeed="4.0"/>
+</routes>

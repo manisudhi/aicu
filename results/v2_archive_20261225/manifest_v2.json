@@ -1,0 +1,687 @@
+{
+  "schema_version": "v2_20scenarios",
+  "network_file": "sumo_net/v2/grid_2x3_v2.net.xml",
+  "scenario_count": 20,
+  "scenarios": {
+    "cars_light": {
+      "scenario_id": "cars_light",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/cars_light_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 900,
+      "vehicle_mix": {
+        "two_wheeler": 0.25,
+        "auto_rickshaw": 0.15,
+        "car": 0.5,
+        "bus": 0.08,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.15,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "clear_light",
+      "last_departure_s": 3596.2,
+      "vehicle_count_3600s": 914
+    },
+    "mixed": {
+      "scenario_id": "mixed",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/mixed_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2400,
+      "vehicle_mix": {
+        "two_wheeler": 0.44,
+        "auto_rickshaw": 0.26,
+        "car": 0.2,
+        "bus": 0.08,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.18,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "clear_mixed",
+      "last_departure_s": 3598.98,
+      "vehicle_count_3600s": 2395
+    },
+    "rush_asymmetric": {
+      "scenario_id": "rush_asymmetric",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/rush_asymmetric_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3200,
+      "vehicle_mix": {
+        "two_wheeler": 0.46,
+        "auto_rickshaw": 0.26,
+        "car": 0.19,
+        "bus": 0.07,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.28,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "asymmetric_commute",
+      "last_departure_s": 3598.05,
+      "vehicle_count_3600s": 3132
+    },
+    "spillback_stress": {
+      "scenario_id": "spillback_stress",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/spillback_stress_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 4200,
+      "vehicle_mix": {
+        "two_wheeler": 0.42,
+        "auto_rickshaw": 0.26,
+        "car": 0.21,
+        "bus": 0.09,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.22,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "spillback_waves",
+      "last_departure_s": 3598.18,
+      "vehicle_count_3600s": 4551
+    },
+    "ambulance_frequent": {
+      "scenario_id": "ambulance_frequent",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/ambulance_frequent_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2600,
+      "vehicle_mix": {
+        "two_wheeler": 0.4,
+        "auto_rickshaw": 0.22,
+        "car": 0.23,
+        "bus": 0.07,
+        "ambulance": 0.08
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.18,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "frequent_emergency",
+      "last_departure_s": 3598.78,
+      "vehicle_count_3600s": 2565
+    },
+    "peak": {
+      "scenario_id": "peak",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/peak_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3800,
+      "vehicle_mix": {
+        "two_wheeler": 0.47,
+        "auto_rickshaw": 0.26,
+        "car": 0.18,
+        "bus": 0.07,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.3,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "evening_peak",
+      "last_departure_s": 3598.05,
+      "vehicle_count_3600s": 3632
+    },
+    "bus_stop": {
+      "scenario_id": "bus_stop",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/bus_stop_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2500,
+      "vehicle_mix": {
+        "two_wheeler": 0.36,
+        "auto_rickshaw": 0.22,
+        "car": 0.19,
+        "bus": 0.21,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.32,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "heavy_bus_friction",
+      "last_departure_s": 3597.48,
+      "vehicle_count_3600s": 2446
+    },
+    "surge": {
+      "scenario_id": "surge",
+      "split_role": "val",
+      "seed_range": [
+        10,
+        14
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/surge_s10_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3900,
+      "vehicle_mix": {
+        "two_wheeler": 0.45,
+        "auto_rickshaw": 0.25,
+        "car": 0.2,
+        "bus": 0.08,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.25,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "periodic_platoon_surge",
+      "last_departure_s": 3597.92,
+      "vehicle_count_3600s": 4000
+    },
+    "motorcycles": {
+      "scenario_id": "motorcycles",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/motorcycles_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3100,
+      "vehicle_mix": {
+        "two_wheeler": 0.72,
+        "auto_rickshaw": 0.16,
+        "car": 0.08,
+        "bus": 0.02,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.2,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "two_wheeler_swarm",
+      "last_departure_s": 3598.65,
+      "vehicle_count_3600s": 3028
+    },
+    "rain": {
+      "scenario_id": "rain",
+      "split_role": "val",
+      "seed_range": [
+        10,
+        14
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/rain_s10_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2800,
+      "vehicle_mix": {
+        "two_wheeler": 0.32,
+        "auto_rickshaw": 0.28,
+        "car": 0.29,
+        "bus": 0.09,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.14,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "wet_monsoon_reduced_grip",
+      "last_departure_s": 3598.78,
+      "vehicle_count_3600s": 2762
+    },
+    "amb_multi_junction": {
+      "scenario_id": "amb_multi_junction",
+      "split_role": "val",
+      "seed_range": [
+        10,
+        14
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_multi_junction_s10_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2800,
+      "vehicle_mix": {
+        "two_wheeler": 0.42,
+        "auto_rickshaw": 0.24,
+        "car": 0.22,
+        "bus": 0.08,
+        "ambulance": 0.04
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.2,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "multi_junction_ambulance_platoon",
+      "last_departure_s": 3598.54,
+      "vehicle_count_3600s": 2826
+    },
+    "amb_conflicting": {
+      "scenario_id": "amb_conflicting",
+      "split_role": "test_held_out",
+      "seed_range": [
+        15,
+        24
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_conflicting_s15_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3000,
+      "vehicle_mix": {
+        "two_wheeler": 0.4,
+        "auto_rickshaw": 0.25,
+        "car": 0.22,
+        "bus": 0.09,
+        "ambulance": 0.04
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.22,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "orthogonal_conflicting_ambulances",
+      "last_departure_s": 3598.71,
+      "vehicle_count_3600s": 2953
+    },
+    "amb_compatible": {
+      "scenario_id": "amb_compatible",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_compatible_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2800,
+      "vehicle_mix": {
+        "two_wheeler": 0.42,
+        "auto_rickshaw": 0.24,
+        "car": 0.23,
+        "bus": 0.07,
+        "ambulance": 0.04
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.18,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "same_axis_compatible_ambulances",
+      "last_departure_s": 3598.49,
+      "vehicle_count_3600s": 2772
+    },
+    "amb_three_plus": {
+      "scenario_id": "amb_three_plus",
+      "split_role": "test_held_out",
+      "seed_range": [
+        15,
+        24
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_three_plus_s15_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3100,
+      "vehicle_mix": {
+        "two_wheeler": 0.41,
+        "auto_rickshaw": 0.24,
+        "car": 0.21,
+        "bus": 0.08,
+        "ambulance": 0.06
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.22,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "three_plus_simultaneous_ambulances",
+      "last_departure_s": 3598.11,
+      "vehicle_count_3600s": 3067
+    },
+    "amb_spillback": {
+      "scenario_id": "amb_spillback",
+      "split_role": "test_held_out",
+      "seed_range": [
+        15,
+        24
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_spillback_s15_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 4000,
+      "vehicle_mix": {
+        "two_wheeler": 0.42,
+        "auto_rickshaw": 0.25,
+        "car": 0.2,
+        "bus": 0.09,
+        "ambulance": 0.04
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.2,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "ambulance_under_spillback",
+      "last_departure_s": 3598.27,
+      "vehicle_count_3600s": 4141
+    },
+    "amb_bus_blocked": {
+      "scenario_id": "amb_bus_blocked",
+      "split_role": "test_held_out",
+      "seed_range": [
+        15,
+        24
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/amb_bus_blocked_s15_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 3200,
+      "vehicle_mix": {
+        "two_wheeler": 0.36,
+        "auto_rickshaw": 0.22,
+        "car": 0.2,
+        "bus": 0.18,
+        "ambulance": 0.04
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.22,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "ambulance_behind_turning_buses",
+      "last_departure_s": 3598.78,
+      "vehicle_count_3600s": 3151
+    },
+    "ped_school": {
+      "scenario_id": "ped_school",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/ped_school_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2200,
+      "vehicle_mix": {
+        "two_wheeler": 0.38,
+        "auto_rickshaw": 0.26,
+        "car": 0.22,
+        "bus": 0.12,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.7,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "school_zone_crossing_bursts",
+      "last_departure_s": 3597.19,
+      "vehicle_count_3600s": 2250
+    },
+    "ped_station": {
+      "scenario_id": "ped_station",
+      "split_role": "val",
+      "seed_range": [
+        10,
+        14
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/ped_station_s10_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2900,
+      "vehicle_mix": {
+        "two_wheeler": 0.4,
+        "auto_rickshaw": 0.28,
+        "car": 0.18,
+        "bus": 0.12,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.85,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "transit_station_ped_surge",
+      "last_departure_s": 3598.37,
+      "vehicle_count_3600s": 2921
+    },
+    "ped_market": {
+      "scenario_id": "ped_market",
+      "split_role": "test_held_out",
+      "seed_range": [
+        15,
+        24
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/ped_market_s15_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2700,
+      "vehicle_mix": {
+        "two_wheeler": 0.44,
+        "auto_rickshaw": 0.3,
+        "car": 0.14,
+        "bus": 0.1,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.8,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "market_side_friction_crossings",
+      "last_departure_s": 3597.5,
+      "vehicle_count_3600s": 2783
+    },
+    "ped_random": {
+      "scenario_id": "ped_random",
+      "split_role": "train",
+      "seed_range": [
+        0,
+        9
+      ],
+      "canonical_route_file": "sumo_net/v2/demand_v2/ped_random_s0_3600s.rou.xml",
+      "duration_s": 3600,
+      "supported_horizons_s": [
+        900,
+        1800,
+        2700,
+        3600
+      ],
+      "veh_per_hour": 2400,
+      "vehicle_mix": {
+        "two_wheeler": 0.42,
+        "auto_rickshaw": 0.25,
+        "car": 0.22,
+        "bus": 0.09,
+        "ambulance": 0.02
+      },
+      "pedestrian_mix": {
+        "arrival_rate_hz": 0.45,
+        "speed_range_mps": [
+          1.15,
+          1.55
+        ]
+      },
+      "condition": "random_pedestrian_arrivals",
+      "last_departure_s": 3598.33,
+      "vehicle_count_3600s": 2368
+    }
+  }
+}

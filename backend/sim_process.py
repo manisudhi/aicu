@@ -627,10 +627,12 @@ def _sim_worker_main(
                     _emit_frame(frame_queue, build_error_message(f"Failed to spawn ambulance: {exc}"))
 
             if director.dynamic_mode:
+                pending_q = len(getattr(env, "_pending_spawns", []))
                 spawns, weather, _ = director.plan_step(
                     env.sim_time,
                     len(env._last_vehicles),
                     env._route_table,
+                    pending_insertions=pending_q,
                 )
                 env.set_weather_profile(*weather)
                 if director.spillback_stage == "clearing":
