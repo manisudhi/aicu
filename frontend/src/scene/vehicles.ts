@@ -240,11 +240,11 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function shortestAngleDiff(fromRad: number, toRad: number): number {
+export function shortestAngleDiff(fromRad: number, toRad: number): number {
   return Math.atan2(Math.sin(toRad - fromRad), Math.cos(toRad - fromRad));
 }
 
-function parseVehicle(v: VehicleState): ParsedVehiclePose {
+export function parseVehicle(v: VehicleState): ParsedVehiclePose {
   const vtype: VehicleType = VEHICLE_TYPES.includes(v.type as VehicleType)
     ? (v.type as VehicleType)
     : "car";

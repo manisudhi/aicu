@@ -220,7 +220,13 @@ def _sat_obb_overlap_and_gaps(a: dict[str, float], b: dict[str, float]) -> tuple
     pa_w = ca @ ca_right
     pb_w = cb @ ca_right
     lat_gap = max(pb_w.min() - pa_w.max(), pa_w.min() - pb_w.max())
-    return (max_gap < 0.0), float(min_pen if max_gap < 0.0 else 0.0), float(long_gap), float(lat_gap)
+    # True 3D vertical interval overlap (Y-axis ground height)
+    ya0, ya1 = float(a.get("y3", 0.0)), float(a.get("y3", 0.0)) + float(a.get("height", 1.5))
+    yb0, yb1 = float(b.get("y3", 0.0)), float(b.get("y3", 0.0)) + float(b.get("height", 1.5))
+    y_ov = (ya1 > yb0 + 1e-6) and (yb1 > ya0 + 1e-6)
+    is_3d_ov = (max_gap < 0.0) and y_ov
+    pen3d = min(min_pen, min(ya1, yb1) - max(ya0, yb0)) if is_3d_ov else 0.0
+    return is_3d_ov, float(pen3d), float(long_gap), float(lat_gap)
 
 
 def _transform_mesh_world(mesh_data: dict[str, Any], pose: dict[str, float]) -> np.ndarray:
@@ -398,14 +404,69 @@ def _lerp_angle_deg(a: float, b: float, alpha: float) -> float:
     return a + diff * alpha
 
 
+def _shortest_angle_diff_rad(a: float, b: float) -> float:
+    diff = ((b - a + math.pi) % (2.0 * math.pi)) - math.pi
+    if diff < -math.pi:
+        diff += 2.0 * math.pi
+    return diff
+
+
+def interpolate_frame_poses(
+    prev_vehs: list[dict[str, Any]],
+    curr_vehs: list[dict[str, Any]],
+    prev_peds: list[dict[str, Any]],
+    curr_peds: list[dict[str, Any]],
+    alpha: float,
+) -> tuple[list[tuple[dict[str, Any], dict[str, float]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Exact center-before-interpolation matching vehicles.ts (x3,z3,rotY) and pedestrians.ts."""
+    prev_p_map = {v["id"]: sumo_to_three_pose(v) for v in prev_vehs}
+    out_poses: list[tuple[dict[str, Any], dict[str, float]]] = []
+    rot_jumps: list[dict[str, Any]] = []
+    for cv in curr_vehs:
+        cp = sumo_to_three_pose(cv)
+        pp = prev_p_map.get(cv["id"])
+        if pp and math.hypot(cp["x3"] - pp["x3"], cp["z3"] - pp["z3"]) < 35.0:
+            d_rad = _shortest_angle_diff_rad(pp["rot_y"], cp["rot_y"])
+            if abs(math.degrees(d_rad)) > 65.0:
+                rot_jumps.append({"veh_id": cv["id"], "d_deg": round(abs(math.degrees(d_rad)), 2)})
+            ip = {
+                **cp,
+                "x3": pp["x3"] + (cp["x3"] - pp["x3"]) * alpha,
+                "z3": pp["z3"] + (cp["z3"] - pp["z3"]) * alpha,
+                "rot_y": pp["rot_y"] + d_rad * alpha,
+            }
+            out_poses.append((cv, ip))
+        else:
+            out_poses.append((cv, cp))
+
+    prev_pmap = {p["id"]: p for p in prev_peds}
+    interp_p: list[dict[str, Any]] = []
+    for cp in curr_peds:
+        pp = prev_pmap.get(cp["id"])
+        if pp and math.hypot(cp["x"] - pp["x"], cp["y"] - pp["y"]) < 12.0:
+            interp_p.append(
+                {
+                    **cp,
+                    "x": pp["x"] + (cp["x"] - pp["x"]) * alpha,
+                    "y": pp["y"] + (cp["y"] - pp["y"]) * alpha,
+                    "angle": _lerp_angle_deg(pp["angle"], cp["angle"], alpha),
+                }
+            )
+        else:
+            interp_p.append(cp)
+    return out_poses, interp_p, rot_jumps
+
+
 def check_frame_3d_collisions(
     meshes: dict[str, dict[str, Any]],
     vehicles: list[dict[str, Any]],
     pedestrians: list[dict[str, Any]],
     sim_t: float,
-    phase_map: dict[str, int],
+    signals_snapshot: dict[str, Any],
+    eval_source: str = "snapshot",
+    precomputed_poses: list[tuple[dict[str, Any], dict[str, float]]] | None = None,
 ) -> dict[str, Any]:
-    poses = [(vs, sumo_to_three_pose(vs)) for vs in vehicles]
+    poses = precomputed_poses if precomputed_poses is not None else [(vs, sumo_to_three_pose(vs)) for vs in vehicles]
     obb_overlaps = []
     glb_intersections = []
     ped_veh_intersections = []
@@ -440,7 +501,12 @@ def check_frame_3d_collisions(
                     "type_b": vb["type"],
                     "road_b": vb.get("road_id", ""),
                     "penetration_m": round(pen, 4),
-                    "phases": dict(phase_map),
+                    "eval_source": eval_source,
+                    "signals": {
+                        j: {"phase": s["phase"], "stage": s["stage"], "state": s["state"]}
+                        if isinstance(s, dict) else s
+                        for j, s in signals_snapshot.items()
+                    },
                 }
                 obb_overlaps.append(pair_rec)
                 ma = meshes[pa["model_key"]]
@@ -469,6 +535,7 @@ def check_frame_3d_collisions(
                 "rot_y": -math.radians(float(pd["angle"])) + math.pi,
                 "scale_z": 1.0,
                 "width": 0.42,
+                "height": 1.52,
                 "length": 0.24,
             }
             ov, pen, _, _ = _sat_obb_overlap_and_gaps(ped_pose, vp)
@@ -487,6 +554,7 @@ def check_frame_3d_collisions(
                             "veh_id": vs["id"],
                             "veh_type": vs["type"],
                             "penetration_m": round(pen, 4),
+                            "eval_source": eval_source,
                         }
                     )
 
@@ -508,13 +576,10 @@ def check_interpolated_subframes(
     t_prev: float,
     t_curr: float,
     playback_speed: float,
-    phase_map: dict[str, int],
+    signals_snapshot: dict[str, Any],
 ) -> dict[str, Any]:
-    """Interpolate frames exactly like vehicles.ts/pedestrians.ts across sub-frames for playback_speed."""
-    # Sample intermediate rendering alpha checkpoints proportional to speed
+    """Interpolate frames identically to vehicles.ts/pedestrians.ts (center-before-interpolation)."""
     n_sub = max(2, min(5, int(round(2 * max(1.0, playback_speed / 2.5)))))
-    prev_vmap = {v["id"]: v for v in prev_vehs}
-    prev_pmap = {p["id"]: p for p in prev_peds}
     rot_jumps = []
     worst_obb = []
     worst_glb = []
@@ -522,38 +587,14 @@ def check_interpolated_subframes(
 
     for k in range(1, n_sub):
         alpha = k / n_sub
-        interp_v = []
-        for cv in curr_vehs:
-            pv = prev_vmap.get(cv["id"])
-            if pv and math.hypot(cv["x"] - pv["x"], cv["y"] - pv["y"]) < 35.0:
-                ang_diff = abs(((cv["angle"] - pv["angle"] + 180.0) % 360.0) - 180.0)
-                if k == 1 and ang_diff > 65.0:
-                    rot_jumps.append({"t": t_curr, "veh_id": cv["id"], "d_deg": round(ang_diff, 2)})
-                interp_v.append(
-                    {
-                        **cv,
-                        "x": pv["x"] + (cv["x"] - pv["x"]) * alpha,
-                        "y": pv["y"] + (cv["y"] - pv["y"]) * alpha,
-                        "angle": _lerp_angle_deg(pv["angle"], cv["angle"], alpha),
-                    }
-                )
-            else:
-                interp_v.append(cv)
-        interp_p = []
-        for cp in curr_peds:
-            pp = prev_pmap.get(cp["id"])
-            if pp and math.hypot(cp["x"] - pp["x"], cp["y"] - pp["y"]) < 12.0:
-                interp_p.append(
-                    {
-                        **cp,
-                        "x": pp["x"] + (cp["x"] - pp["x"]) * alpha,
-                        "y": pp["y"] + (cp["y"] - pp["y"]) * alpha,
-                        "angle": _lerp_angle_deg(pp["angle"], cp["angle"], alpha),
-                    }
-                )
-            else:
-                interp_p.append(cp)
-        res = check_frame_3d_collisions(meshes, interp_v, interp_p, t_prev + alpha * (t_curr - t_prev), phase_map)
+        poses_i, interp_p, rj = interpolate_frame_poses(prev_vehs, curr_vehs, prev_peds, curr_peds, alpha)
+        if k == 1:
+            for item in rj:
+                rot_jumps.append({"t": t_curr, **item})
+        res = check_frame_3d_collisions(
+            meshes, curr_vehs, interp_p, t_prev + alpha * (t_curr - t_prev),
+            signals_snapshot, eval_source="interpolated", precomputed_poses=poses_i,
+        )
         worst_obb.extend(res["obb_overlaps"])
         worst_glb.extend(res["glb_intersections"])
         worst_pv.extend(res["ped_veh_intersections"])
@@ -669,7 +710,7 @@ def run_scenario_collision_audit(
         arrived += sum(int(h.get("arrived", 0)) for h in env._substep_history)
         pmap = {jid: st["phase"] for jid, st in snap["signals"].items()}
         for h in env._substep_history:
-            res = check_frame_3d_collisions(meshes, h["vehicles"], h["pedestrians"], h["t"], pmap)
+            res = check_frame_3d_collisions(meshes, h["vehicles"], h["pedestrians"], h["t"], h["signals"], eval_source="snapshot")
             all_obb.extend(res["obb_overlaps"])
             all_glb.extend(res["glb_intersections"])
             all_pv.extend(res["ped_veh_intersections"])
@@ -680,7 +721,7 @@ def run_scenario_collision_audit(
             if prev_vehs:
                 ires = check_interpolated_subframes(
                     meshes, prev_vehs, h["vehicles"], prev_peds, h["pedestrians"],
-                    prev_t, h["t"], playback_speed, pmap,
+                    prev_t, h["t"], playback_speed, h["signals"],
                 )
                 all_rot_jumps.extend(ires["rotation_path_errors"])
                 all_obb.extend(ires["interp_obb_overlaps"])
