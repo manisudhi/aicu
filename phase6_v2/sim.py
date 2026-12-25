@@ -10,9 +10,25 @@ from env.v2_network import JUNCTION_IDS as JS
 from env.v2_sensors import ZeroLeakageSensorEngine
 from env.v2_traffic_env import IndianTrafficEnvV2, DECISION_INTERVAL_SEC
 from env.v2_world_state import WorldStateEngineV2
+from scripts.collision_harness_v2 import (
+    _meshes_intersect_poses_exact,
+    _sat_obb_overlap_and_gaps,
+    _summarize_episodes,
+    load_normalized_vehicle_meshes,
+    sumo_to_three_pose,
+)
 from scripts.make_demand_v2 import SCENARIO_SPECS_V2, generate_route_file_v2
 import libsumo
 from .features import encode
+
+_WORKER_MESHES = None
+
+
+def _get_worker_meshes():
+    global _WORKER_MESHES
+    if _WORKER_MESHES is None:
+        _WORKER_MESHES = load_normalized_vehicle_meshes()
+    return _WORKER_MESHES
 
 HORIZON = 3600
 TICKS = 720
@@ -88,10 +104,10 @@ class InstrumentedEnv(IndianTrafficEnvV2):
 
 
 class Episode:
-    def __init__(self, scenario, seed, split, profile, dt, route_dir):
+    def __init__(self, scenario, seed, split, profile, dt, route_dir, worker_id=0):
         if (scenario, seed) not in schedule(split):
             raise ValueError(f"Invalid {split} scenario/seed {scenario}, {seed}")
-        name = f"{scenario}_s{seed}_3600s.rou.xml"
+        name = f"w{int(worker_id)}_{scenario}_s{seed}_3600s.rou.xml"
         # Recreate deterministic demand from the signed generator, never a stale shared cache.
         route = generate_route_file_v2(scenario, seed, HORIZON, Path(route_dir)/name)
         self.due = {v.attrib["id"]: (float(v.attrib["depart"]),v.attrib["type"])
@@ -108,7 +124,12 @@ class Episode:
         self.owner = {edge:k for k,j in enumerate(JS) for edge in e.net.incoming_edges[j].values()}
         self.stats = Counter()
         self.waits = Counter()
+        self.pax_weights = {}
         self.exposure = Counter()
+        self.obb_hits = []
+        self.glb_hits = []
+        self.pair_cache = {}
+        self.meshes = _get_worker_meshes()
         self.tick = 0
         self.read()
 
@@ -140,10 +161,52 @@ class Episode:
                     if sig["phase"] not in range(8,24):
                         raise RuntimeError(f"Unauthorized green {j} {sig}")
                     self.exposure[sig["phase"]] += 1
-            for v in h["vehicles"]:
+            vehs_h = h["vehicles"]
+            if len(vehs_h) >= 2:
+                poses = [(v, sumo_to_three_pose(v)) for v in vehs_h]
+                xs = np.array([p["x3"] for _, p in poses], dtype=np.float64)
+                zs = np.array([p["z3"] for _, p in poses], dtype=np.float64)
+                ws = np.array([p["width"] for _, p in poses], dtype=np.float64)
+                ls = np.array([p["length"] for _, p in poses], dtype=np.float64)
+                rs = np.array([p["rot_y"] for _, p in poses], dtype=np.float64)
+                hxs = 0.5 * (ws * np.abs(np.cos(rs)) + ls * np.abs(np.sin(rs))) + 0.05
+                hzs = 0.5 * (ws * np.abs(np.sin(rs)) + ls * np.abs(np.cos(rs))) + 0.05
+                iu, ju = np.where(
+                    (np.abs(xs[:, None] - xs[None, :]) <= (hxs[:, None] + hxs[None, :]))
+                    & (np.abs(zs[:, None] - zs[None, :]) <= (hzs[:, None] + hzs[None, :]))
+                    & (np.arange(len(poses))[:, None] < np.arange(len(poses))[None, :])
+                )
+                for ii, jj in zip(iu.tolist(), ju.tolist()):
+                    va, pa = poses[ii]
+                    vb, pb = poses[jj]
+                    ida, idb = sorted((str(va["id"]), str(vb["id"])))
+                    if str(va["id"]) != ida:
+                        va, pa, vb, pb = vb, pb, va, pa
+                    sig_p = (
+                        round(float(va["x"]), 4), round(float(va["y"]), 4), round(float(va["angle"]), 3),
+                        round(float(vb["x"]), 4), round(float(vb["y"]), 4), round(float(vb["angle"]), 3),
+                    )
+                    c_hit = self.pair_cache.get((ida, idb))
+                    if c_hit is not None and c_hit[0] == sig_p:
+                        _, ov, pen, gh = c_hit
+                    else:
+                        ov, pen, _, _ = _sat_obb_overlap_and_gaps(pa, pb)
+                        gh = (
+                            _meshes_intersect_poses_exact(self.meshes[pa["model_key"]], pa, self.meshes[pb["model_key"]], pb)
+                            if ov else False
+                        )
+                        self.pair_cache[(ida, idb)] = (sig_p, ov, pen, gh)
+                    if ov:
+                        rec_p = {"t": h["t"], "veh_a": ida, "veh_b": idb, "penetration_m": round(pen, 4)}
+                        self.obb_hits.append(rec_p)
+                        if gh:
+                            self.glb_hits.append(rec_p)
+            for v in vehs_h:
+                vid = v["id"]
+                if v["type"] != "ambulance":
+                    self.pax_weights.setdefault(vid, LOAD.get(v["type"], 1.5))
                 if v["speed"] >= .8:
                     continue
-                vid = v["id"]
                 self.waits[vid] += e.dt
                 amb = v["type"] == "ambulance"
                 weight = 60. if amb else LOAD.get(v["type"], 1.5)
@@ -178,16 +241,50 @@ class Episode:
         matched = (not (active & e.arrived) and (active | e.arrived) == e.departed
                    and e.departed <= set(self.due))
         delays = [self.waits[i] + e.held_ems[i] for i in self.ems & due]
-        return dict(scenario=e.scenario, seed=e.seed, time=e.sim_time, admitted=len(e.departed),
-                    active=len(active), arrived=len(e.arrived), pending=len(due-e.departed),
-                    ambulance_due=len(self.ems & due), ambulance_arrived=len(self.ems & e.arrived),
-                    ambulance_unfinished=len((self.ems & due)-e.arrived),
-                    ambulance_wait_p95_s=float(np.percentile(delays,95)) if delays else None,
-                    reconciled=matched, violations={k:safety[k] for k in SAFETY if safety[k]},
-                    exposure=dict(self.exposure), **self.stats)
+        residual_queue = sum(1 for v in e._latest_vehicles if float(v["speed"]) < 0.8)
+        pax_waits = [(self.waits[vid], w) for vid, w in self.pax_weights.items()]
+        total_pw = sum(w for _, w in pax_waits)
+        pax_mean_wait = round(sum(wt * w for wt, w in pax_waits) / max(1e-6, total_pw), 2) if pax_waits else 0.0
+        rec_durs = []
+        for jid in JS:
+            for cor in self.state["junctions"][jid]["corridor"].values():
+                rec_durs.extend(cor["C11_deferred_priority"].get("recovery_durations_s", []))
+        obb_eps, obb_dur = _summarize_episodes(self.obb_hits, "veh_a", "veh_b", e.dt)
+        glb_eps, glb_dur = _summarize_episodes(self.glb_hits, "veh_a", "veh_b", e.dt)
+        ped_viols = (
+            int(safety["ped_entered_dont_walk"])
+            + int(safety["ped_entered_clearance"])
+            + int(safety["veh_entered_occupied_crossing"])
+            + int(safety["ped_marked_clear_while_occupied"])
+            + int(safety["ped_pose_jumps"])
+        )
+        return dict(
+            scenario=e.scenario, seed=e.seed, time=e.sim_time, admitted=len(e.departed),
+            active=len(active), arrived=len(e.arrived), pending=len(due-e.departed),
+            residual_queue_veh=residual_queue,
+            passenger_mean_wait_s=pax_mean_wait,
+            ambulance_due=len(self.ems & due), ambulance_arrived=len(self.ems & e.arrived),
+            ambulance_unfinished=len((self.ems & due)-e.arrived),
+            ambulance_wait_median_s=float(np.percentile(delays, 50)) if delays else 0.0,
+            ambulance_wait_p95_s=float(np.percentile(delays, 95)) if delays else 0.0,
+            ambulance_wait_max_s=float(max(delays)) if delays else 0.0,
+            pedestrians_spawned=int(safety["total_peds_spawned"]),
+            pedestrians_completed=int(safety["total_ped_crossings_completed"]),
+            recovery_time_p90_s=float(np.percentile(rec_durs, 90)) if rec_durs else 0.0,
+            recovery_time_max_s=float(max(rec_durs)) if rec_durs else 0.0,
+            obb_overlap_episodes=obb_eps, obb_penetration_dur_s=obb_dur,
+            glb_mesh_episodes=glb_eps, glb_penetration_dur_s=glb_dur,
+            sumo_lane_gap_collisions=int(safety["sumo_lane_gap_collisions"]),
+            sumo_junction_collisions=int(safety["sumo_junction_collisions"]),
+            ped_violations=ped_viols,
+            teleports=int(safety["teleports"]),
+            veh_pose_jumps=int(safety["veh_pose_jumps"]),
+            reconciled=matched, violations={k: safety[k] for k in SAFETY if safety[k]},
+            exposure=dict(self.exposure), **self.stats,
+        )
 
 
-def worker(pipe):
+def worker(pipe, wid=0):
     ep = None
     try:
         while True:
@@ -197,7 +294,7 @@ def worker(pipe):
             if tag == "start":
                 if ep is not None:
                     ep.env.close()
-                ep = Episode(*args)
+                ep = Episode(*args, worker_id=wid)
                 result = ep.frame
             elif tag == "step":
                 result = ep.advance(args)
