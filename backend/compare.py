@@ -104,8 +104,10 @@ def _build_subframe(
 ) -> dict[str, Any]:
     snap = env.snapshot()
     kpis = env.get_metrics()
-    amb_routes = _collect_ambulance_routes(env, state, snap["vehicles"])
     preemption_enabled, preempted = _preemption_state(state, ctrl)
+    amb_routes = _collect_ambulance_routes(
+        env, state, snap["vehicles"], preempted if preemption_enabled else []
+    )
     ambulances = _build_ambulance_telemetry(env, state, ctrl, preempted, last_info)
     corridor_details, clearance_details = _extract_prediction_telemetry(env, ctrl)
     out_occ = dict(getattr(env, "_last_outgoing_occ", {}))
@@ -145,8 +147,10 @@ def _build_duel_frame(
     m = env._metrics
     total_pax = max(1.0, float(sum(m.veh_pax.values())))
     wait = sum(m.veh_pax[k] * v for k, v in m.veh_stopped.items()) / total_pax
-    amb_routes = _collect_ambulance_routes(env, state, snap["vehicles"])
     preemption_enabled, preempted = _preemption_state(state, ctrl)
+    amb_routes = _collect_ambulance_routes(
+        env, state, snap["vehicles"], preempted if preemption_enabled else []
+    )
     ambulances = _build_ambulance_telemetry(env, state, ctrl, preempted, last_info)
     corridor_details, clearance_details = _extract_prediction_telemetry(env, ctrl)
     out_occ = dict(getattr(env, "_last_outgoing_occ", {}))

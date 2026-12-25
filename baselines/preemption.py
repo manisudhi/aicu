@@ -6,11 +6,15 @@ from typing import Any
 
 from baselines.base import BaseController
 from baselines.emergency import EmergencyConfig, EmergencyScheduler
-from env.config import JUNCTIONS, MAX_GREEN, NUM_PHASES
+from env.config import JUNCTIONS, MAX_GREEN, MIN_PREEMPT_GREEN, NUM_PHASES
 
 
-def movement_to_phase(approach: str, movement: str) -> int:
-    """Map an ambulance approach ('N','E','S','W') and movement ('left','through','right') to phase."""
+APPROACH_ALL_PHASE: dict[str, int] = {"N": 4, "E": 5, "S": 6, "W": 7}
+
+
+def movement_to_phase(approach: str, movement: str, single_approach: bool = False) -> int:
+    if single_approach and approach in APPROACH_ALL_PHASE:
+        return APPROACH_ALL_PHASE[approach]
     if approach in ("E", "W"):
         return 2 if movement == "right" else 0
     if approach in ("N", "S"):
@@ -96,7 +100,7 @@ class PreemptionWrapper(BaseController):
                 if jid in new_overrides:
                     if self.env is not None:
                         self.env.set_preemption(jid, True)
-                        if t_in >= float(MAX_GREEN):
+                        if t_in >= float(MIN_PREEMPT_GREEN):
                             adjusted_masks[jid] = [True] * NUM_PHASES
                 elif jid in self._active_overrides and self.env is not None:
                     self.env.set_preemption(jid, False)
@@ -143,9 +147,8 @@ class PreemptionWrapper(BaseController):
                     "desired_phase": desired,
                 }
                 if self.env is not None:
-                    # Use set_preemption only to allow passing max_green while approaching
                     self.env.set_preemption(jid, True)
-                    if t_in >= float(MAX_GREEN):
+                    if t_in >= float(MIN_PREEMPT_GREEN):
                         adjusted_masks[jid] = [True] * NUM_PHASES
             else:
                 if jid in self._active_overrides and self.env is not None:

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from baselines.base import BaseController
-from env.config import APPROACH_ORDER, JUNCTIONS, NUM_PHASES
+from env.config import APPROACH_ORDER, JUNCTIONS, NUM_PHASES, OBS_PER_APPROACH
 
 
 class MaxPressureController(BaseController):
@@ -22,25 +22,26 @@ class MaxPressureController(BaseController):
 
     @staticmethod
     def _estimate_from_obs(obs_vec: Any) -> list[float]:
-        # Fallback reading directly from observation layout (OBS_DIM = 107)
-        # Approaches N=0, E=1, S=2, W=3; each 14 floats.
-        # Zone 0-25 occ at +1, zone 25-75 occ at +4, zone 75-150 occ at +7, right occ at +10.
-        # Downstream occ (N, E, S, W) at indices 56, 57, 58, 59.
         up_tl: dict[str, float] = {}
         up_r: dict[str, float] = {}
         for i, d in enumerate(APPROACH_ORDER):
-            base = i * 14
+            base = i * OBS_PER_APPROACH
             total_occ = float(obs_vec[base + 1] + obs_vec[base + 4] + obs_vec[base + 7])
             right_occ = float(obs_vec[base + 10])
             up_r[d] = right_occ
             up_tl[d] = max(0.0, total_occ - right_occ)
 
-        dn = {d: float(obs_vec[56 + i]) for i, d in enumerate(APPROACH_ORDER)}
+        dn_base = 4 * OBS_PER_APPROACH
+        dn = {d: float(obs_vec[dn_base + i]) for i, d in enumerate(APPROACH_ORDER)}
         return [
             (up_tl["E"] + up_tl["W"]) - 0.5 * (dn["E"] + dn["W"] + dn["N"] + dn["S"]),
             (up_tl["N"] + up_tl["S"]) - 0.5 * (dn["N"] + dn["S"] + dn["E"] + dn["W"]),
             (up_r["E"] + up_r["W"]) - 0.5 * (dn["N"] + dn["S"]),
             (up_r["N"] + up_r["S"]) - 0.5 * (dn["E"] + dn["W"]),
+            (up_tl["N"] + up_r["N"]) - (dn["E"] + dn["S"] + dn["W"]) / 3.0,
+            (up_tl["E"] + up_r["E"]) - (dn["N"] + dn["S"] + dn["W"]) / 3.0,
+            (up_tl["S"] + up_r["S"]) - (dn["N"] + dn["E"] + dn["W"]) / 3.0,
+            (up_tl["W"] + up_r["W"]) - (dn["N"] + dn["E"] + dn["S"]) / 3.0,
         ]
 
     def act(self, obs: dict[str, Any], info: dict[str, Any]) -> dict[str, int]:

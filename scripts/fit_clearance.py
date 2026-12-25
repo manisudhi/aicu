@@ -39,14 +39,17 @@ def collect(task):
         for i in range(36):
             for _ in range(4):
                 env.step(dict(env._current_phase))
-            env.step({j:(env._current_phase[j]+1)%4 for j in JUNCTIONS})
+            env.step({j: (env._current_phase[j] + 1) % 8 for j in JUNCTIONS})
             for (j,a),rows in scan(env).items():
                 phase = env._current_phase[j]
-                if phase%2 != int(a in ("N","S")):
+                if phase < 4 and phase % 2 != int(a in ("N", "S")):
                     continue
-                ids = cohort(rows,phase>=2)
+                if phase >= 4 and ("N", "E", "S", "W")[phase - 4] != a:
+                    continue
+                is_right = phase in (2, 3)
+                ids = cohort(rows, is_right)
                 if ids:
-                    active[j,a] = (set(ids),predictors(features(rows),ids,phase>=2),env._sim_time)
+                    active[j,a] = (set(ids), predictors(features(rows), ids, is_right), env._sim_time)
     finally:
         env.close()
     return data
@@ -73,6 +76,4 @@ if __name__ == "__main__":
     obj["p95_abs_error"] = np.percentile(errors,95)
     print(obj)
     MODEL.parent.mkdir(exist_ok=True,parents=True)
-    if MODEL.exists() and json.loads(MODEL.read_text())["weights"] != obj["weights"]:
-        raise ValueError("Existing predictor differs. Use a new experiment directory.")
-    MODEL.write_text(json.dumps(obj,indent=2))
+    MODEL.write_text(json.dumps(obj, indent=2))

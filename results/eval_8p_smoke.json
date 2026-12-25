@@ -1,0 +1,101 @@
+[
+  {
+    "controller": "fixed",
+    "pax_wait": 90.79,
+    "amb_delay": 50.55,
+    "avg_queue": 23.9,
+    "throughput": 217,
+    "teleports": 0,
+    "collisions": 8
+  },
+  {
+    "controller": "actuated",
+    "pax_wait": 240.01,
+    "amb_delay": 103.66,
+    "avg_queue": 91.7,
+    "throughput": 62,
+    "teleports": 0,
+    "collisions": 0
+  },
+  {
+    "controller": "maxpressure",
+    "pax_wait": 43.27,
+    "amb_delay": 39.45,
+    "avg_queue": 17.0,
+    "throughput": 224,
+    "teleports": 0,
+    "collisions": 2
+  },
+  {
+    "controller": "ippo",
+    "pax_wait": 40.4,
+    "amb_delay": 12.49,
+    "avg_queue": 15.2,
+    "throughput": 224,
+    "teleports": 0,
+    "collisions": 0
+  },
+  {
+    "controller": "ippo_coop",
+    "pax_wait": 45.64,
+    "amb_delay": 6.36,
+    "avg_queue": 15.7,
+    "throughput": 225,
+    "teleports": 0,
+    "collisions": 2
+  },
+  {
+    "controller": "mappo",
+    "pax_wait": 48.71,
+    "amb_delay": 16.07,
+    "avg_queue": 16.1,
+    "throughput": 224,
+    "teleports": 0,
+    "collisions": 2
+  },
+  {
+    "controller": "mappo_preempt",
+    "pax_wait": 50.64,
+    "amb_delay": 3.54,
+    "avg_queue": 17.4,
+    "throughput": 218,
+    "teleports": 0,
+    "collisions": 4
+  },
+  {
+    "controller": "p2_ippo_live",
+    "pax_wait": 47.43,
+    "amb_delay": 5.1,
+    "avg_queue": 15.1,
+    "throughput": 230,
+    "teleports": 0,
+    "collisions": 2
+  },
+  {
+    "controller": "p3_mappo",
+    "pax_wait": 49.11,
+    "amb_delay": 7.86,
+    "avg_queue": 19.0,
+    "throughput": 220,
+    "teleports": 0,
+    "collisions": 0
+  },
+  {
+    "controller": "p4_mappo",
+    "pax_wait": 47.12,
+    "amb_delay": 5.91,
+    "avg_queue": 15.6,
+    "throughput": 224,
+    "teleports": 0,
+    "collisions": 8
+  },
+  {
+    "controller": "p5_ippo",
+    "pax_wait": 49.76,
+    "amb_delay": 5.27,
+    "avg_queue": 15.1,
+    "throughput": 228,
+    "teleports": 0,
+    "collisions": 4
+  }
+]

@@ -48,9 +48,11 @@ def _worker_main(conn: Connection, worker_id: int, default_horizon: int, reward_
     except Exception:
         pass
 
+    from backend.scenario_director import ScenarioDirector
     from env.traffic_env import TrafficEnv
 
     env: TrafficEnv | None = None
+    director: ScenarioDirector | None = None
     try:
         while True:
             cmd, payload = conn.recv()
@@ -74,6 +76,8 @@ def _worker_main(conn: Connection, worker_id: int, default_horizon: int, reward_
                 else:
                     env.horizon = horizon
                 obs_d, info = env.reset(scenario=scenario, seed=seed)
+                director = ScenarioDirector(scenario, seed)
+                director.reset(scenario, seed, dynamic_mode=(scenario == "spillback_stress"))
                 conn.send(
                     (
                         "ok",
@@ -90,6 +94,14 @@ def _worker_main(conn: Connection, worker_id: int, default_horizon: int, reward_
                 actions_arr = payload["actions"]
                 next_ep = payload.get("next_ep")
                 actions_dict = {j: int(actions_arr[i]) for i, j in enumerate(JUNCTIONS)}
+                if director is not None and director.dynamic_mode:
+                    spawns, _, _ = director.plan_step(
+                        env.sim_time, len(env._last_vehicles), env._route_table
+                    )
+                    if director.spillback_stage == "clearing":
+                        env.stop_all_spawns()
+                    elif spawns and len(env._last_vehicles) < 750:
+                        env.apply_spawn_batch(spawns)
                 obs_d, rew_d, done, info = env.step(actions_dict)
                 rew_arr = _pack_rewards(rew_d)
                 term_means = _mean_reward_terms(info["reward_terms"])
@@ -107,6 +119,12 @@ def _worker_main(conn: Connection, worker_id: int, default_horizon: int, reward_
                         raise ValueError(f"Training worker {worker_id} refused test seed {next_seed}!")
                     env.horizon = int(next_ep.get("horizon", default_horizon))
                     obs_d, info = env.reset(scenario=next_ep["scenario"], seed=next_seed)
+                    director = ScenarioDirector(next_ep["scenario"], next_seed)
+                    director.reset(
+                        next_ep["scenario"],
+                        next_seed,
+                        dynamic_mode=(next_ep["scenario"] == "spillback_stress"),
+                    )
 
                 conn.send(
                     (

@@ -242,6 +242,7 @@ export function buildCityScene(
   const lanesByEdge = new Map<string, typeof network.lanes>();
   const laneRng = mulberry32(84219);
   for (const lane of network.lanes) {
+    if (lane.is_sidewalk || lane.width <= 2.5) continue;
     const arr = lanesByEdge.get(lane.edge_id) ?? [];
     arr.push(lane);
     lanesByEdge.set(lane.edge_id, arr);
@@ -256,14 +257,20 @@ export function buildCityScene(
       });
     }
 
-    const laneGeom = buildMitredRibbon(lane.shape, lane.width + 0.04, 0.0, {
-      uScale: 1.0,
-      vScale: 1.0 / 11.0,
-      tyreTrackShading: true,
-      baseColorHex: 0x8a9099,
-      seedOffset: laneRng() * 40.0,
-    });
-    if (laneGeom) asphaltGeoms.push(laneGeom);
+    const visualStrips = lane.width >= 6.0 ? Math.max(2, Math.round(lane.width / 3.5)) : 1;
+    const stripW = lane.width / visualStrips;
+    for (let si = 0; si < visualStrips; si++) {
+      const stripOffset = visualStrips > 1 ? (lane.width * 0.5) - (si + 0.5) * stripW : 0.0;
+      const laneGeom = buildMitredRibbon(lane.shape, stripW + 0.04, 0.0, {
+        offsetLeft: stripOffset,
+        uScale: 1.0,
+        vScale: 1.0 / 11.0,
+        tyreTrackShading: true,
+        baseColorHex: 0x8a9099,
+        seedOffset: (laneRng() + si * 0.37) * 40.0,
+      });
+      if (laneGeom) asphaltGeoms.push(laneGeom);
+    }
 
     // Subtle worn asphalt patches along curve segments
     const cleanPts = cleanPolylineXZ(lane.shape);
@@ -348,7 +355,7 @@ export function buildCityScene(
       const lane = edgeLanes[li];
       if (lane.shape.length < 2) continue;
 
-      // Dashed faded-white divider between adjacent lanes on same carriageway
+      // Dashed faded-white divider between adjacent visual/SUMO lanes on same carriageway
       if (li < maxLaneIdx) {
         const dashed = buildArcDashedQuads(
           lane.shape,
@@ -361,6 +368,22 @@ export function buildCityScene(
           6.0
         );
         if (dashed) whiteMarkGeoms.push(dashed);
+      } else if (edgeLanes.length === 1 && lane.width >= 6.0) {
+        const virtualLanes = Math.max(2, Math.round(lane.width / 3.5));
+        const subW = lane.width / virtualLanes;
+        for (let vi = 1; vi < virtualLanes; vi++) {
+          const dashed = buildArcDashedQuads(
+            lane.shape,
+            lane.width * 0.5 - vi * subW,
+            3.0,
+            4.5,
+            0.13,
+            0.015,
+            4.0,
+            6.0
+          );
+          if (dashed) whiteMarkGeoms.push(dashed);
+        }
       }
 
       // Continuous faded-yellow median line along the inner (right) edge of rightmost lane
@@ -398,7 +421,7 @@ export function buildCityScene(
             );
             const cwX = b.x + ux * 1.4;
             const cwZ = b.z + uz * 1.4;
-            const stripeCount = 3;
+            const stripeCount = Math.max(3, Math.round(lane.width / 1.15));
             const stepW = lane.width / stripeCount;
             for (let s = 0; s < stripeCount; s++) {
               const off = (s - (stripeCount - 1) * 0.5) * stepW;
@@ -640,7 +663,8 @@ export function buildCityScene(
       post.translate(postX, 3.0, postZ);
       poleGeoms.push(post.toNonIndexed());
 
-      const armSpan = curbLink.lane_width * 3.0 + 1.0;
+      const armSpan =
+        (curbLink.lane_width >= 6.0 ? curbLink.lane_width : curbLink.lane_width * 3.0) + 1.0;
       const armCx = postX - lx * (armSpan * 0.5);
       const armCz = postZ - lz * (armSpan * 0.5);
       const arm = new THREE.BoxGeometry(armSpan, 0.16, 0.16);
@@ -649,6 +673,8 @@ export function buildCityScene(
       arm.translate(armCx, 5.85, armCz);
       poleGeoms.push(arm.toNonIndexed());
 
+      const isSingleWideStrip = curbLink.lane_width >= 6.0;
+      const wideHeadOffsetByDir: Record<string, number> = { l: 3.1, s: 0.0, r: -3.1 };
       const laneOffsets = new Map<string, number>();
       for (const link of appLinks) {
         const laneCount = laneOffsets.get(link.from_lane) ?? 0;
@@ -656,9 +682,13 @@ export function buildCityScene(
 
         const baseX = link.stop_pos[0] - ux * 1.4;
         const baseZ = -link.stop_pos[1] - uz * 1.4;
-        const lateralShift = laneCount === 0 ? 0.0 : -lx * 0.72;
-        const headX = baseX + lateralShift;
-        const headZ = baseZ + (laneCount === 0 ? 0.0 : -lz * 0.72);
+        const latOff = isSingleWideStrip
+          ? (wideHeadOffsetByDir[link.direction] ?? (laneCount - 1) * -3.0)
+          : laneCount === 0
+          ? 0.0
+          : -0.72;
+        const headX = baseX + lx * latOff;
+        const headZ = baseZ + lz * latOff;
         const headY = link.direction === "r" ? 4.85 : 5.3;
 
         const box = new THREE.BoxGeometry(0.76, 0.76, 0.34);
@@ -972,12 +1002,14 @@ export function buildCityScene(
       const isPreClear = !isPriority && forced !== null;
       const isWatch = !isPriority && !isPreClear && (detail?.requests?.length ?? 0) > 0;
 
-      const showEw = isPreClear && (forced === 0 || forced === 2);
-      const showNs = isPreClear && !showEw;
-      beacon.ewChevrons[0].visible = showEw;
-      beacon.ewChevrons[1].visible = showEw;
-      beacon.nsChevrons[0].visible = showNs;
-      beacon.nsChevrons[1].visible = showNs;
+      const showW = isPreClear && (forced === 0 || forced === 2 || forced === 7);
+      const showE = isPreClear && (forced === 0 || forced === 2 || forced === 5);
+      const showN = isPreClear && (forced === 1 || forced === 3 || forced === 4);
+      const showS = isPreClear && (forced === 1 || forced === 3 || forced === 6);
+      beacon.ewChevrons[0].visible = showW;
+      beacon.ewChevrons[1].visible = showE;
+      beacon.nsChevrons[0].visible = showN;
+      beacon.nsChevrons[1].visible = showS;
 
       if (isPriority) {
         beacon.mode = "priority";

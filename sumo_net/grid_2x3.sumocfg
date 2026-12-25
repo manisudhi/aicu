@@ -9,7 +9,7 @@
         <step-length value="1.0"/>
     </time>
     <processing>
-        <lateral-resolution value="0.8"/>
+        <lateral-resolution value="0.5"/>
         <time-to-teleport value="-1"/>
         <collision.action value="warn"/>
         <ignore-route-errors value="false"/>

@@ -34,15 +34,16 @@ class FixedTimeController(BaseController):
             self.green_durations = [int(d) for d in data["green_durations"]]
             self.offsets = {j: int(data.get("offsets", {}).get(j, 0)) for j in JUNCTIONS}
         else:
-            self.green_durations = [25, 25, 10, 10]
+            self.green_durations = [0, 0, 0, 0, 15, 15, 15, 15]
             self.offsets = {j: 0 for j in JUNCTIONS}
 
         if len(self.green_durations) != NUM_PHASES:
             raise ValueError(f"Expected {NUM_PHASES} green durations, got {self.green_durations}")
 
-        # Cycle slot length = green_duration + 1 change step (5s yellow+all-red)
-        self._phase_slot_durations = [d + STEP_DURATION for d in self.green_durations]
-        self._cycle_length = sum(self._phase_slot_durations)
+        self._phase_slot_durations = [
+            (d + STEP_DURATION) if d > 0 else 0 for d in self.green_durations
+        ]
+        self._cycle_length = max(1, sum(self._phase_slot_durations))
         self._sim_t: dict[str, float] = {j: 0.0 for j in JUNCTIONS}
         self._has_stepped = False
 

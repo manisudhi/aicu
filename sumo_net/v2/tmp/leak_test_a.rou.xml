@@ -1,0 +1,5 @@
+<routes>
+    <route id="r1" edges="W1_to_J1 J1_to_J2 J2_to_N2"/>
+    <vehicle id="probe_far" type="car" route="r1" depart="0.0" departLane="1" departPos="155.0" departSpeed="0.0"/>
+    <vehicle id="probe_near" type="car" route="r1" depart="0.0" departLane="1" departPos="245.0" departSpeed="0.0"/>
+</routes>

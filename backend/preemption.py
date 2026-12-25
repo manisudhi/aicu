@@ -11,7 +11,7 @@ from baselines.emergency import (
     EmergencyScheduler,
     movement_to_phase,
 )
-from env.config import JUNCTIONS, MAX_GREEN, NUM_PHASES
+from env.config import JUNCTIONS, MAX_GREEN, MIN_PREEMPT_GREEN, NUM_PHASES
 
 __all__ = ["AmbulanceTracker", "LivePreemptionWrapper", "movement_to_phase"]
 
@@ -211,7 +211,7 @@ class LivePreemptionWrapper(BaseController):
             if jid in new_overrides:
                 if self.env is not None:
                     self.env.set_preemption(jid, True)
-                    if t_in >= float(MAX_GREEN):
+                    if t_in >= float(MIN_PREEMPT_GREEN):
                         adjusted_masks[jid] = [True] * NUM_PHASES
             elif jid in self._active_overrides:
                 if self.env is not None:

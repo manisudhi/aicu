@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { SimWsClient, type ConnectionState } from "./net/wsClient";
 import { buildCityScene, type CityBuildResult } from "./scene/city";
+import { PedestrianManager } from "./scene/pedestrians";
 import { VehicleManager } from "./scene/vehicles";
 import "./style.css";
 import type {
@@ -33,6 +34,26 @@ const PHASE_SHORT_NAMES: Record<number, string> = {
   1: "NS Thru+L",
   2: "EW Right",
   3: "NS Right",
+  4: "N ALL",
+  5: "E ALL",
+  6: "S ALL",
+  7: "W ALL",
+  8: "N Excl R",
+  9: "E Excl R",
+  10: "S Excl R",
+  11: "W Excl R",
+  12: "N Excl S",
+  13: "E Excl S",
+  14: "S Excl S",
+  15: "W Excl S",
+  16: "N Excl L",
+  17: "E Excl L",
+  18: "S Excl L",
+  19: "W Excl L",
+  20: "EW Thru",
+  21: "NS Thru",
+  22: "EW Left",
+  23: "NS Left",
 };
 
 const ACTIVE_TO_UI_CONTROLLER: Record<string, ControllerName> = {
@@ -259,7 +280,9 @@ new RGBELoader().load(
 );
 
 const vehicleManager = new VehicleManager();
+const pedestrianManager = new PedestrianManager();
 scene.add(vehicleManager.root);
+scene.add(pedestrianManager.root);
 
 let city: CityBuildResult | null = null;
 let replayCtrl: JudgeReplayController | null = null;
@@ -663,15 +686,6 @@ function extractJunctionIds(
 ): string[] {
   return preempted.map((item) =>
     typeof item === "string" ? item : item.junction_id
-  );
-}
-
-function hasActiveCorridorState(
-  corridor: Record<string, CorridorJunctionDetail> | undefined
-): boolean {
-  if (!corridor) return false;
-  return Object.values(corridor).some(
-    (d) => d.direct || d.forced !== null || (d.requests?.length ?? 0) > 0
   );
 }
 
@@ -1239,14 +1253,13 @@ const wsClient = new SimWsClient({
       updateAiWatchUi(corridor, clearances, preempted);
 
       vehicleManager.pushTick(msg.t, msg.vehicles);
+      pedestrianManager.pushTick(msg.t, msg.pedestrians);
       city?.updateSignals(msg.signals);
       city?.updateCorridorVisuals(corridor, preempted);
       city?.updateSpillback(msg.outgoing_occ ?? {}, msg.spillback_edges ?? []);
       updateSpillbackUi(msg.outgoing_occ ?? {}, msg.spillback_edges ?? []);
 
-      const showAmbRoutes =
-        preemptionEnabled &&
-        (preempted.length > 0 || hasActiveCorridorState(corridor));
+      const showAmbRoutes = preemptionEnabled && preempted.length > 0;
       city?.updateAmbulanceRoutes(msg.ambulance_routes ?? {}, showAmbRoutes);
 
       if (msg.scenario) {
@@ -1311,6 +1324,7 @@ const wsClient = new SimWsClient({
       lastTrackedAmbPos = null;
       updateFollowBtnUi();
       vehicleManager.clear();
+      pedestrianManager.clear();
       corridorPill.classList.add("hidden");
       corridorPill.classList.remove("stalled");
       updatePreemptionBanner(Boolean(msg.preemption_enabled), [], []);
@@ -1597,6 +1611,7 @@ function animate(): void {
 
   const now = performance.now();
   vehicleManager.update(currentSpeed, isPaused);
+  pedestrianManager.update(currentSpeed, isPaused);
   city?.pulseEffects(now);
 
   if (activeTransition) {

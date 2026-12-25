@@ -20,9 +20,15 @@ class MARLController(BaseController):
         self,
         checkpoint_path: str | Path = ROOT / "checkpoints" / "mappo_best.pt",
         name: str = "mappo",
+        device: str | torch.device | None = None,
     ) -> None:
         self.name = name
         self.checkpoint_path = Path(checkpoint_path)
+        self.device = (
+            torch.device(device)
+            if device is not None
+            else torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        )
         if not self.checkpoint_path.exists():
             raise FileNotFoundError(f"Checkpoint not found: {self.checkpoint_path}")
 
@@ -44,7 +50,7 @@ class MARLController(BaseController):
             )
 
         self.actor, self.obs_norm, self.meta = load_policy_checkpoint(
-            self.checkpoint_path, device="cpu"
+            self.checkpoint_path, device=self.device
         )
 
     def reset(self) -> None:
@@ -75,7 +81,7 @@ class MARLController(BaseController):
             self.obs_norm,
             obs,
             validated_masks,
-            device="cpu",
+            device=self.device,
             deterministic=True,
             neighbor_mask=neighbor_mask,
         )

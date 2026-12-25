@@ -1,0 +1,7438 @@
+[
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 93.37,
+    "amb_delay": 60.85,
+    "throughput": 1293,
+    "avg_queue": 24.4,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 10,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 57,
+    "obb_3d_junc_overlaps": 53,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "car<->car@:J3_11_0",
+      "car<->car@:J3_11_0",
+      "two_wheeler<->auto_rickshaw@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 79.54,
+    "amb_delay": 60.75,
+    "throughput": 1284,
+    "avg_queue": 28.9,
+    "max_queue": 49,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 21,
+    "obb_3d_overlaps": 111,
+    "obb_3d_junc_overlaps": 111,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J3_5_0",
+      "car<->two_wheeler@:J3_5_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "auto_rickshaw<->auto_rickshaw@:J5_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 107.93,
+    "amb_delay": 84.99,
+    "throughput": 1285,
+    "avg_queue": 33.0,
+    "max_queue": 63,
+    "teleports": 0,
+    "sumo_collisions": 10,
+    "sumo_pair_episodes": 11,
+    "obb_3d_overlaps": 72,
+    "obb_3d_junc_overlaps": 64,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J2_4_0",
+      "two_wheeler<->two_wheeler@:J2_4_0",
+      "car<->bus@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 67.81,
+    "amb_delay": 15.8,
+    "throughput": 1291,
+    "avg_queue": 21.8,
+    "max_queue": 47,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 13,
+    "obb_3d_overlaps": 63,
+    "obb_3d_junc_overlaps": 59,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J1_5_0",
+      "auto_rickshaw<->car@:J1_5_0",
+      "auto_rickshaw<->car@:J1_5_0",
+      "two_wheeler<->car@:J5_10_0",
+      "two_wheeler<->car@:J5_10_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 63.96,
+    "amb_delay": 4.72,
+    "throughput": 1295,
+    "avg_queue": 22.0,
+    "max_queue": 42,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 53,
+    "obb_3d_junc_overlaps": 53,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J2_5_0",
+      "two_wheeler<->car@:J1_3_0",
+      "two_wheeler<->car@:J1_3_0",
+      "bus<->car@:J3_12_0",
+      "bus<->two_wheeler@:J3_12_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 73.63,
+    "amb_delay": 6.68,
+    "throughput": 1287,
+    "avg_queue": 23.9,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 51,
+    "obb_3d_junc_overlaps": 47,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J2_8_0",
+      "auto_rickshaw<->bus@:J3_13_0",
+      "auto_rickshaw<->bus@:J3_13_0",
+      "car<->bus@:J3_2_0",
+      "car<->bus@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 101.11,
+    "amb_delay": 85.67,
+    "throughput": 1353,
+    "avg_queue": 34.7,
+    "max_queue": 82,
+    "teleports": 0,
+    "sumo_collisions": 20,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 150,
+    "obb_3d_junc_overlaps": 120,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "car<->car@:J3_5_0",
+      "auto_rickshaw<->car@:J1_6_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 75.91,
+    "amb_delay": 52.66,
+    "throughput": 1363,
+    "avg_queue": 22.4,
+    "max_queue": 75,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 16,
+    "obb_3d_overlaps": 94,
+    "obb_3d_junc_overlaps": 71,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J2_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 60.51,
+    "amb_delay": 68.71,
+    "throughput": 1358,
+    "avg_queue": 26.1,
+    "max_queue": 73,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 14,
+    "obb_3d_overlaps": 64,
+    "obb_3d_junc_overlaps": 63,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J3_5_0",
+      "car<->two_wheeler@:J3_5_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->car@:J3_10_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 64.95,
+    "amb_delay": 4.85,
+    "throughput": 1293,
+    "avg_queue": 21.1,
+    "max_queue": 43,
+    "teleports": 0,
+    "sumo_collisions": 0,
+    "sumo_pair_episodes": 0,
+    "obb_3d_overlaps": 32,
+    "obb_3d_junc_overlaps": 32,
+    "phase_desyncs": 0,
+    "col_samples": [],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 51.43,
+    "amb_delay": 18.69,
+    "throughput": 1361,
+    "avg_queue": 21.3,
+    "max_queue": 84,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 16,
+    "obb_3d_overlaps": 74,
+    "obb_3d_junc_overlaps": 72,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J1_5_0",
+      "auto_rickshaw<->car@:J1_5_0",
+      "auto_rickshaw<->car@:J1_5_0",
+      "car<->auto_rickshaw@:J2_5_0",
+      "two_wheeler<->car@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "bus_stop",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 68.72,
+    "amb_delay": 7.67,
+    "throughput": 1293,
+    "avg_queue": 22.2,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 7,
+    "obb_3d_overlaps": 56,
+    "obb_3d_junc_overlaps": 56,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J1_4_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_4_0",
+      "auto_rickshaw<->car@:J4_8_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 50.89,
+    "amb_delay": 5.07,
+    "throughput": 1361,
+    "avg_queue": 20.8,
+    "max_queue": 69,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 22,
+    "obb_3d_overlaps": 89,
+    "obb_3d_junc_overlaps": 86,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "bus<->car@:J3_5_0",
+      "bus<->car@:J3_5_0",
+      "auto_rickshaw<->car@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 73.07,
+    "amb_delay": 79.03,
+    "throughput": 1291,
+    "avg_queue": 25.2,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 6,
+    "sumo_pair_episodes": 6,
+    "obb_3d_overlaps": 28,
+    "obb_3d_junc_overlaps": 26,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J2_9_0",
+      "two_wheeler<->two_wheeler@:J2_9_0",
+      "car<->two_wheeler@:J2_11_0",
+      "car<->two_wheeler@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 56.77,
+    "amb_delay": 7.45,
+    "throughput": 1361,
+    "avg_queue": 22.6,
+    "max_queue": 71,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 15,
+    "obb_3d_overlaps": 85,
+    "obb_3d_junc_overlaps": 85,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->auto_rickshaw@:J1_5_0",
+      "two_wheeler<->auto_rickshaw@:J1_3_0",
+      "two_wheeler<->auto_rickshaw@:J1_5_0",
+      "two_wheeler<->auto_rickshaw@:J1_3_0",
+      "auto_rickshaw<->car@:J6_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 92.89,
+    "amb_delay": 88.05,
+    "throughput": 1287,
+    "avg_queue": 32.0,
+    "max_queue": 59,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 9,
+    "obb_3d_overlaps": 36,
+    "obb_3d_junc_overlaps": 33,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_2_0",
+      "two_wheeler<->two_wheeler@:J1_2_0",
+      "two_wheeler<->two_wheeler@:J1_4_0",
+      "two_wheeler<->two_wheeler@:J2_5_0",
+      "two_wheeler<->two_wheeler@:J2_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 50.48,
+    "amb_delay": 7.07,
+    "throughput": 1361,
+    "avg_queue": 19.6,
+    "max_queue": 72,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 46,
+    "obb_3d_junc_overlaps": 44,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_0_0",
+      "two_wheeler<->car@:J3_0_0",
+      "auto_rickshaw<->car@:J6_11_0",
+      "auto_rickshaw<->car@:J6_11_0",
+      "car<->car@:J3_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "surge",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 53.78,
+    "amb_delay": 12.54,
+    "throughput": 1357,
+    "avg_queue": 21.1,
+    "max_queue": 69,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 13,
+    "obb_3d_overlaps": 57,
+    "obb_3d_junc_overlaps": 52,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J1_4_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_4_0",
+      "two_wheeler<->two_wheeler@:J2_2_0",
+      "two_wheeler<->two_wheeler@:J2_2_0",
+      "auto_rickshaw<->bus@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 52.41,
+    "amb_delay": 42.63,
+    "throughput": 1294,
+    "avg_queue": 23.7,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 11,
+    "obb_3d_overlaps": 18,
+    "obb_3d_junc_overlaps": 18,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J1_1_0",
+      "two_wheeler<->two_wheeler@:J1_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 46.92,
+    "amb_delay": 5.0,
+    "throughput": 1295,
+    "avg_queue": 18.9,
+    "max_queue": 36,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 7,
+    "obb_3d_overlaps": 17,
+    "obb_3d_junc_overlaps": 17,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J3_5_0",
+      "car<->two_wheeler@:J3_5_0",
+      "bus<->two_wheeler@:J2_13_0",
+      "bus<->two_wheeler@:J2_13_0",
+      "two_wheeler<->car@:J4_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 47.25,
+    "amb_delay": 6.74,
+    "throughput": 1295,
+    "avg_queue": 19.1,
+    "max_queue": 42,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 11,
+    "obb_3d_overlaps": 10,
+    "obb_3d_junc_overlaps": 10,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J3_5_0",
+      "car<->two_wheeler@:J3_5_0",
+      "bus<->two_wheeler@:J2_13_0",
+      "bus<->two_wheeler@:J2_13_0",
+      "two_wheeler<->auto_rickshaw@:J2_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 55.31,
+    "amb_delay": 7.66,
+    "throughput": 1287,
+    "avg_queue": 22.6,
+    "max_queue": 45,
+    "teleports": 0,
+    "sumo_collisions": 4,
+    "sumo_pair_episodes": 4,
+    "obb_3d_overlaps": 19,
+    "obb_3d_junc_overlaps": 18,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "two_wheeler<->two_wheeler@:J6_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 145.35,
+    "amb_delay": 116.68,
+    "throughput": 1258,
+    "avg_queue": 35.7,
+    "max_queue": 65,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 10,
+    "obb_3d_overlaps": 99,
+    "obb_3d_junc_overlaps": 67,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->car@:J3_5_0",
+      "bus<->car@:J3_5_0",
+      "bus<->car@:J3_5_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "bus<->bus@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 50.01,
+    "amb_delay": 5.76,
+    "throughput": 1296,
+    "avg_queue": 19.8,
+    "max_queue": 40,
+    "teleports": 0,
+    "sumo_collisions": 10,
+    "sumo_pair_episodes": 9,
+    "obb_3d_overlaps": 17,
+    "obb_3d_junc_overlaps": 17,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J3_9_0",
+      "two_wheeler<->car@:J2_8_0",
+      "two_wheeler<->car@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "motorcycles",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 52.37,
+    "amb_delay": 8.37,
+    "throughput": 1295,
+    "avg_queue": 21.3,
+    "max_queue": 44,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 7,
+    "obb_3d_overlaps": 15,
+    "obb_3d_junc_overlaps": 15,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J6_0_0",
+      "two_wheeler<->ambulance@:J6_0_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 123.14,
+    "amb_delay": 92.65,
+    "throughput": 1267,
+    "avg_queue": 25.0,
+    "max_queue": 47,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 81,
+    "obb_3d_junc_overlaps": 70,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_9_0",
+      "two_wheeler<->car@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->car@:J3_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 119.94,
+    "amb_delay": 93.34,
+    "throughput": 1267,
+    "avg_queue": 34.1,
+    "max_queue": 57,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 119,
+    "obb_3d_junc_overlaps": 118,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J4_8_0",
+      "auto_rickshaw<->auto_rickshaw@:J4_8_0",
+      "bus<->bus@:J3_2_0",
+      "bus<->bus@:J3_2_0",
+      "car<->car@:J1_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 97.5,
+    "amb_delay": 39.23,
+    "throughput": 1266,
+    "avg_queue": 23.6,
+    "max_queue": 43,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 60,
+    "obb_3d_junc_overlaps": 56,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "auto_rickshaw<->two_wheeler@:J3_12_0",
+      "auto_rickshaw<->two_wheeler@:J3_12_0",
+      "two_wheeler<->car@:J3_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 99.67,
+    "amb_delay": 29.15,
+    "throughput": 1276,
+    "avg_queue": 23.4,
+    "max_queue": 47,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 15,
+    "obb_3d_overlaps": 65,
+    "obb_3d_junc_overlaps": 60,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->auto_rickshaw@:J2_9_0",
+      "two_wheeler<->two_wheeler@:J1_2_0",
+      "two_wheeler<->two_wheeler@:J1_2_0",
+      "two_wheeler<->car@:J4_7_0",
+      "two_wheeler<->car@:J4_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 94.55,
+    "amb_delay": 98.3,
+    "throughput": 1306,
+    "avg_queue": 33.6,
+    "max_queue": 58,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 18,
+    "obb_3d_overlaps": 75,
+    "obb_3d_junc_overlaps": 52,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J6_3_0",
+      "two_wheeler<->two_wheeler@:J6_3_0",
+      "bus<->bus@:J2_6_0",
+      "bus<->bus@:J2_6_0",
+      "bus<->bus@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 105.28,
+    "amb_delay": 28.77,
+    "throughput": 1272,
+    "avg_queue": 25.8,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 28,
+    "sumo_pair_episodes": 27,
+    "obb_3d_overlaps": 98,
+    "obb_3d_junc_overlaps": 89,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J2_13_0",
+      "two_wheeler<->two_wheeler@:J2_12_0",
+      "car<->two_wheeler@:J2_13_0",
+      "two_wheeler<->two_wheeler@:J2_12_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_12_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 76.25,
+    "amb_delay": 72.82,
+    "throughput": 1323,
+    "avg_queue": 23.3,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 6,
+    "sumo_pair_episodes": 5,
+    "obb_3d_overlaps": 50,
+    "obb_3d_junc_overlaps": 40,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J2_8_0",
+      "two_wheeler<->auto_rickshaw@:J2_3_0",
+      "two_wheeler<->auto_rickshaw@:J2_3_0",
+      "two_wheeler<->two_wheeler@:J2_5_0",
+      "two_wheeler<->two_wheeler@:J2_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 97.7,
+    "amb_delay": 30.72,
+    "throughput": 1279,
+    "avg_queue": 22.2,
+    "max_queue": 47,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 7,
+    "obb_3d_overlaps": 42,
+    "obb_3d_junc_overlaps": 40,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J6_11_0",
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "two_wheeler<->two_wheeler@:J6_11_0",
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "two_wheeler<->auto_rickshaw@:J2_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rain",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 99.67,
+    "amb_delay": 27.71,
+    "throughput": 1277,
+    "avg_queue": 21.6,
+    "max_queue": 44,
+    "teleports": 0,
+    "sumo_collisions": 4,
+    "sumo_pair_episodes": 3,
+    "obb_3d_overlaps": 60,
+    "obb_3d_junc_overlaps": 55,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->bus@:J3_2_0",
+      "two_wheeler<->bus@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 57.79,
+    "amb_delay": 40.85,
+    "throughput": 1320,
+    "avg_queue": 25.3,
+    "max_queue": 40,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 14,
+    "obb_3d_overlaps": 38,
+    "obb_3d_junc_overlaps": 36,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J3_7_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_7_0",
+      "auto_rickshaw<->auto_rickshaw@:J4_8_0",
+      "auto_rickshaw<->auto_rickshaw@:J4_8_0",
+      "two_wheeler<->car@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 50.28,
+    "amb_delay": 14.19,
+    "throughput": 1325,
+    "avg_queue": 20.6,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 52,
+    "obb_3d_junc_overlaps": 48,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->bus@:J2_5_0",
+      "auto_rickshaw<->bus@:J2_5_0",
+      "car<->two_wheeler@:J3_6_0",
+      "car<->two_wheeler@:J3_6_0",
+      "car<->two_wheeler@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 47.82,
+    "amb_delay": 4.52,
+    "throughput": 1326,
+    "avg_queue": 19.7,
+    "max_queue": 42,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 37,
+    "obb_3d_junc_overlaps": 37,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->bus@:J2_5_0",
+      "auto_rickshaw<->bus@:J2_5_0",
+      "two_wheeler<->car@:J1_3_0",
+      "two_wheeler<->car@:J1_3_0",
+      "auto_rickshaw<->car@:J3_13_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 55.56,
+    "amb_delay": 7.11,
+    "throughput": 1320,
+    "avg_queue": 24.2,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 18,
+    "obb_3d_overlaps": 92,
+    "obb_3d_junc_overlaps": 90,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J6_5_0",
+      "auto_rickshaw<->auto_rickshaw@:J6_5_0",
+      "auto_rickshaw<->car@:J3_7_0",
+      "auto_rickshaw<->car@:J3_7_0",
+      "bus<->auto_rickshaw@:J3_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 49.71,
+    "amb_delay": 5.78,
+    "throughput": 1323,
+    "avg_queue": 20.5,
+    "max_queue": 43,
+    "teleports": 0,
+    "sumo_collisions": 4,
+    "sumo_pair_episodes": 3,
+    "obb_3d_overlaps": 31,
+    "obb_3d_junc_overlaps": 31,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J4_7_0",
+      "car<->car@:J4_7_0",
+      "two_wheeler<->two_wheeler@:J5_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 124.83,
+    "amb_delay": 75.62,
+    "throughput": 1689,
+    "avg_queue": 55.1,
+    "max_queue": 110,
+    "teleports": 0,
+    "sumo_collisions": 32,
+    "sumo_pair_episodes": 30,
+    "obb_3d_overlaps": 557,
+    "obb_3d_junc_overlaps": 283,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J2_6_0",
+      "car<->two_wheeler@:J5_2_0",
+      "car<->two_wheeler@:J5_2_0",
+      "car<->car@:J3_9_0",
+      "car<->car@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "mixed",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 52.43,
+    "amb_delay": 5.74,
+    "throughput": 1328,
+    "avg_queue": 21.5,
+    "max_queue": 40,
+    "teleports": 0,
+    "sumo_collisions": 4,
+    "sumo_pair_episodes": 3,
+    "obb_3d_overlaps": 34,
+    "obb_3d_junc_overlaps": 34,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J2_9_0",
+      "two_wheeler<->car@:J2_6_0",
+      "two_wheeler<->car@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 69.92,
+    "amb_delay": 78.03,
+    "throughput": 1738,
+    "avg_queue": 36.5,
+    "max_queue": 60,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 18,
+    "obb_3d_overlaps": 257,
+    "obb_3d_junc_overlaps": 242,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 103.16,
+    "amb_delay": 66.89,
+    "throughput": 1732,
+    "avg_queue": 41.0,
+    "max_queue": 68,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 398,
+    "obb_3d_junc_overlaps": 234,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J3_9_0",
+      "car<->car@:J3_9_0",
+      "auto_rickshaw<->car@J1_to_J2_0",
+      "auto_rickshaw<->car@J1_to_J2_0",
+      "auto_rickshaw<->car@J1_to_J2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 56.28,
+    "amb_delay": 14.87,
+    "throughput": 1753,
+    "avg_queue": 28.2,
+    "max_queue": 51,
+    "teleports": 0,
+    "sumo_collisions": 20,
+    "sumo_pair_episodes": 18,
+    "obb_3d_overlaps": 163,
+    "obb_3d_junc_overlaps": 147,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J2_13_0",
+      "auto_rickshaw<->two_wheeler@:J2_13_0",
+      "two_wheeler<->car@:J4_13_0",
+      "two_wheeler<->car@:J4_13_0",
+      "two_wheeler<->car@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 58.57,
+    "amb_delay": 7.94,
+    "throughput": 1744,
+    "avg_queue": 29.1,
+    "max_queue": 56,
+    "teleports": 0,
+    "sumo_collisions": 20,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 174,
+    "obb_3d_junc_overlaps": 156,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J2_13_0",
+      "auto_rickshaw<->two_wheeler@:J2_13_0",
+      "two_wheeler<->bus@:J3_9_0",
+      "two_wheeler<->bus@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 97.42,
+    "amb_delay": 78.74,
+    "throughput": 1387,
+    "avg_queue": 37.4,
+    "max_queue": 69,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 88,
+    "obb_3d_junc_overlaps": 68,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J3_9_0",
+      "auto_rickshaw<->two_wheeler@:J3_9_0",
+      "car<->ambulance@:J3_0_0",
+      "bus<->car@:J1_8_0",
+      "bus<->car@:J1_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 86.94,
+    "amb_delay": 9.77,
+    "throughput": 1751,
+    "avg_queue": 44.3,
+    "max_queue": 89,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 568,
+    "obb_3d_junc_overlaps": 375,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->auto_rickshaw@:J2_6_0",
+      "two_wheeler<->auto_rickshaw@:J2_6_0",
+      "two_wheeler<->auto_rickshaw@:J2_6_0",
+      "two_wheeler<->auto_rickshaw@:J2_6_0",
+      "bus<->auto_rickshaw@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 71.46,
+    "amb_delay": 60.79,
+    "throughput": 1407,
+    "avg_queue": 24.1,
+    "max_queue": 49,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 74,
+    "obb_3d_junc_overlaps": 70,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J1_1_0",
+      "two_wheeler<->car@:J1_1_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "car<->two_wheeler@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 61.99,
+    "amb_delay": 10.41,
+    "throughput": 1745,
+    "avg_queue": 29.1,
+    "max_queue": 57,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 23,
+    "obb_3d_overlaps": 167,
+    "obb_3d_junc_overlaps": 147,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->bus@:J2_11_0",
+      "two_wheeler<->bus@:J2_11_0",
+      "two_wheeler<->bus@:J2_11_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_9_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "rush_asymmetric",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 58.37,
+    "amb_delay": 10.79,
+    "throughput": 1743,
+    "avg_queue": 28.9,
+    "max_queue": 49,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 15,
+    "obb_3d_overlaps": 157,
+    "obb_3d_junc_overlaps": 152,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J1_3_0",
+      "car<->car@:J4_8_0",
+      "car<->car@:J4_8_0",
+      "auto_rickshaw<->two_wheeler@:J2_5_0",
+      "auto_rickshaw<->two_wheeler@:J2_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 63.74,
+    "amb_delay": 56.16,
+    "throughput": 1394,
+    "avg_queue": 28.2,
+    "max_queue": 48,
+    "teleports": 0,
+    "sumo_collisions": 20,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 68,
+    "obb_3d_junc_overlaps": 67,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J4_11_0",
+      "two_wheeler<->ambulance@:J4_11_0",
+      "bus<->two_wheeler@:J3_8_0",
+      "bus<->two_wheeler@:J3_8_0",
+      "bus<->two_wheeler@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 54.22,
+    "amb_delay": 17.31,
+    "throughput": 1398,
+    "avg_queue": 22.9,
+    "max_queue": 42,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 63,
+    "obb_3d_junc_overlaps": 60,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_0_0",
+      "two_wheeler<->car@:J3_0_0",
+      "auto_rickshaw<->bus@:J3_8_0",
+      "auto_rickshaw<->bus@:J3_8_0",
+      "two_wheeler<->two_wheeler@:J2_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 55.54,
+    "amb_delay": 8.9,
+    "throughput": 1403,
+    "avg_queue": 23.4,
+    "max_queue": 52,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 89,
+    "obb_3d_junc_overlaps": 84,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->two_wheeler@:J1_8_0",
+      "two_wheeler<->ambulance@:J3_9_0",
+      "two_wheeler<->ambulance@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J4_13_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 64.46,
+    "amb_delay": 8.99,
+    "throughput": 1397,
+    "avg_queue": 25.4,
+    "max_queue": 52,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 13,
+    "obb_3d_overlaps": 130,
+    "obb_3d_junc_overlaps": 125,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "two_wheeler<->two_wheeler@:J6_5_0",
+      "auto_rickshaw<->bus@:J2_11_0",
+      "auto_rickshaw<->bus@:J2_11_0",
+      "bus<->auto_rickshaw@:J4_12_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 53.8,
+    "amb_delay": 8.83,
+    "throughput": 1399,
+    "avg_queue": 22.9,
+    "max_queue": 43,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 29,
+    "obb_3d_junc_overlaps": 29,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J2_11_0",
+      "two_wheeler<->car@:J2_11_0",
+      "car<->car@:J2_9_0",
+      "car<->car@:J2_9_0",
+      "car<->car@:J5_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "ambulance_frequent",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 54.91,
+    "amb_delay": 13.19,
+    "throughput": 1402,
+    "avg_queue": 22.6,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 6,
+    "sumo_pair_episodes": 5,
+    "obb_3d_overlaps": 56,
+    "obb_3d_junc_overlaps": 56,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J1_3_0",
+      "two_wheeler<->car@:J1_3_0",
+      "two_wheeler<->auto_rickshaw@:J2_2_0",
+      "two_wheeler<->auto_rickshaw@:J2_2_0",
+      "auto_rickshaw<->ambulance@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 135.75,
+    "amb_delay": 98.42,
+    "throughput": 2949,
+    "avg_queue": 107.7,
+    "max_queue": 191,
+    "teleports": 0,
+    "sumo_collisions": 68,
+    "sumo_pair_episodes": 61,
+    "obb_3d_overlaps": 1701,
+    "obb_3d_junc_overlaps": 967,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J2_8_0",
+      "auto_rickshaw<->two_wheeler@:J2_8_0",
+      "auto_rickshaw<->two_wheeler@:J2_9_0",
+      "auto_rickshaw<->auto_rickshaw@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J4_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 165.72,
+    "amb_delay": 121.87,
+    "throughput": 2924,
+    "avg_queue": 126.9,
+    "max_queue": 203,
+    "teleports": 0,
+    "sumo_collisions": 76,
+    "sumo_pair_episodes": 73,
+    "obb_3d_overlaps": 2453,
+    "obb_3d_junc_overlaps": 843,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "auto_rickshaw<->car@:J3_8_0",
+      "auto_rickshaw<->car@:J3_8_0",
+      "car<->two_wheeler@:J4_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 101.3,
+    "amb_delay": 32.91,
+    "throughput": 2970,
+    "avg_queue": 86.2,
+    "max_queue": 147,
+    "teleports": 0,
+    "sumo_collisions": 30,
+    "sumo_pair_episodes": 28,
+    "obb_3d_overlaps": 1325,
+    "obb_3d_junc_overlaps": 852,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_11_0",
+      "two_wheeler<->car@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J3_6_0",
+      "two_wheeler<->two_wheeler@:J1_11_0",
+      "car<->auto_rickshaw@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "mappo_preempt",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 243.95,
+    "amb_delay": 101.96,
+    "throughput": 2441,
+    "avg_queue": 276.1,
+    "max_queue": 602,
+    "teleports": 0,
+    "sumo_collisions": 60,
+    "sumo_pair_episodes": 56,
+    "obb_3d_overlaps": 5588,
+    "obb_3d_junc_overlaps": 1285,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J2_6_0",
+      "car<->two_wheeler@:J2_6_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_5_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_5_0",
+      "car<->auto_rickshaw@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 373.06,
+    "amb_delay": 324.4,
+    "throughput": 2419,
+    "avg_queue": 296.3,
+    "max_queue": 561,
+    "teleports": 0,
+    "sumo_collisions": 84,
+    "sumo_pair_episodes": 78,
+    "obb_3d_overlaps": 3088,
+    "obb_3d_junc_overlaps": 734,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->ambulance@:J4_0_0",
+      "car<->ambulance@:J4_0_0",
+      "two_wheeler<->two_wheeler@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J3_9_0",
+      "two_wheeler<->two_wheeler@:J1_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 350.67,
+    "amb_delay": 134.52,
+    "throughput": 2369,
+    "avg_queue": 341.6,
+    "max_queue": 690,
+    "teleports": 0,
+    "sumo_collisions": 50,
+    "sumo_pair_episodes": 48,
+    "obb_3d_overlaps": 6537,
+    "obb_3d_junc_overlaps": 716,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_5_0",
+      "two_wheeler<->two_wheeler@:J3_5_0",
+      "two_wheeler<->two_wheeler@:J2_10_0",
+      "two_wheeler<->two_wheeler@:J2_10_0",
+      "bus<->auto_rickshaw@:J1_13_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 502.87,
+    "amb_delay": 395.15,
+    "throughput": 4069,
+    "avg_queue": 240.9,
+    "max_queue": 513,
+    "teleports": 0,
+    "sumo_collisions": 78,
+    "sumo_pair_episodes": 75,
+    "obb_3d_overlaps": 2724,
+    "obb_3d_junc_overlaps": 643,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->bus@:J2_2_0",
+      "auto_rickshaw<->bus@:J2_2_0",
+      "auto_rickshaw<->two_wheeler@:J3_7_0",
+      "bus<->auto_rickshaw@:J3_8_0",
+      "auto_rickshaw<->two_wheeler@:J3_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 518.79,
+    "amb_delay": 440.56,
+    "throughput": 1780,
+    "avg_queue": 570.8,
+    "max_queue": 1270,
+    "teleports": 0,
+    "sumo_collisions": 40,
+    "sumo_pair_episodes": 38,
+    "obb_3d_overlaps": 12660,
+    "obb_3d_junc_overlaps": 1025,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->bus@:J3_9_0",
+      "auto_rickshaw<->bus@:J3_9_0",
+      "auto_rickshaw<->bus@:J3_9_0",
+      "auto_rickshaw<->car@:J3_8_0",
+      "auto_rickshaw<->car@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 326.22,
+    "amb_delay": 308.24,
+    "throughput": 5455,
+    "avg_queue": 358.6,
+    "max_queue": 539,
+    "teleports": 0,
+    "sumo_collisions": 126,
+    "sumo_pair_episodes": 128,
+    "obb_3d_overlaps": 5724,
+    "obb_3d_junc_overlaps": 1289,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->auto_rickshaw@:J4_9_0",
+      "ambulance<->auto_rickshaw@:J4_9_0",
+      "two_wheeler<->two_wheeler@:J3_7_0",
+      "two_wheeler<->two_wheeler@:J3_7_0",
+      "bus<->auto_rickshaw@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 291.28,
+    "amb_delay": 116.63,
+    "throughput": 5352,
+    "avg_queue": 324.2,
+    "max_queue": 512,
+    "teleports": 0,
+    "sumo_collisions": 128,
+    "sumo_pair_episodes": 135,
+    "obb_3d_overlaps": 6529,
+    "obb_3d_junc_overlaps": 1204,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J4_11_0",
+      "auto_rickshaw<->two_wheeler@:J4_11_0",
+      "two_wheeler<->ambulance@:J1_11_0",
+      "two_wheeler<->ambulance@:J1_11_0",
+      "auto_rickshaw<->car@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 743.71,
+    "amb_delay": 524.52,
+    "throughput": 3403,
+    "avg_queue": 443.3,
+    "max_queue": 627,
+    "teleports": 0,
+    "sumo_collisions": 56,
+    "sumo_pair_episodes": 517,
+    "obb_3d_overlaps": 12939,
+    "obb_3d_junc_overlaps": 1878,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->auto_rickshaw@:J2_2_0",
+      "bus<->auto_rickshaw@:J2_2_0",
+      "bus<->auto_rickshaw@:J3_8_0",
+      "bus<->auto_rickshaw@:J3_8_0",
+      "bus<->auto_rickshaw@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 191.89,
+    "amb_delay": 169.7,
+    "throughput": 3280,
+    "avg_queue": 133.7,
+    "max_queue": 246,
+    "teleports": 0,
+    "sumo_collisions": 42,
+    "sumo_pair_episodes": 44,
+    "obb_3d_overlaps": 1838,
+    "obb_3d_junc_overlaps": 550,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J2_4_0",
+      "auto_rickshaw<->two_wheeler@:J2_11_0",
+      "auto_rickshaw<->two_wheeler@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 92.06,
+    "amb_delay": 74.37,
+    "throughput": 3448,
+    "avg_queue": 67.6,
+    "max_queue": 109,
+    "teleports": 0,
+    "sumo_collisions": 66,
+    "sumo_pair_episodes": 70,
+    "obb_3d_overlaps": 722,
+    "obb_3d_junc_overlaps": 594,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J6_3_0",
+      "auto_rickshaw<->two_wheeler@:J6_3_0",
+      "car<->two_wheeler@:J5_2_0",
+      "car<->two_wheeler@:J5_2_0",
+      "two_wheeler<->bus@:J2_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 69.05,
+    "amb_delay": 12.27,
+    "throughput": 3468,
+    "avg_queue": 55.2,
+    "max_queue": 90,
+    "teleports": 0,
+    "sumo_collisions": 50,
+    "sumo_pair_episodes": 56,
+    "obb_3d_overlaps": 696,
+    "obb_3d_junc_overlaps": 579,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J1_0_0",
+      "car<->car@:J1_0_0",
+      "car<->car@:J1_0_0",
+      "car<->car@:J1_0_0",
+      "car<->car@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 368.4,
+    "amb_delay": 430.33,
+    "throughput": 2228,
+    "avg_queue": 222.0,
+    "max_queue": 406,
+    "teleports": 0,
+    "sumo_collisions": 38,
+    "sumo_pair_episodes": 37,
+    "obb_3d_overlaps": 5941,
+    "obb_3d_junc_overlaps": 800,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_9_0",
+      "two_wheeler<->two_wheeler@:J1_9_0",
+      "bus<->two_wheeler@:J3_8_0",
+      "bus<->two_wheeler@:J3_8_0",
+      "two_wheeler<->car@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 221.67,
+    "amb_delay": 122.78,
+    "throughput": 5487,
+    "avg_queue": 246.2,
+    "max_queue": 429,
+    "teleports": 0,
+    "sumo_collisions": 100,
+    "sumo_pair_episodes": 151,
+    "obb_3d_overlaps": 4360,
+    "obb_3d_junc_overlaps": 1013,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J3_8_0",
+      "car<->car@:J3_8_0",
+      "two_wheeler<->two_wheeler@:J3_7_0",
+      "two_wheeler<->two_wheeler@:J3_7_0",
+      "car<->bus@:J2_13_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 94.2,
+    "amb_delay": 0.0,
+    "throughput": 965,
+    "avg_queue": 13.0,
+    "max_queue": 26,
+    "teleports": 0,
+    "sumo_collisions": 2,
+    "sumo_pair_episodes": 2,
+    "obb_3d_overlaps": 7,
+    "obb_3d_junc_overlaps": 7,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J3_9_0",
+      "car<->car@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 80.38,
+    "amb_delay": 0.0,
+    "throughput": 967,
+    "avg_queue": 11.1,
+    "max_queue": 21,
+    "teleports": 0,
+    "sumo_collisions": 4,
+    "sumo_pair_episodes": 4,
+    "obb_3d_overlaps": 5,
+    "obb_3d_junc_overlaps": 2,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J1_5_0",
+      "car<->car@:J1_5_0",
+      "car<->car@:J1_7_0",
+      "car<->car@:J1_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 38.87,
+    "amb_delay": 0.0,
+    "throughput": 970,
+    "avg_queue": 6.8,
+    "max_queue": 14,
+    "teleports": 0,
+    "sumo_collisions": 0,
+    "sumo_pair_episodes": 0,
+    "obb_3d_overlaps": 1,
+    "obb_3d_junc_overlaps": 1,
+    "phase_desyncs": 0,
+    "col_samples": [],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 97.2,
+    "amb_delay": 71.47,
+    "throughput": 3260,
+    "avg_queue": 76.7,
+    "max_queue": 298,
+    "teleports": 0,
+    "sumo_collisions": 58,
+    "sumo_pair_episodes": 56,
+    "obb_3d_overlaps": 1465,
+    "obb_3d_junc_overlaps": 617,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->two_wheeler@:J3_8_0",
+      "two_wheeler<->bus@:J3_7_0",
+      "two_wheeler<->bus@:J3_7_0",
+      "two_wheeler<->bus@:J3_7_0",
+      "two_wheeler<->bus@:J3_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 35.56,
+    "amb_delay": 0.0,
+    "throughput": 970,
+    "avg_queue": 5.3,
+    "max_queue": 12,
+    "teleports": 0,
+    "sumo_collisions": 0,
+    "sumo_pair_episodes": 0,
+    "obb_3d_overlaps": 0,
+    "obb_3d_junc_overlaps": 0,
+    "phase_desyncs": 0,
+    "col_samples": [],
+    "obb_samples": []
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 44.29,
+    "amb_delay": 0.0,
+    "throughput": 968,
+    "avg_queue": 6.5,
+    "max_queue": 16,
+    "teleports": 0,
+    "sumo_collisions": 0,
+    "sumo_pair_episodes": 0,
+    "obb_3d_overlaps": 2,
+    "obb_3d_junc_overlaps": 2,
+    "phase_desyncs": 0,
+    "col_samples": [],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "cars_light",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 43.54,
+    "amb_delay": 0.0,
+    "throughput": 969,
+    "avg_queue": 6.5,
+    "max_queue": 13,
+    "teleports": 0,
+    "sumo_collisions": 6,
+    "sumo_pair_episodes": 6,
+    "obb_3d_overlaps": 7,
+    "obb_3d_junc_overlaps": 7,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J2_11_0",
+      "car<->car@:J2_11_0",
+      "car<->car@:J3_9_0",
+      "car<->car@:J3_9_0",
+      "car<->car@:J6_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "mixed",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 95.27,
+    "amb_delay": 38.17,
+    "throughput": 3264,
+    "avg_queue": 77.9,
+    "max_queue": 278,
+    "teleports": 0,
+    "sumo_collisions": 28,
+    "sumo_pair_episodes": 28,
+    "obb_3d_overlaps": 1430,
+    "obb_3d_junc_overlaps": 596,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->auto_rickshaw@:J5_2_0",
+      "car<->auto_rickshaw@:J5_2_0",
+      "auto_rickshaw<->auto_rickshaw@:J2_3_0",
+      "auto_rickshaw<->two_wheeler@:J1_2_0",
+      "auto_rickshaw<->two_wheeler@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "peak",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 1283.91,
+    "amb_delay": 1418.55,
+    "throughput": 2630,
+    "avg_queue": 575.3,
+    "max_queue": 690,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 14,
+    "obb_3d_overlaps": 19758,
+    "obb_3d_junc_overlaps": 1035,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->car@:J4_2_0",
+      "ambulance<->car@:J4_2_0",
+      "auto_rickshaw<->two_wheeler@:J1_2_0",
+      "auto_rickshaw<->two_wheeler@:J1_2_0",
+      "bus<->auto_rickshaw@:J2_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "static",
+    "scenario": "peak",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 800.42,
+    "amb_delay": 756.88,
+    "throughput": 976,
+    "avg_queue": 893.6,
+    "max_queue": 1855,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 16,
+    "obb_3d_overlaps": 25442,
+    "obb_3d_junc_overlaps": 981,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J6_0_0",
+      "two_wheeler<->car@:J6_0_0",
+      "auto_rickshaw<->car@:J2_11_0",
+      "auto_rickshaw<->car@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J1_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 293.03,
+    "amb_delay": 291.76,
+    "throughput": 3669,
+    "avg_queue": 209.6,
+    "max_queue": 498,
+    "teleports": 0,
+    "sumo_collisions": 68,
+    "sumo_pair_episodes": 64,
+    "obb_3d_overlaps": 4214,
+    "obb_3d_junc_overlaps": 1306,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->ambulance@:J1_0_0",
+      "car<->ambulance@:J1_0_0",
+      "two_wheeler<->car@:J3_9_0",
+      "two_wheeler<->car@:J3_9_0",
+      "auto_rickshaw<->two_wheeler@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 300.83,
+    "amb_delay": 261.98,
+    "throughput": 4488,
+    "avg_queue": 239.0,
+    "max_queue": 510,
+    "teleports": 0,
+    "sumo_collisions": 80,
+    "sumo_pair_episodes": 76,
+    "obb_3d_overlaps": 5123,
+    "obb_3d_junc_overlaps": 994,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_9_0",
+      "two_wheeler<->ambulance@:J2_9_0",
+      "car<->bus@:J1_11_0",
+      "car<->bus@:J1_11_0",
+      "car<->bus@:J1_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 401.11,
+    "amb_delay": 395.56,
+    "throughput": 3536,
+    "avg_queue": 316.0,
+    "max_queue": 510,
+    "teleports": 0,
+    "sumo_collisions": 54,
+    "sumo_pair_episodes": 52,
+    "obb_3d_overlaps": 3736,
+    "obb_3d_junc_overlaps": 537,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_9_0",
+      "two_wheeler<->car@:J3_9_0",
+      "two_wheeler<->auto_rickshaw@:J1_8_0",
+      "two_wheeler<->auto_rickshaw@:J1_8_0",
+      "car<->car@:J1_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 328.41,
+    "amb_delay": 140.36,
+    "throughput": 3917,
+    "avg_queue": 262.0,
+    "max_queue": 529,
+    "teleports": 0,
+    "sumo_collisions": 88,
+    "sumo_pair_episodes": 90,
+    "obb_3d_overlaps": 5417,
+    "obb_3d_junc_overlaps": 1528,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J6_3_0",
+      "car<->two_wheeler@:J6_3_0",
+      "auto_rickshaw<->two_wheeler@:J1_5_0",
+      "car<->auto_rickshaw@:J3_1_0",
+      "car<->auto_rickshaw@:J3_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 664.94,
+    "amb_delay": 504.75,
+    "throughput": 2442,
+    "avg_queue": 391.6,
+    "max_queue": 625,
+    "teleports": 0,
+    "sumo_collisions": 40,
+    "sumo_pair_episodes": 43,
+    "obb_3d_overlaps": 9555,
+    "obb_3d_junc_overlaps": 1105,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->auto_rickshaw@:J1_1_0",
+      "car<->car@:J3_2_0",
+      "car<->car@:J3_2_0",
+      "car<->car@:J2_7_0",
+      "two_wheeler<->car@:J6_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rush_asymmetric",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 269.5,
+    "amb_delay": 165.72,
+    "throughput": 4543,
+    "avg_queue": 295.6,
+    "max_queue": 525,
+    "teleports": 0,
+    "sumo_collisions": 80,
+    "sumo_pair_episodes": 75,
+    "obb_3d_overlaps": 5172,
+    "obb_3d_junc_overlaps": 1374,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J2_11_0",
+      "two_wheeler<->two_wheeler@:J2_11_0",
+      "two_wheeler<->car@:J3_2_0",
+      "two_wheeler<->car@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 434.56,
+    "amb_delay": 0.0,
+    "throughput": 4227,
+    "avg_queue": 328.9,
+    "max_queue": 756,
+    "teleports": 0,
+    "sumo_collisions": 122,
+    "sumo_pair_episodes": 138,
+    "obb_3d_overlaps": 4690,
+    "obb_3d_junc_overlaps": 884,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J1_7_0",
+      "auto_rickshaw<->two_wheeler@:J1_7_0",
+      "auto_rickshaw<->two_wheeler@:J6_0_0",
+      "auto_rickshaw<->two_wheeler@:J6_0_0",
+      "two_wheeler<->car@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 100.23,
+    "amb_delay": 75.11,
+    "throughput": 2298,
+    "avg_queue": 32.8,
+    "max_queue": 52,
+    "teleports": 0,
+    "sumo_collisions": 30,
+    "sumo_pair_episodes": 32,
+    "obb_3d_overlaps": 125,
+    "obb_3d_junc_overlaps": 105,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J1_5_0",
+      "ambulance<->ambulance@:J1_3_0",
+      "ambulance<->ambulance@:J1_3_0",
+      "ambulance<->ambulance@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 560.87,
+    "amb_delay": 0.0,
+    "throughput": 3841,
+    "avg_queue": 387.0,
+    "max_queue": 784,
+    "teleports": 0,
+    "sumo_collisions": 104,
+    "sumo_pair_episodes": 176,
+    "obb_3d_overlaps": 5458,
+    "obb_3d_junc_overlaps": 858,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_6_0",
+      "two_wheeler<->car@:J3_6_0",
+      "auto_rickshaw<->two_wheeler@:J2_8_0",
+      "auto_rickshaw<->two_wheeler@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J3_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 387.56,
+    "amb_delay": 0.0,
+    "throughput": 4688,
+    "avg_queue": 317.9,
+    "max_queue": 787,
+    "teleports": 0,
+    "sumo_collisions": 186,
+    "sumo_pair_episodes": 183,
+    "obb_3d_overlaps": 6379,
+    "obb_3d_junc_overlaps": 1101,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_1_0",
+      "two_wheeler<->two_wheeler@:J1_1_0",
+      "auto_rickshaw<->two_wheeler@:J3_1_0",
+      "auto_rickshaw<->two_wheeler@:J3_1_0",
+      "car<->two_wheeler@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 83.37,
+    "amb_delay": 63.61,
+    "throughput": 2310,
+    "avg_queue": 25.2,
+    "max_queue": 42,
+    "teleports": 0,
+    "sumo_collisions": 44,
+    "sumo_pair_episodes": 43,
+    "obb_3d_overlaps": 90,
+    "obb_3d_junc_overlaps": 78,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->bus@:J3_11_0",
+      "two_wheeler<->bus@:J3_11_0",
+      "ambulance<->ambulance@:J1_5_0",
+      "ambulance<->ambulance@:J1_5_0",
+      "auto_rickshaw<->auto_rickshaw@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 67.57,
+    "amb_delay": 59.6,
+    "throughput": 2301,
+    "avg_queue": 24.9,
+    "max_queue": 40,
+    "teleports": 0,
+    "sumo_collisions": 26,
+    "sumo_pair_episodes": 27,
+    "obb_3d_overlaps": 123,
+    "obb_3d_junc_overlaps": 119,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J6_4_0",
+      "ambulance<->ambulance@:J6_4_0",
+      "auto_rickshaw<->ambulance@:J3_8_0",
+      "auto_rickshaw<->ambulance@:J3_8_0",
+      "ambulance<->auto_rickshaw@:J6_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 73.87,
+    "amb_delay": 21.3,
+    "throughput": 2313,
+    "avg_queue": 20.1,
+    "max_queue": 38,
+    "teleports": 0,
+    "sumo_collisions": 26,
+    "sumo_pair_episodes": 24,
+    "obb_3d_overlaps": 67,
+    "obb_3d_junc_overlaps": 61,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J3_7_0",
+      "ambulance<->ambulance@:J3_7_0",
+      "bus<->ambulance@:J4_0_0",
+      "auto_rickshaw<->auto_rickshaw@:J2_9_0",
+      "auto_rickshaw<->auto_rickshaw@:J2_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 66.71,
+    "amb_delay": 36.35,
+    "throughput": 2296,
+    "avg_queue": 22.2,
+    "max_queue": 41,
+    "teleports": 0,
+    "sumo_collisions": 40,
+    "sumo_pair_episodes": 40,
+    "obb_3d_overlaps": 93,
+    "obb_3d_junc_overlaps": 90,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J3_7_0",
+      "ambulance<->ambulance@:J3_7_0",
+      "ambulance<->two_wheeler@:J2_8_0",
+      "ambulance<->two_wheeler@:J2_8_0",
+      "auto_rickshaw<->car@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 664.57,
+    "amb_delay": 0.0,
+    "throughput": 3749,
+    "avg_queue": 518.0,
+    "max_queue": 941,
+    "teleports": 0,
+    "sumo_collisions": 116,
+    "sumo_pair_episodes": 118,
+    "obb_3d_overlaps": 11422,
+    "obb_3d_junc_overlaps": 1574,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J2_8_0",
+      "auto_rickshaw<->car@:J2_8_0",
+      "car<->auto_rickshaw@:J3_8_0",
+      "two_wheeler<->car@:J2_6_0",
+      "bus<->two_wheeler@:J2_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 323.16,
+    "amb_delay": 0.0,
+    "throughput": 5140,
+    "avg_queue": 380.1,
+    "max_queue": 538,
+    "teleports": 0,
+    "sumo_collisions": 136,
+    "sumo_pair_episodes": 142,
+    "obb_3d_overlaps": 7747,
+    "obb_3d_junc_overlaps": 1424,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J4_0_0",
+      "auto_rickshaw<->two_wheeler@:J4_0_0",
+      "two_wheeler<->car@:J1_1_0",
+      "two_wheeler<->car@:J1_1_0",
+      "auto_rickshaw<->car@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 464.9,
+    "amb_delay": 0.0,
+    "throughput": 2925,
+    "avg_queue": 172.9,
+    "max_queue": 418,
+    "teleports": 0,
+    "sumo_collisions": 44,
+    "sumo_pair_episodes": 47,
+    "obb_3d_overlaps": 2467,
+    "obb_3d_junc_overlaps": 440,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->bus@:J2_8_0",
+      "bus<->bus@:J2_8_0",
+      "bus<->bus@:J2_8_0",
+      "two_wheeler<->bus@:J1_5_0",
+      "two_wheeler<->bus@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "ambulance_frequent",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 507.36,
+    "amb_delay": 556.27,
+    "throughput": 1626,
+    "avg_queue": 226.6,
+    "max_queue": 494,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 6,
+    "obb_3d_overlaps": 7260,
+    "obb_3d_junc_overlaps": 1373,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J3_1_0",
+      "ambulance<->ambulance@:J3_1_0",
+      "ambulance<->ambulance@:J3_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 233.79,
+    "amb_delay": 0.0,
+    "throughput": 4230,
+    "avg_queue": 171.8,
+    "max_queue": 269,
+    "teleports": 0,
+    "sumo_collisions": 126,
+    "sumo_pair_episodes": 149,
+    "obb_3d_overlaps": 3917,
+    "obb_3d_junc_overlaps": 1105,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->bus@:J6_3_0",
+      "car<->bus@:J6_3_0",
+      "car<->bus@:J3_7_0",
+      "car<->bus@:J3_7_0",
+      "bus<->car@:J4_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 358.46,
+    "amb_delay": 0.0,
+    "throughput": 3743,
+    "avg_queue": 274.2,
+    "max_queue": 507,
+    "teleports": 0,
+    "sumo_collisions": 82,
+    "sumo_pair_episodes": 91,
+    "obb_3d_overlaps": 5193,
+    "obb_3d_junc_overlaps": 1028,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J2_0_0",
+      "two_wheeler<->car@:J2_0_0",
+      "bus<->bus@:J2_2_0",
+      "bus<->bus@:J2_2_0",
+      "two_wheeler<->bus@:J6_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "spillback_stress",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 1231.21,
+    "amb_delay": 0.0,
+    "throughput": 2386,
+    "avg_queue": 735.2,
+    "max_queue": 980,
+    "teleports": 0,
+    "sumo_collisions": 36,
+    "sumo_pair_episodes": 32,
+    "obb_3d_overlaps": 21704,
+    "obb_3d_junc_overlaps": 1049,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->two_wheeler@:J4_0_0",
+      "auto_rickshaw<->two_wheeler@:J4_0_0",
+      "car<->bus@:J6_3_0",
+      "car<->bus@:J6_3_0",
+      "car<->two_wheeler@:J4_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 241.75,
+    "amb_delay": 0.0,
+    "throughput": 4120,
+    "avg_queue": 181.4,
+    "max_queue": 295,
+    "teleports": 0,
+    "sumo_collisions": 112,
+    "sumo_pair_episodes": 120,
+    "obb_3d_overlaps": 3077,
+    "obb_3d_junc_overlaps": 810,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->bus@:J6_5_0",
+      "bus<->bus@:J6_5_0",
+      "bus<->two_wheeler@:J3_11_0",
+      "bus<->two_wheeler@:J3_11_0",
+      "two_wheeler<->bus@:J3_10_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 328.48,
+    "amb_delay": 0.0,
+    "throughput": 3830,
+    "avg_queue": 240.8,
+    "max_queue": 395,
+    "teleports": 0,
+    "sumo_collisions": 96,
+    "sumo_pair_episodes": 109,
+    "obb_3d_overlaps": 4924,
+    "obb_3d_junc_overlaps": 1230,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->auto_rickshaw@:J4_7_0",
+      "car<->auto_rickshaw@:J3_13_0",
+      "car<->auto_rickshaw@:J3_13_0",
+      "car<->bus@:J1_6_0",
+      "car<->bus@:J1_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "bus_stop",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 593.9,
+    "amb_delay": 0.0,
+    "throughput": 2761,
+    "avg_queue": 238.0,
+    "max_queue": 502,
+    "teleports": 0,
+    "sumo_collisions": 50,
+    "sumo_pair_episodes": 58,
+    "obb_3d_overlaps": 5101,
+    "obb_3d_junc_overlaps": 512,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->bus@:J6_2_0",
+      "bus<->bus@:J6_2_0",
+      "bus<->bus@:J6_2_0",
+      "bus<->auto_rickshaw@:J3_2_0",
+      "bus<->auto_rickshaw@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 608.95,
+    "amb_delay": 0.0,
+    "throughput": 3240,
+    "avg_queue": 275.6,
+    "max_queue": 716,
+    "teleports": 0,
+    "sumo_collisions": 86,
+    "sumo_pair_episodes": 84,
+    "obb_3d_overlaps": 2887,
+    "obb_3d_junc_overlaps": 511,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J3_2_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_2_0",
+      "bus<->car@:J4_2_0",
+      "bus<->car@:J4_2_0",
+      "bus<->two_wheeler@:J3_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 374.24,
+    "amb_delay": 0.0,
+    "throughput": 3317,
+    "avg_queue": 202.9,
+    "max_queue": 704,
+    "teleports": 0,
+    "sumo_collisions": 64,
+    "sumo_pair_episodes": 70,
+    "obb_3d_overlaps": 3217,
+    "obb_3d_junc_overlaps": 760,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J3_6_0",
+      "two_wheeler<->car@:J3_6_0",
+      "two_wheeler<->two_wheeler@:J3_12_0",
+      "two_wheeler<->two_wheeler@:J3_12_0",
+      "bus<->car@:J6_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 380.44,
+    "amb_delay": 0.0,
+    "throughput": 3547,
+    "avg_queue": 247.7,
+    "max_queue": 652,
+    "teleports": 0,
+    "sumo_collisions": 66,
+    "sumo_pair_episodes": 128,
+    "obb_3d_overlaps": 2276,
+    "obb_3d_junc_overlaps": 692,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@J2_to_J1_0",
+      "two_wheeler<->two_wheeler@:J1_0_0",
+      "two_wheeler<->two_wheeler@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 556.51,
+    "amb_delay": 0.0,
+    "throughput": 3878,
+    "avg_queue": 415.5,
+    "max_queue": 853,
+    "teleports": 0,
+    "sumo_collisions": 94,
+    "sumo_pair_episodes": 91,
+    "obb_3d_overlaps": 6754,
+    "obb_3d_junc_overlaps": 1166,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J6_4_0",
+      "two_wheeler<->auto_rickshaw@:J1_0_0",
+      "two_wheeler<->auto_rickshaw@:J1_0_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_6_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 272.48,
+    "amb_delay": 0.0,
+    "throughput": 3624,
+    "avg_queue": 180.5,
+    "max_queue": 630,
+    "teleports": 0,
+    "sumo_collisions": 90,
+    "sumo_pair_episodes": 86,
+    "obb_3d_overlaps": 2355,
+    "obb_3d_junc_overlaps": 902,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->auto_rickshaw@:J3_6_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_7_0",
+      "two_wheeler<->two_wheeler@:J3_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 938.43,
+    "amb_delay": 0.0,
+    "throughput": 2773,
+    "avg_queue": 651.4,
+    "max_queue": 912,
+    "teleports": 0,
+    "sumo_collisions": 62,
+    "sumo_pair_episodes": 58,
+    "obb_3d_overlaps": 13439,
+    "obb_3d_junc_overlaps": 1504,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J4_9_0",
+      "car<->car@:J4_9_0",
+      "auto_rickshaw<->car@:J2_8_0",
+      "auto_rickshaw<->car@:J2_8_0",
+      "auto_rickshaw<->car@:J5_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 403.21,
+    "amb_delay": 0.0,
+    "throughput": 5493,
+    "avg_queue": 521.0,
+    "max_queue": 774,
+    "teleports": 0,
+    "sumo_collisions": 222,
+    "sumo_pair_episodes": 214,
+    "obb_3d_overlaps": 8095,
+    "obb_3d_junc_overlaps": 1731,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J4_9_0",
+      "car<->car@:J4_9_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "surge",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 390.23,
+    "amb_delay": 0.0,
+    "throughput": 5176,
+    "avg_queue": 539.0,
+    "max_queue": 794,
+    "teleports": 0,
+    "sumo_collisions": 124,
+    "sumo_pair_episodes": 127,
+    "obb_3d_overlaps": 9759,
+    "obb_3d_junc_overlaps": 2129,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J2_9_0",
+      "two_wheeler<->two_wheeler@:J2_9_0",
+      "auto_rickshaw<->two_wheeler@:J3_2_0",
+      "auto_rickshaw<->two_wheeler@:J3_2_0",
+      "two_wheeler<->car@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 372.77,
+    "amb_delay": 0.0,
+    "throughput": 3134,
+    "avg_queue": 205.5,
+    "max_queue": 689,
+    "teleports": 0,
+    "sumo_collisions": 44,
+    "sumo_pair_episodes": 37,
+    "obb_3d_overlaps": 4829,
+    "obb_3d_junc_overlaps": 753,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->two_wheeler@:J4_2_0",
+      "car<->two_wheeler@:J4_2_0",
+      "two_wheeler<->two_wheeler@:J1_2_0",
+      "auto_rickshaw<->two_wheeler@:J1_8_0",
+      "auto_rickshaw<->two_wheeler@:J1_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 286.07,
+    "amb_delay": 0.0,
+    "throughput": 6479,
+    "avg_queue": 458.2,
+    "max_queue": 641,
+    "teleports": 0,
+    "sumo_collisions": 294,
+    "sumo_pair_episodes": 276,
+    "obb_3d_overlaps": 7549,
+    "obb_3d_junc_overlaps": 2298,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J6_3_0",
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->two_wheeler@:J3_0_0",
+      "two_wheeler<->two_wheeler@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 583.42,
+    "amb_delay": 576.14,
+    "throughput": 2761,
+    "avg_queue": 166.8,
+    "max_queue": 345,
+    "teleports": 0,
+    "sumo_collisions": 24,
+    "sumo_pair_episodes": 22,
+    "obb_3d_overlaps": 1641,
+    "obb_3d_junc_overlaps": 327,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J5_2_0",
+      "auto_rickshaw<->car@:J5_2_0",
+      "car<->two_wheeler@:J2_8_0",
+      "car<->two_wheeler@:J2_8_0",
+      "auto_rickshaw<->car@:J6_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 378.99,
+    "amb_delay": 0.0,
+    "throughput": 3057,
+    "avg_queue": 215.1,
+    "max_queue": 783,
+    "teleports": 0,
+    "sumo_collisions": 38,
+    "sumo_pair_episodes": 37,
+    "obb_3d_overlaps": 4297,
+    "obb_3d_junc_overlaps": 723,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->two_wheeler@:J1_3_0",
+      "two_wheeler<->two_wheeler@:J4_13_0",
+      "two_wheeler<->two_wheeler@:J4_13_0",
+      "two_wheeler<->two_wheeler@:J5_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 370.1,
+    "amb_delay": 152.85,
+    "throughput": 2806,
+    "avg_queue": 101.1,
+    "max_queue": 303,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 21,
+    "obb_3d_overlaps": 1746,
+    "obb_3d_junc_overlaps": 424,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->auto_rickshaw@:J3_12_0",
+      "ambulance<->car@:J3_2_0",
+      "two_wheeler<->auto_rickshaw@:J3_12_0",
+      "ambulance<->car@:J3_2_0",
+      "two_wheeler<->two_wheeler@:J4_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 457.25,
+    "amb_delay": 400.07,
+    "throughput": 3140,
+    "avg_queue": 167.0,
+    "max_queue": 359,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 22,
+    "obb_3d_overlaps": 2582,
+    "obb_3d_junc_overlaps": 568,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->two_wheeler@:J1_0_0",
+      "two_wheeler<->two_wheeler@:J1_0_0",
+      "two_wheeler<->car@:J3_0_0",
+      "two_wheeler<->car@:J3_0_0",
+      "two_wheeler<->car@:J3_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 100.33,
+    "amb_delay": 72.8,
+    "throughput": 1219,
+    "avg_queue": 26.5,
+    "max_queue": 41,
+    "teleports": 0,
+    "sumo_collisions": 18,
+    "sumo_pair_episodes": 19,
+    "obb_3d_overlaps": 85,
+    "obb_3d_junc_overlaps": 71,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->bus@:J3_8_0",
+      "ambulance<->two_wheeler@:J3_8_0",
+      "ambulance<->two_wheeler@:J3_8_0",
+      "ambulance<->car@:J1_5_0",
+      "ambulance<->car@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 81.59,
+    "amb_delay": 63.08,
+    "throughput": 1225,
+    "avg_queue": 19.7,
+    "max_queue": 36,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 18,
+    "obb_3d_overlaps": 64,
+    "obb_3d_junc_overlaps": 42,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J3_11_0",
+      "two_wheeler<->ambulance@:J3_11_0",
+      "two_wheeler<->ambulance@:J3_11_0",
+      "auto_rickshaw<->bus@:J2_8_0",
+      "auto_rickshaw<->bus@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 368.27,
+    "amb_delay": 352.98,
+    "throughput": 3923,
+    "avg_queue": 214.4,
+    "max_queue": 344,
+    "teleports": 0,
+    "sumo_collisions": 32,
+    "sumo_pair_episodes": 33,
+    "obb_3d_overlaps": 4001,
+    "obb_3d_junc_overlaps": 934,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->ambulance@:J6_5_0",
+      "auto_rickshaw<->ambulance@:J6_5_0",
+      "auto_rickshaw<->ambulance@:J6_5_0",
+      "two_wheeler<->bus@:J2_9_0",
+      "two_wheeler<->car@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 52.33,
+    "amb_delay": 57.39,
+    "throughput": 1225,
+    "avg_queue": 19.8,
+    "max_queue": 36,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 14,
+    "obb_3d_overlaps": 61,
+    "obb_3d_junc_overlaps": 61,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->ambulance@:J4_8_0",
+      "car<->ambulance@:J4_8_0",
+      "car<->ambulance@:J2_8_0",
+      "car<->ambulance@:J2_8_0",
+      "ambulance<->ambulance@:J3_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 64.07,
+    "amb_delay": 11.42,
+    "throughput": 1228,
+    "avg_queue": 15.3,
+    "max_queue": 30,
+    "teleports": 0,
+    "sumo_collisions": 28,
+    "sumo_pair_episodes": 25,
+    "obb_3d_overlaps": 31,
+    "obb_3d_junc_overlaps": 27,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->car@:J2_6_0",
+      "ambulance<->car@:J2_6_0",
+      "two_wheeler<->ambulance@:J2_5_0",
+      "two_wheeler<->ambulance@:J2_5_0",
+      "ambulance<->ambulance@:J4_1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 70.7,
+    "amb_delay": 34.15,
+    "throughput": 1227,
+    "avg_queue": 21.6,
+    "max_queue": 51,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 13,
+    "obb_3d_overlaps": 168,
+    "obb_3d_junc_overlaps": 117,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->car@:J3_0_0",
+      "auto_rickshaw<->car@:J3_0_0",
+      "auto_rickshaw<->ambulance@:J3_11_0",
+      "auto_rickshaw<->ambulance@:J3_11_0",
+      "car<->car@:J3_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 102.66,
+    "amb_delay": 83.43,
+    "throughput": 1148,
+    "avg_queue": 27.5,
+    "max_queue": 47,
+    "teleports": 0,
+    "sumo_collisions": 34,
+    "sumo_pair_episodes": 37,
+    "obb_3d_overlaps": 100,
+    "obb_3d_junc_overlaps": 60,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J3_9_0",
+      "ambulance<->ambulance@:J3_9_0",
+      "ambulance<->two_wheeler@:J3_8_0",
+      "ambulance<->two_wheeler@:J3_8_0",
+      "ambulance<->ambulance@J2_to_J1_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 72.2,
+    "amb_delay": 54.34,
+    "throughput": 1166,
+    "avg_queue": 17.6,
+    "max_queue": 35,
+    "teleports": 0,
+    "sumo_collisions": 38,
+    "sumo_pair_episodes": 37,
+    "obb_3d_overlaps": 72,
+    "obb_3d_junc_overlaps": 50,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J1_2_0",
+      "ambulance<->ambulance@:J1_2_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "ambulance<->ambulance@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 534.37,
+    "amb_delay": 328.56,
+    "throughput": 2492,
+    "avg_queue": 150.6,
+    "max_queue": 419,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 14,
+    "obb_3d_overlaps": 4031,
+    "obb_3d_junc_overlaps": 617,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J6_5_0",
+      "two_wheeler<->car@:J6_5_0",
+      "two_wheeler<->bus@:J2_11_0",
+      "two_wheeler<->bus@:J2_11_0",
+      "two_wheeler<->bus@:J2_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 55.41,
+    "amb_delay": 46.41,
+    "throughput": 1167,
+    "avg_queue": 18.6,
+    "max_queue": 30,
+    "teleports": 0,
+    "sumo_collisions": 28,
+    "sumo_pair_episodes": 27,
+    "obb_3d_overlaps": 62,
+    "obb_3d_junc_overlaps": 62,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->auto_rickshaw@:J1_5_0",
+      "ambulance<->auto_rickshaw@:J1_5_0",
+      "ambulance<->ambulance@:J1_0_0",
+      "ambulance<->ambulance@:J1_0_0",
+      "ambulance<->ambulance@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_multi_junction",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 287.96,
+    "amb_delay": 293.19,
+    "throughput": 968,
+    "avg_queue": 105.9,
+    "max_queue": 287,
+    "teleports": 0,
+    "sumo_collisions": 10,
+    "sumo_pair_episodes": 10,
+    "obb_3d_overlaps": 2911,
+    "obb_3d_junc_overlaps": 249,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->car@:J3_8_0",
+      "ambulance<->car@:J3_8_0",
+      "two_wheeler<->auto_rickshaw@:J1_5_0",
+      "two_wheeler<->auto_rickshaw@:J1_5_0",
+      "ambulance<->auto_rickshaw@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 79.73,
+    "amb_delay": 20.12,
+    "throughput": 1165,
+    "avg_queue": 16.9,
+    "max_queue": 28,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 23,
+    "obb_3d_overlaps": 41,
+    "obb_3d_junc_overlaps": 37,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->car@:J3_8_0",
+      "ambulance<->car@:J3_8_0",
+      "ambulance<->ambulance@:J3_9_0",
+      "ambulance<->ambulance@:J3_9_0",
+      "ambulance<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 99.83,
+    "amb_delay": 74.68,
+    "throughput": 1110,
+    "avg_queue": 26.0,
+    "max_queue": 46,
+    "teleports": 0,
+    "sumo_collisions": 32,
+    "sumo_pair_episodes": 33,
+    "obb_3d_overlaps": 109,
+    "obb_3d_junc_overlaps": 69,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J2_5_0",
+      "ambulance<->ambulance@:J2_5_0",
+      "ambulance<->ambulance@:J1_1_0",
+      "ambulance<->ambulance@:J1_1_0",
+      "auto_rickshaw<->two_wheeler@:J3_11_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 63.26,
+    "amb_delay": 23.52,
+    "throughput": 1178,
+    "avg_queue": 16.3,
+    "max_queue": 29,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 17,
+    "obb_3d_overlaps": 73,
+    "obb_3d_junc_overlaps": 72,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "bus<->bus@:J2_8_0",
+      "bus<->bus@:J2_8_0",
+      "bus<->bus@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 77.09,
+    "amb_delay": 63.64,
+    "throughput": 1117,
+    "avg_queue": 19.4,
+    "max_queue": 35,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 23,
+    "obb_3d_overlaps": 96,
+    "obb_3d_junc_overlaps": 51,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->ambulance@:J1_3_0",
+      "car<->ambulance@:J1_3_0",
+      "ambulance<->ambulance@:J2_6_0",
+      "ambulance<->ambulance@:J2_6_0",
+      "two_wheeler<->ambulance@:J1_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 48.9,
+    "amb_delay": 50.03,
+    "throughput": 1122,
+    "avg_queue": 17.4,
+    "max_queue": 31,
+    "teleports": 0,
+    "sumo_collisions": 28,
+    "sumo_pair_episodes": 30,
+    "obb_3d_overlaps": 54,
+    "obb_3d_junc_overlaps": 54,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J4_9_0",
+      "two_wheeler<->ambulance@:J4_9_0",
+      "two_wheeler<->ambulance@:J6_3_0",
+      "two_wheeler<->ambulance@:J6_3_0",
+      "ambulance<->ambulance@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "rain",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 391.78,
+    "amb_delay": 204.59,
+    "throughput": 3828,
+    "avg_queue": 203.4,
+    "max_queue": 335,
+    "teleports": 0,
+    "sumo_collisions": 44,
+    "sumo_pair_episodes": 46,
+    "obb_3d_overlaps": 2920,
+    "obb_3d_junc_overlaps": 750,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->car@:J2_11_0",
+      "two_wheeler<->car@:J2_11_0",
+      "car<->bus@:J1_5_0",
+      "car<->bus@:J1_5_0",
+      "bus<->bus@:J4_7_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 63.19,
+    "amb_delay": 18.49,
+    "throughput": 1132,
+    "avg_queue": 11.6,
+    "max_queue": 22,
+    "teleports": 0,
+    "sumo_collisions": 16,
+    "sumo_pair_episodes": 16,
+    "obb_3d_overlaps": 10,
+    "obb_3d_junc_overlaps": 9,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J2_6_0",
+      "ambulance<->ambulance@:J2_6_0",
+      "ambulance<->two_wheeler@:J1_5_0",
+      "ambulance<->two_wheeler@:J1_5_0",
+      "ambulance<->ambulance@:J4_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 85.65,
+    "amb_delay": 74.6,
+    "throughput": 980,
+    "avg_queue": 21.6,
+    "max_queue": 36,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 15,
+    "obb_3d_overlaps": 28,
+    "obb_3d_junc_overlaps": 20,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J3_11_0",
+      "ambulance<->ambulance@:J3_11_0",
+      "auto_rickshaw<->ambulance@:J1_2_0",
+      "auto_rickshaw<->ambulance@:J1_2_0",
+      "ambulance<->ambulance@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 54.42,
+    "amb_delay": 21.85,
+    "throughput": 1131,
+    "avg_queue": 11.7,
+    "max_queue": 22,
+    "teleports": 0,
+    "sumo_collisions": 24,
+    "sumo_pair_episodes": 26,
+    "obb_3d_overlaps": 11,
+    "obb_3d_junc_overlaps": 11,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_5_0",
+      "two_wheeler<->ambulance@:J2_5_0",
+      "ambulance<->ambulance@:J3_9_0",
+      "ambulance<->two_wheeler@:J3_11_0",
+      "ambulance<->ambulance@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 74.56,
+    "amb_delay": 66.7,
+    "throughput": 990,
+    "avg_queue": 17.8,
+    "max_queue": 30,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 12,
+    "obb_3d_overlaps": 28,
+    "obb_3d_junc_overlaps": 22,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J3_0_0",
+      "ambulance<->ambulance@:J3_0_0",
+      "ambulance<->ambulance@:J1_8_0",
+      "ambulance<->ambulance@:J1_8_0",
+      "two_wheeler<->ambulance@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 51.33,
+    "amb_delay": 56.69,
+    "throughput": 986,
+    "avg_queue": 15.7,
+    "max_queue": 25,
+    "teleports": 0,
+    "sumo_collisions": 26,
+    "sumo_pair_episodes": 26,
+    "obb_3d_overlaps": 37,
+    "obb_3d_junc_overlaps": 37,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->ambulance@:J1_5_0",
+      "car<->ambulance@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J2_8_0",
+      "two_wheeler<->two_wheeler@:J2_8_0",
+      "ambulance<->ambulance@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_conflicting",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 414.5,
+    "amb_delay": 557.47,
+    "throughput": 732,
+    "avg_queue": 169.5,
+    "max_queue": 327,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 4237,
+    "obb_3d_junc_overlaps": 655,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J3_6_0",
+      "two_wheeler<->ambulance@:J3_6_0",
+      "two_wheeler<->ambulance@:J3_6_0",
+      "ambulance<->ambulance@:J2_8_0",
+      "ambulance<->ambulance@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 66.85,
+    "amb_delay": 21.31,
+    "throughput": 989,
+    "avg_queue": 10.8,
+    "max_queue": 22,
+    "teleports": 0,
+    "sumo_collisions": 14,
+    "sumo_pair_episodes": 16,
+    "obb_3d_overlaps": 6,
+    "obb_3d_junc_overlaps": 6,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J1_8_0",
+      "ambulance<->ambulance@:J3_5_0",
+      "ambulance<->ambulance@:J1_8_0",
+      "ambulance<->ambulance@:J3_5_0",
+      "ambulance<->ambulance@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->ambulance",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "motorcycles",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 344.93,
+    "amb_delay": 0.0,
+    "throughput": 5753,
+    "avg_queue": 489.8,
+    "max_queue": 722,
+    "teleports": 0,
+    "sumo_collisions": 140,
+    "sumo_pair_episodes": 135,
+    "obb_3d_overlaps": 7343,
+    "obb_3d_junc_overlaps": 2182,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->bus@:J3_11_0",
+      "two_wheeler<->bus@:J3_11_0",
+      "two_wheeler<->bus@:J3_11_0",
+      "two_wheeler<->bus@:J3_11_0",
+      "two_wheeler<->two_wheeler@:J6_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 66.48,
+    "amb_delay": 38.01,
+    "throughput": 985,
+    "avg_queue": 15.2,
+    "max_queue": 33,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 22,
+    "obb_3d_overlaps": 20,
+    "obb_3d_junc_overlaps": 19,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->ambulance@:J2_8_0",
+      "ambulance<->ambulance@:J2_8_0",
+      "ambulance<->ambulance@:J1_5_0",
+      "ambulance<->ambulance@:J1_5_0",
+      "ambulance<->ambulance@:J3_12_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_three_plus",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 108.64,
+    "amb_delay": 87.48,
+    "throughput": 932,
+    "avg_queue": 29.9,
+    "max_queue": 95,
+    "teleports": 0,
+    "sumo_collisions": 8,
+    "sumo_pair_episodes": 8,
+    "obb_3d_overlaps": 546,
+    "obb_3d_junc_overlaps": 194,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "auto_rickshaw<->ambulance@:J1_3_0",
+      "auto_rickshaw<->ambulance@:J1_3_0",
+      "ambulance<->car@:J2_8_0",
+      "ambulance<->car@:J2_8_0",
+      "two_wheeler<->ambulance@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->ambulance",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_compatible",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 774.9,
+    "amb_delay": 735.51,
+    "throughput": 526,
+    "avg_queue": 210.9,
+    "max_queue": 353,
+    "teleports": 0,
+    "sumo_collisions": 12,
+    "sumo_pair_episodes": 13,
+    "obb_3d_overlaps": 6345,
+    "obb_3d_junc_overlaps": 366,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J4_9_0",
+      "two_wheeler<->ambulance@:J4_9_0",
+      "two_wheeler<->ambulance@:J1_0_0",
+      "two_wheeler<->ambulance@:J1_0_0",
+      "auto_rickshaw<->auto_rickshaw@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->ambulance",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 369.46,
+    "amb_delay": 205.56,
+    "throughput": 2759,
+    "avg_queue": 224.9,
+    "max_queue": 639,
+    "teleports": 0,
+    "sumo_collisions": 130,
+    "sumo_pair_episodes": 135,
+    "obb_3d_overlaps": 4103,
+    "obb_3d_junc_overlaps": 633,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_5_0",
+      "auto_rickshaw<->ambulance@:J3_6_0",
+      "auto_rickshaw<->ambulance@:J3_6_0",
+      "auto_rickshaw<->bus@:J4_13_0",
+      "auto_rickshaw<->bus@:J4_13_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->car",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 379.41,
+    "amb_delay": 361.29,
+    "throughput": 3025,
+    "avg_queue": 290.5,
+    "max_queue": 643,
+    "teleports": 0,
+    "sumo_collisions": 122,
+    "sumo_pair_episodes": 208,
+    "obb_3d_overlaps": 4215,
+    "obb_3d_junc_overlaps": 876,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->bus@:J4_7_0",
+      "two_wheeler<->bus@:J4_7_0",
+      "two_wheeler<->bus@:J4_7_0",
+      "auto_rickshaw<->bus@:J1_5_0",
+      "auto_rickshaw<->bus@:J1_5_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 530.73,
+    "amb_delay": 448.63,
+    "throughput": 2413,
+    "avg_queue": 288.2,
+    "max_queue": 676,
+    "teleports": 0,
+    "sumo_collisions": 72,
+    "sumo_pair_episodes": 79,
+    "obb_3d_overlaps": 3794,
+    "obb_3d_junc_overlaps": 612,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->bus@:J3_2_0",
+      "ambulance<->bus@:J3_2_0",
+      "ambulance<->bus@:J3_2_0",
+      "ambulance<->bus@:J3_2_0",
+      "ambulance<->bus@:J3_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "fixed",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 449.09,
+    "amb_delay": 399.92,
+    "throughput": 1741,
+    "avg_queue": 177.3,
+    "max_queue": 445,
+    "teleports": 0,
+    "sumo_collisions": 72,
+    "sumo_pair_episodes": 83,
+    "obb_3d_overlaps": 3062,
+    "obb_3d_junc_overlaps": 443,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->bus@:J3_5_0",
+      "ambulance<->bus@:J3_5_0",
+      "two_wheeler<->car@:J5_0_0",
+      "two_wheeler<->car@:J5_0_0",
+      "bus<->auto_rickshaw@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->car",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 352.25,
+    "amb_delay": 340.36,
+    "throughput": 3935,
+    "avg_queue": 395.7,
+    "max_queue": 698,
+    "teleports": 0,
+    "sumo_collisions": 182,
+    "sumo_pair_episodes": 184,
+    "obb_3d_overlaps": 8051,
+    "obb_3d_junc_overlaps": 1460,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "car<->bus@:J1_3_0",
+      "car<->bus@:J1_3_0",
+      "car<->bus@:J1_3_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "bus<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": false
+      },
+      {
+        "pair": "car<->car",
+        "in_j": false
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "maxpressure",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 379.2,
+    "amb_delay": 312.1,
+    "throughput": 2687,
+    "avg_queue": 245.1,
+    "max_queue": 457,
+    "teleports": 0,
+    "sumo_collisions": 134,
+    "sumo_pair_episodes": 153,
+    "obb_3d_overlaps": 4747,
+    "obb_3d_junc_overlaps": 845,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J2_6_0",
+      "two_wheeler<->ambulance@:J2_6_0",
+      "ambulance<->auto_rickshaw@:J1_6_0",
+      "ambulance<->auto_rickshaw@:J1_6_0",
+      "auto_rickshaw<->bus@:J5_0_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "ambulance<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "auto_rickshaw<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->two_wheeler",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "actuated",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 280.79,
+    "amb_delay": 208.27,
+    "throughput": 3324,
+    "avg_queue": 241.0,
+    "max_queue": 436,
+    "teleports": 0,
+    "sumo_collisions": 150,
+    "sumo_pair_episodes": 176,
+    "obb_3d_overlaps": 6389,
+    "obb_3d_junc_overlaps": 1268,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "two_wheeler<->ambulance@:J3_0_0",
+      "two_wheeler<->ambulance@:J3_0_0",
+      "two_wheeler<->two_wheeler@:J1_1_0",
+      "two_wheeler<->two_wheeler@:J1_1_0",
+      "car<->bus@:J2_6_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "two_wheeler<->car",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 1386.09,
+    "amb_delay": 1240.22,
+    "throughput": 907,
+    "avg_queue": 633.3,
+    "max_queue": 828,
+    "teleports": 0,
+    "sumo_collisions": 22,
+    "sumo_pair_episodes": 21,
+    "obb_3d_overlaps": 17016,
+    "obb_3d_junc_overlaps": 935,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "car<->car@:J2_6_0",
+      "car<->car@:J2_6_0",
+      "two_wheeler<->car@:J2_1_0",
+      "two_wheeler<->car@:J2_1_0",
+      "two_wheeler<->auto_rickshaw@:J1_2_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "car<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "ambulance<->car",
+        "in_j": true
+      },
+      {
+        "pair": "ambulance<->auto_rickshaw",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_spillback",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 1125.48,
+    "amb_delay": 1038.7,
+    "throughput": 1124,
+    "avg_queue": 655.8,
+    "max_queue": 839,
+    "teleports": 0,
+    "sumo_collisions": 24,
+    "sumo_pair_episodes": 2303,
+    "obb_3d_overlaps": 20126,
+    "obb_3d_junc_overlaps": 1892,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->car@:J1_5_0",
+      "bus<->car@:J1_5_0",
+      "two_wheeler<->ambulance@:J1_5_0",
+      "two_wheeler<->ambulance@:J1_5_0",
+      "two_wheeler<->two_wheeler@:J3_9_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "auto_rickshaw<->ambulance",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "ippo_live",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 750.02,
+    "amb_delay": 534.59,
+    "throughput": 1245,
+    "avg_queue": 371.6,
+    "max_queue": 527,
+    "teleports": 0,
+    "sumo_collisions": 56,
+    "sumo_pair_episodes": 57,
+    "obb_3d_overlaps": 12014,
+    "obb_3d_junc_overlaps": 879,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->bus@:J4_1_0",
+      "bus<->bus@:J4_2_0",
+      "bus<->bus@:J4_2_0",
+      "car<->two_wheeler@:J1_2_0",
+      "two_wheeler<->ambulance@:J4_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->bus",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "p4_mappo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 1487.82,
+    "amb_delay": 1155.96,
+    "throughput": 546,
+    "avg_queue": 474.8,
+    "max_queue": 574,
+    "teleports": 0,
+    "sumo_collisions": 20,
+    "sumo_pair_episodes": 28,
+    "obb_3d_overlaps": 13022,
+    "obb_3d_junc_overlaps": 1945,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "ambulance<->car@:J4_11_0",
+      "bus<->bus@:J5_1_0",
+      "bus<->bus@:J5_1_0",
+      "two_wheeler<->ambulance@:J2_8_0",
+      "two_wheeler<->ambulance@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "two_wheeler<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "car<->auto_rickshaw",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  },
+  {
+    "mode": "dynamic",
+    "scenario": "amb_bus_blocked",
+    "controller": "p5_ippo",
+    "horizon": 2700,
+    "cuda": true,
+    "pax_wait": 361.74,
+    "amb_delay": 289.75,
+    "throughput": 2755,
+    "avg_queue": 298.4,
+    "max_queue": 492,
+    "teleports": 0,
+    "sumo_collisions": 84,
+    "sumo_pair_episodes": 99,
+    "obb_3d_overlaps": 5203,
+    "obb_3d_junc_overlaps": 785,
+    "phase_desyncs": 0,
+    "col_samples": [
+      "bus<->auto_rickshaw@:J1_8_0",
+      "bus<->auto_rickshaw@:J1_8_0",
+      "bus<->ambulance@:J5_2_0",
+      "bus<->ambulance@:J5_2_0",
+      "auto_rickshaw<->ambulance@:J2_8_0"
+    ],
+    "obb_samples": [
+      {
+        "pair": "auto_rickshaw<->two_wheeler",
+        "in_j": true
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "car<->two_wheeler",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      },
+      {
+        "pair": "bus<->bus",
+        "in_j": false
+      }
+    ]
+  }
+]

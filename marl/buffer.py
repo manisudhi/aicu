@@ -5,6 +5,9 @@ from __future__ import annotations
 import numpy as np
 
 
+from env.config import NUM_PHASES
+
+
 class RolloutBuffer:
     """Stores (T, W, N, ...) transitions for 6-agent synchronized rollouts."""
 
@@ -15,7 +18,7 @@ class RolloutBuffer:
         num_agents: int,
         obs_dim: int,
         state_dim: int,
-        num_actions: int = 4,
+        num_actions: int = NUM_PHASES,
     ) -> None:
         self.T = int(rollout_steps)
         self.W = int(num_workers)

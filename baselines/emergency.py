@@ -23,8 +23,13 @@ from env.config import (
 )
 
 
-def movement_to_phase(approach: str, movement: str) -> int:
+APPROACH_ALL_PHASE: dict[str, int] = {"N": 4, "E": 5, "S": 6, "W": 7}
+
+
+def movement_to_phase(approach: str, movement: str, single_approach: bool = False) -> int:
     """Map cardinal approach ('N','E','S','W') and movement ('left','through','right') to phase."""
+    if single_approach and approach in APPROACH_ALL_PHASE:
+        return APPROACH_ALL_PHASE[approach]
     if approach in ("E", "W"):
         return 2 if movement == "right" else 0
     if approach in ("N", "S"):
@@ -163,7 +168,8 @@ class MovementCompatibilityMatrix:
             foes = foes_list[i]
             for j in green_idx:
                 if i != j and foes[n - 1 - j] == "1":
-                    return True
+                    if ryg_state[i] == "G" and ryg_state[j] == "G":
+                        return True
         return False
 
     def are_movements_compatible(self, jid: str, m_a: MovementSpec, m_b: MovementSpec) -> bool:
@@ -242,19 +248,26 @@ class AntiStarvationGuard:
         self.inner.reset()
 
     def _phase_demand_from_obs(self, obs_vec: Any) -> tuple[list[float], list[float]]:
-        # Approach order N=0, E=1, S=2, W=3; each 14 floats:
-        # zone 0-25 occ at +1, 25-75 at +4, 75-150 at +7, right-turn occ at +10.
+        from env.config import OBS_PER_APPROACH
         tl_occ = []
         r_occ = []
         for i in range(4):
-            b = i * 14
+            b = i * OBS_PER_APPROACH
             total = float(obs_vec[b + 1] + obs_vec[b + 4] + obs_vec[b + 7])
             rt = float(obs_vec[b + 10])
             r_occ.append(rt)
             tl_occ.append(max(0.0, total - rt))
-        # [P0: EW tl, P1: NS tl, P2: EW r, P3: NS r]
         return (
-            [tl_occ[1] + tl_occ[3], tl_occ[0] + tl_occ[2], r_occ[1] + r_occ[3], r_occ[0] + r_occ[2]],
+            [
+                tl_occ[1] + tl_occ[3],
+                tl_occ[0] + tl_occ[2],
+                r_occ[1] + r_occ[3],
+                r_occ[0] + r_occ[2],
+                tl_occ[0] + r_occ[0],
+                tl_occ[1] + r_occ[1],
+                tl_occ[2] + r_occ[2],
+                tl_occ[3] + r_occ[3],
+            ],
             tl_occ,
         )
 
@@ -275,9 +288,10 @@ class AntiStarvationGuard:
             dist = (p_len - v.lane_pos) if v.edge_id.endswith(".240") else (p_len + m_len - v.lane_pos)
             if dist > 60.0:
                 continue
-            is_right = v.edge_id.endswith(".240") and v.lane_idx == 2
+            is_right = v.vid in getattr(self.env, "_last_right_turn_vids", set())
             p_bus = (2 if is_right else 0) if app_dir in ("E", "W") else (3 if is_right else 1)
-            if p_bus == phase_idx:
+            all_p = {"N": 4, "E": 5, "S": 6, "W": 7}.get(app_dir, -1)
+            if p_bus == phase_idx or all_p == phase_idx:
                 return True
         return False
 
@@ -483,8 +497,6 @@ class EmergencyRegistry:
                     pos = traci.vehicle.getPosition(vid)
                     pos_t = (float(pos[0]), float(pos[1]))
                     wait_t = float(traci.vehicle.getWaitingTime(vid))
-                    route = tuple(str(e) for e in traci.vehicle.getRoute(vid))
-                    r_idx = int(traci.vehicle.getRouteIndex(vid))
                     leader_info = None
                     try:
                         leader_info = traci.vehicle.getLeader(vid, self.cfg.leader_lookahead_m)
@@ -508,8 +520,6 @@ class EmergencyRegistry:
                         "speed": speed,
                         "pos": pos_t,
                         "wait_t": wait_t,
-                        "route": route,
-                        "r_idx": r_idx,
                         "leader_id": leader_id,
                         "leader_type": leader_type,
                         "leader_len": leader_len,
@@ -527,8 +537,6 @@ class EmergencyRegistry:
                     "speed": float(ainfo.get("speed", 0.0)),
                     "pos": (0.0, 0.0),
                     "wait_t": float(ainfo.get("waiting_time", 0.0)),
-                    "route": tuple(ainfo.get("route", ())),
-                    "r_idx": 0,
                     "leader_id": "",
                     "leader_type": "",
                     "leader_len": 0.0,
@@ -558,24 +566,16 @@ class EmergencyRegistry:
 
             prev_edge = rec.current_edge
             prev_next_j = rec.next_junction
-            prev_route = rec.route
             prev_pos = rec.position
 
             rec.current_edge = d["edge_id"]
             rec.position = d["pos"]
             rec.speed = float(d["speed"])
-            rec.route = d["route"]
-            rec.route_index = int(d["r_idx"])
+            rec.route = ()
+            rec.route_index = -1
             rec.last_seen_time = sim_time
             rec.travel_time = max(0.0, sim_time - rec.first_seen_time)
             rec.route_changed = False
-
-            # Detect route changes while active
-            if not is_new and prev_route and rec.route and rec.route != prev_route:
-                rec.route_changed = True
-                self.route_change_events.append(
-                    {"t": sim_time, "amb_id": vid, "prev_len": len(prev_route), "new_len": len(rec.route)}
-                )
 
             # Detect entering/crossing a junction box
             in_junction = internal_to_j.get(rec.current_edge, "")
@@ -622,42 +622,18 @@ class EmergencyRegistry:
             elif ainfo is not None:
                 dist_to_stop = max(0.0, eta * max(rec.speed, 5.0))
 
-            # Derive exact outgoing edge & SUMO link indices from route (skipping .240 continuation of in_base)
-            if next_j and rec.route and 0 <= rec.route_index < len(rec.route):
-                out_base = ""
-                for scan_idx in range(rec.route_index + 1, len(rec.route)):
-                    cand_r = rec.route[scan_idx]
-                    cand_base = cand_r[:-4] if cand_r.endswith(".240") else cand_r
-                    if in_base and cand_base == in_base:
-                        continue
-                    out_base = cand_base
-                    break
-
-                if in_base and out_base:
-                    if traci is not None:
-                        p_live, l_live = self.compat.resolve_phase_from_sumo(
-                            traci, next_j, in_base, out_base
-                        )
-                    else:
-                        p_live, l_live = None, ()
-                    mspec = self.compat.get_movement(next_j, in_base, out_base)
-                    if p_live is not None and l_live:
-                        link_indices = l_live
-                        req_phase = p_live
-                        if mspec is not None:
-                            movement = {"l": "left", "s": "through", "r": "right"}.get(
-                                mspec.direction, movement or "through"
-                            )
-                    elif mspec is not None:
-                        link_indices = mspec.link_indices
-                        req_phase = mspec.phase_idx
-                        movement = {"l": "left", "s": "through", "r": "right"}.get(
-                            mspec.direction, movement or "through"
-                        )
-                    else:
-                        route_invalid = True
-            elif next_j and approach:
-                req_phase = movement_to_phase(approach, movement or "through")
+            if next_j and approach:
+                single_app = env is not None or dist_to_stop > 40.0
+                req_phase = movement_to_phase(approach, movement or "through", single_approach=single_app)
+                dir_char = {"left": "l", "through": "s", "right": "r"}.get(movement or "through", "s")
+                matched_links: list[int] = []
+                for (mj, _, _), mspec in self.compat.movements.items():
+                    if mj == next_j and mspec.in_edge == in_base:
+                        if dist_to_stop > 40.0 or mspec.direction == dir_char:
+                            matched_links.extend(mspec.link_indices)
+                        if mspec.direction == dir_char:
+                            out_base = mspec.out_edge
+                link_indices = tuple(sorted(set(matched_links)))
 
             # Reset per-target-junction tracking on transition to a new junction or route change
             target_key = f"{next_j}:{in_base}->{out_base}" if next_j else ""
@@ -1118,8 +1094,6 @@ class EmergencyScheduler:
                     fsm.waiting_amb_ids = sorted(cand_by_id.keys())
                     continue
 
-            # Build eligible unblocked pool not on per-ambulance cooldown.
-            # If ALL approaching ambulances are on cooldown/blocked, do not drop to STANDBY while waiting requests exist.
             eligible = [
                 r
                 for r in cands
@@ -1127,10 +1101,6 @@ class EmergencyScheduler:
                 and r.required_phase is not None
                 and sim_time >= fsm.per_amb_cooldown.get(r.id, -1.0)
             ]
-            if not eligible:
-                fallback = [r for r in cands if r.required_phase is not None and r.blockage_reason != BlockageReason.INVALID_ROUTE]
-                if fallback:
-                    eligible = fallback
 
             if not eligible:
                 if fsm.state != PreemptionState.IDLE:

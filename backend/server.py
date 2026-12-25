@@ -383,9 +383,22 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 _state.status["clearances"] = {}
                 _state.latest_tick_json = None
                 cmd["epoch"] = _state.control_epoch
+                if _state.sim is not None and not _state.sim.is_alive():
+                    _state.sim.restart(
+                        str(cmd["scenario"]),
+                        int(cmd["seed"]),
+                        str(_state.status.get("controller", "fixed")),
+                    )
+                    continue
             if cmd["cmd"] == "switch_scenario":
                 _state.status["scenario"] = cmd["scenario"]
             if _state.sim is not None:
+                if not _state.sim.is_alive():
+                    _state.sim.restart(
+                        str(_state.status.get("scenario", "peak")),
+                        int(_state.status.get("seed", 0)),
+                        str(_state.status.get("controller", "fixed")),
+                    )
                 _state.sim.send_command(cmd)
     except WebSocketDisconnect:
         pass

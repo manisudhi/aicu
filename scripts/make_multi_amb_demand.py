@@ -41,7 +41,7 @@ def _write_route_xml(
         e_str = " ".join(edges)
         lines.append(
             f'    <vehicle id="{vid}" type="{vtype}" depart="{dep:.2f}" '
-            f'departLane="{depart_lane}" departSpeed="max">'
+            f'departLane="{depart_lane}" departPosLat="random_free" departSpeed="desired">'
         )
         lines.append(f'        <route edges="{e_str}"/>')
         lines.append("    </vehicle>")

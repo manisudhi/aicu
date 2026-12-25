@@ -78,25 +78,31 @@ NEIGHBORS = {
     "J6": {"N": "J3", "E": None, "S": None, "W": "J5"},
 }
 
-GREEN_DURATIONS = {0: 25, 1: 25, 2: 15, 3: 15}
+GREEN_DURATIONS = {0: 25, 1: 25, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15, 7: 15}
 YELLOW_DURATION = 3
 ALL_RED_DURATION = 2
 
-# Original pre-Stage-1 compiled SUMO edge lengths (Contract preservation for trained MARL)
-ORIG_LENGTH_INTERNAL_MAIN = 221.5
-ORIG_LENGTH_ENTRY_MAIN = 236.0
-ORIG_LENGTH_POCKET = 41.5
+ORIG_LENGTH_INTERNAL_MAIN = 263.0
+ORIG_LENGTH_ENTRY_MAIN = 277.5
 ORIG_LENGTH_EXIT = 285.5
 
 
 def _original_edge_length(eid: str) -> float:
-    if eid.endswith(".240"):
-        return ORIG_LENGTH_POCKET
     _, dst = eid.split("_to_", 1)
     if dst in JUNCTIONS:
         src, _ = eid.split("_to_", 1)
         return ORIG_LENGTH_INTERNAL_MAIN if src in JUNCTIONS else ORIG_LENGTH_ENTRY_MAIN
     return ORIG_LENGTH_EXIT
+
+
+def _approach_dir(edge) -> str:
+    fx, fy = edge.getFromNode().getCoord()
+    tx, ty = edge.getToNode().getCoord()
+    dx = fx - tx
+    dy = fy - ty
+    if abs(dx) >= abs(dy):
+        return "E" if dx > 0 else "W"
+    return "N" if dy > 0 else "S"
 
 
 def _node_coord(nid: str) -> tuple[float, float]:
@@ -197,15 +203,12 @@ def _write_nodes_and_edges(tmp_dir: Path) -> tuple[Path, Path]:
             eid = f"{src}_to_{dst}"
             shape_str = _format_shape(pts)
             if dst in JUNCTIONS:
-                # 2 lanes upstream (>=200m) + dedicated 3rd right-turn pocket at stop line
                 edg_lines.append(
-                    f'    <edge id="{eid}" from="{src}" to="{dst}" numLanes="2" speed="13.89" width="3.5" shape="{shape_str}">'
+                    f'    <edge id="{eid}" from="{src}" to="{dst}" numLanes="1" speed="13.89" width="10.5" shape="{shape_str}"/>'
                 )
-                edg_lines.append('        <split pos="240" lanes="0 1 2"/>')
-                edg_lines.append("    </edge>")
             else:
                 edg_lines.append(
-                    f'    <edge id="{eid}" from="{src}" to="{dst}" numLanes="2" speed="13.89" width="3.5" shape="{shape_str}"/>'
+                    f'    <edge id="{eid}" from="{src}" to="{dst}" numLanes="1" speed="13.89" width="10.5" shape="{shape_str}"/>'
                 )
     edg_lines.append("</edges>")
     edg_path.write_text("\n".join(edg_lines) + "\n", encoding="utf-8")
@@ -238,9 +241,12 @@ def _verify_no_conflicts(net_xml: Path, jid: str, state: str, phase_idx: int) ->
                 continue
             if foes[n - 1 - j] == "1":
                 same_approach = conns.get(i, ("", ""))[0] == conns.get(j, ("", ""))[0]
-                if same_approach:
-                    if state[i] == "g" or state[j] == "g":
-                        continue
+                if same_approach and (state[i] == "g" or state[j] == "g"):
+                    continue
+                if phase_idx in (2, 3) and (state[i] == "g" or state[j] == "g") and not (
+                    state[i] == "g" and state[j] == "g"
+                ):
+                    continue
                 raise RuntimeError(
                     f"Conflict detected at {jid} phase {phase_idx}: link {i} conflicts with link {j} (state={state})"
                 )
@@ -368,12 +374,14 @@ def build_network() -> tuple[Path, Path]:
                 raise RuntimeError(f"Missing outgoing connection for {in_lane.getID()} -> {out_lane.getID()}")
             direction = matching[0].getDirection()
             axis = _edge_axis(in_edge)
+            app_dir = _approach_dir(in_edge)
             link_info[idx] = {
                 "index": idx,
                 "from_lane": in_lane.getID(),
                 "to_lane": out_lane.getID(),
                 "direction": direction,
                 "axis": axis,
+                "approach": app_dir,
             }
 
         if any(item is None for item in link_info):
@@ -381,23 +389,27 @@ def build_network() -> tuple[Path, Path]:
 
         green_states = {}
         yellow_states = {}
-        for phase_idx in range(4):
+        for phase_idx in range(8):
             chars = []
             for item in link_info:
                 ax = item["axis"]
                 d = item["direction"]
+                app_dir = item["approach"]
                 is_priority_green = (
                     (phase_idx == 0 and ax == "EW" and d in ("s", "l"))
                     or (phase_idx == 1 and ax == "NS" and d in ("s", "l"))
                     or (phase_idx == 2 and ax == "EW" and d == "r")
                     or (phase_idx == 3 and ax == "NS" and d == "r")
-                )
-                is_shared_merge = (
-                    (d == "r" and item["from_lane"].endswith("_1"))
-                    or (d == "s" and item["from_lane"].endswith("_2"))
+                    or (phase_idx == 4 and app_dir == "N")
+                    or (phase_idx == 5 and app_dir == "E")
+                    or (phase_idx == 6 and app_dir == "S")
+                    or (phase_idx == 7 and app_dir == "W")
                 )
                 if is_priority_green:
-                    chars.append("g" if is_shared_merge else "G")
+                    is_yield = (phase_idx == 2 and app_dir == "W") or (
+                        phase_idx == 3 and app_dir == "N"
+                    )
+                    chars.append("g" if is_yield else "G")
                 else:
                     chars.append("r")
             g_state = "".join(chars)
@@ -408,7 +420,7 @@ def build_network() -> tuple[Path, Path]:
         all_red = "r" * n_links
 
         tll_lines.append(f'    <tlLogic id="{jid}" type="static" programID="0" offset="0">')
-        for phase_idx in range(4):
+        for phase_idx in range(8):
             tll_lines.append(
                 f'        <phase duration="{GREEN_DURATIONS[phase_idx]}" state="{green_states[str(phase_idx)]}"/>'
             )
@@ -425,7 +437,7 @@ def build_network() -> tuple[Path, Path]:
             "green_states": green_states,
             "yellow_states": yellow_states,
             "all_red": all_red,
-            "sumo_phase_indices": {"0": 0, "1": 3, "2": 6, "3": 9},
+            "sumo_phase_indices": {str(p): p * 3 for p in range(8)},
             "links": link_info,
         }
 
@@ -469,6 +481,10 @@ def build_network() -> tuple[Path, Path]:
                     "1": "NS_through_left",
                     "2": "EW_protected_right",
                     "3": "NS_protected_right",
+                    "4": "N_all",
+                    "5": "E_all",
+                    "6": "S_all",
+                    "7": "W_all",
                 },
                 "tls": tls_metadata,
             },

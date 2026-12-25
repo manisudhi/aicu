@@ -108,6 +108,7 @@ def _collect_ambulance_routes(
     env: TrafficEnv,
     state: _WorkerState,
     vehicles: list[dict[str, Any]],
+    preempted: list[dict[str, Any]] | None = None,
 ) -> dict[str, list[str]]:
     if state.amb_route_cache is None:
         state.amb_route_cache = {}
@@ -116,17 +117,42 @@ def _collect_ambulance_routes(
     for vid in list(state.amb_route_cache.keys()):
         if vid not in active_set:
             state.amb_route_cache.pop(vid, None)
+    preempt_jids: set[str] | None = None
+    preempt_ambs: set[str] | None = None
+    if preempted is not None:
+        preempt_jids = set()
+        preempt_ambs = set()
+        for p in preempted:
+            if not isinstance(p, dict):
+                continue
+            jid = str(p.get("junction_id", ""))
+            if jid:
+                preempt_jids.add(jid)
+            if p.get("target_amb_id"):
+                preempt_ambs.add(str(p["target_amb_id"]))
+            for cid in p.get("compatible_amb_ids", []):
+                if cid:
+                    preempt_ambs.add(str(cid))
+    edge_map = getattr(env, "_edge_to_approach", {})
     routes_out: dict[str, list[str]] = {}
     for vid in active_ambs:
-        if vid not in state.amb_route_cache:
-            try:
-                if env._traci is not None:
-                    state.amb_route_cache[vid] = [
-                        e for e in env._traci.vehicle.getRoute(vid) if not e.startswith(":")
-                    ]
-            except Exception:
-                state.amb_route_cache[vid] = []
-        routes_out[vid] = state.amb_route_cache.get(vid, [])
+        if preempt_ambs is not None and vid not in preempt_ambs:
+            continue
+        cur_edge = ""
+        try:
+            if env._traci is not None:
+                raw_edge = str(env._traci.vehicle.getRoadID(vid))
+                if raw_edge and not raw_edge.startswith(":"):
+                    cur_edge = raw_edge
+        except Exception:
+            cur_edge = ""
+        if not cur_edge:
+            continue
+        if preempt_jids is not None:
+            mapped = edge_map.get(cur_edge)
+            if mapped is None or mapped[0] not in preempt_jids:
+                continue
+        routes_out[vid] = [cur_edge]
     return routes_out
 
 
@@ -200,8 +226,10 @@ def _build_tick_payload(
 ) -> dict[str, Any]:
     snap = env.snapshot()
     kpis = env.get_metrics()
-    amb_routes = _collect_ambulance_routes(env, state, snap["vehicles"])
     preemption_enabled, preempted = _preemption_state(state, ctrl)
+    amb_routes = _collect_ambulance_routes(
+        env, state, snap["vehicles"], preempted if preemption_enabled else []
+    )
     ambulances = _build_ambulance_telemetry(env, state, ctrl, preempted, last_info)
     corridor_details = getattr(ctrl, "corridor_details", None)
     if corridor_details is None:
@@ -298,6 +326,7 @@ def _drain_commands(cmd_queue: mp.Queue, state: _WorkerState, frame_queue: mp.Qu
             sc = str(msg.get("scenario", state.scenario))
             sd = int(msg.get("seed", 0))
             epoch = int(msg.get("epoch", state.control_epoch + 1))
+            state.pending_switch_scenario = None
             state.pending_reset = (sc, sd, epoch)
             state.paused = False
             changed = True
@@ -456,6 +485,12 @@ def _sim_worker_main(
     def _apply_live_scenario_switch(target_sc: str) -> None:
         state.scenario = target_sc
         env.scenario = target_sc
+        env._spawns_frozen = False
+        env.horizon_hold = False
+        if hasattr(env, "freeze_static_spawns"):
+            env.freeze_static_spawns()
+        elif hasattr(env, "cancel_scheduled_spawns"):
+            env.cancel_scheduled_spawns()
         banner = director.switch(target_sc, env.sim_time)
         spawns, weather, banner = director.plan_step(
             env.sim_time,
@@ -591,7 +626,26 @@ def _sim_worker_main(
                     env._route_table,
                 )
                 env.set_weather_profile(*weather)
-                if spawns:
+                if director.spillback_stage == "clearing":
+                    env.stop_all_spawns()
+                    env.horizon_hold = True
+                elif director.spillback_stage == "cleared":
+                    obs, info = _reset_simulation(state.scenario, state.seed, warmup_sec=0)
+                    last_info = info
+                    _emit_frame(
+                        frame_queue,
+                        build_reset_done_message(
+                            state.scenario,
+                            state.seed,
+                            control_epoch=state.control_epoch,
+                            controller=state.controller_name,
+                        ),
+                    )
+                    _emit_frame(frame_queue, _build_tick_payload(env, state, ctrl_ref[0], last_info))
+                    continue
+                elif len(env._last_vehicles) >= director.banner_payload(0)["active_cap"]:
+                    env.cancel_scheduled_spawns()
+                elif spawns:
                     env.apply_spawn_batch(spawns)
 
             actions = ctrl_ref[0].act(obs, info)
@@ -603,7 +657,7 @@ def _sim_worker_main(
             if state.pending_reset is not None or state.shutdown:
                 continue
 
-            if env.sim_time >= float(DEFAULT_HORIZON):
+            if (not env.horizon_hold) and env.sim_time >= float(DEFAULT_HORIZON):
                 obs, info = _reset_simulation(
                     state.scenario,
                     state.seed,
@@ -640,6 +694,9 @@ def _sim_worker_main(
                         ),
                     )
                     _emit_frame(frame_queue, _build_tick_payload(env, state, ctrl_ref[0], last_info))
+    except Exception as exc:
+        _emit_frame(frame_queue, build_error_message(f"Simulation worker error: {exc}"))
+        raise
     finally:
         env.close()
 
@@ -682,6 +739,16 @@ class SimManager:
             self.cmd_queue.put_nowait(cmd)
         except queue.Full:
             pass
+
+    def is_alive(self) -> bool:
+        return bool(self._proc is not None and self._proc.is_alive())
+
+    def restart(self, scenario: str, seed: int, controller: str) -> None:
+        self.stop(timeout=2.0)
+        self._initial_scenario = scenario
+        self._initial_seed = int(seed)
+        self._initial_controller = controller
+        self.start()
 
     def stop(self, timeout: float = 5.0) -> None:
         if self._proc is None:

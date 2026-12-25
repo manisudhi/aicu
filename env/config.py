@@ -13,12 +13,16 @@ FIXED_TIME_PLAN_PATH = ROOT / "baselines" / "fixed_time_plan.json"
 # Fixed contract ordering
 JUNCTIONS: tuple[str, ...] = ("J1", "J2", "J3", "J4", "J5", "J6")
 APPROACH_ORDER: tuple[str, ...] = ("N", "E", "S", "W")
-NUM_PHASES: int = 4
+NUM_PHASES: int = 8
 PHASE_NAMES: dict[int, str] = {
     0: "EW_through_left",
     1: "NS_through_left",
     2: "EW_protected_right",
     3: "NS_protected_right",
+    4: "N_all",
+    5: "E_all",
+    6: "S_all",
+    7: "W_all",
 }
 
 # Scenarios (from Phase 1 demand generator)
@@ -35,11 +39,12 @@ TEST_SEEDS: tuple[int, ...] = (100, 101, 102, 103, 104)
 
 # Simulation timing & safety (seconds)
 SUMO_STEP_LENGTH: float = 1.0
-LATERAL_RESOLUTION: float = 0.8
+LATERAL_RESOLUTION: float = 0.5
 STEP_DURATION: int = 5
 YELLOW_DURATION: int = 3
 ALL_RED_DURATION: int = 2
 MIN_GREEN: int = 10
+MIN_PREEMPT_GREEN: int = 5
 MAX_GREEN: int = 60
 DEFAULT_HORIZON: int = 1800
 TIME_TO_TELEPORT: int = -1  # disabled for training & evaluation
@@ -81,13 +86,15 @@ ZONE_BOUNDS_M: tuple[tuple[float, float], ...] = (
     (25.0, 75.0),
     (75.0, 150.0),
 )
-RIGHT_TURN_ZONE_M: float = 60.0
-OBS_PER_APPROACH: int = 14
+FRONT_ROW_ZONE_M: float = 12.0
+RIGHT_TURN_ZONE_M: float = 40.0
+INDICATOR_ZONE_M: float = 40.0
+OBS_PER_APPROACH: int = 19
 OBS_DOWNSTREAM: int = 4
-OBS_PHASE_ONEHOT: int = 4
-OBS_PHASE_TIMING: int = 3  # time_in_phase, min_green_remaining, switchable
-OBS_GEOMETRY: int = 8  # 4 approaches * (length, lane_count)
-OBS_PER_NEIGHBOR: int = 8  # phase one-hot(4), elapsed, incoming_pax, amb_eta, mask
+OBS_PHASE_ONEHOT: int = 8
+OBS_PHASE_TIMING: int = 3
+OBS_GEOMETRY: int = 8
+OBS_PER_NEIGHBOR: int = 12
 OBS_DIM: int = (
     len(APPROACH_ORDER) * OBS_PER_APPROACH
     + OBS_DOWNSTREAM
@@ -95,9 +102,9 @@ OBS_DIM: int = (
     + OBS_PHASE_TIMING
     + OBS_GEOMETRY
     + len(APPROACH_ORDER) * OBS_PER_NEIGHBOR
-)  # 56 + 4 + 4 + 3 + 8 + 32 = 107
+)
 NUM_INTERNAL_LINKS: int = 14
-STATE_DIM: int = len(JUNCTIONS) * OBS_DIM + NUM_INTERNAL_LINKS  # 6*107 + 14 = 656
+STATE_DIM: int = len(JUNCTIONS) * OBS_DIM + NUM_INTERNAL_LINKS
 
 # Observation normalization scales
 NORM_ZONE_PAX: dict[tuple[float, float], float] = {
@@ -130,23 +137,23 @@ REWARD_MIX_BETA: float = 0.8  # r_i + beta * weighted_mean(neighbor rewards)
 REWARD_MODE: str = "mixed"  # "mixed" | "local" | "global"
 
 # Fixed-time tuning grid (used on TRAINING demand only)
-FIXED_TIME_CYCLE_CANDIDATES: tuple[tuple[int, int, int, int], ...] = (
-    (20, 20, 10, 10),
-    (25, 25, 10, 10),
-    (25, 20, 10, 10),
-    (30, 20, 10, 10),
-    (30, 25, 10, 10),
-    (30, 30, 10, 10),
-    (35, 25, 10, 10),
-    (35, 30, 15, 10),
-    (25, 25, 15, 15),
-    (30, 25, 15, 10),
+FIXED_TIME_CYCLE_CANDIDATES: tuple[tuple[int, ...], ...] = (
+    (20, 20, 10, 10, 0, 0, 0, 0),
+    (25, 25, 10, 10, 0, 0, 0, 0),
+    (25, 20, 10, 10, 0, 0, 0, 0),
+    (30, 20, 10, 10, 0, 0, 0, 0),
+    (30, 25, 10, 10, 0, 0, 0, 0),
+    (20, 20, 10, 10, 10, 10, 10, 10),
+    (15, 15, 10, 10, 10, 10, 10, 10),
+    (0, 0, 0, 0, 15, 15, 15, 15),
+    (0, 0, 0, 0, 20, 20, 20, 20),
+    (0, 0, 0, 0, 20, 15, 20, 15),
 )
 FIXED_TIME_OFFSET_STEPS: tuple[int, ...] = (0, 10, 15, 20)
 
 # Emergency coordination & multi-ambulance scheduler defaults
 EMERGENCY_CONFIG: dict[str, float | int | bool] = {
-    "eta_threshold_sec": 15.0,
+    "eta_threshold_sec": 8.0,
     "max_hold_sec": 35.0,
     "max_hold_cooldown_sec": 10.0,       # fairness cooldown ONLY after hitting max_hold
     "cleared_cooldown_sec": 0.0,         # immediate re-evaluation for next waiting ambulance

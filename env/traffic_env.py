@@ -22,10 +22,12 @@ from env.config import (
     DEFAULT_PASSENGERS,
     DEMAND_MANIFEST_PATH,
     FREE_SPEED_DEFAULT,
+    INDICATOR_ZONE_M,
     JUNCTIONS,
     LATERAL_RESOLUTION,
     MAX_GREEN,
     MIN_GREEN,
+    MIN_PREEMPT_GREEN,
     NET_PATH,
     NUM_PHASES,
     OBS_DIM,
@@ -156,6 +158,10 @@ class TrafficEnv:
         self._last_link_pax: dict[str, float] = {}
         self._last_vehicles: list[VehicleSample] = []
         self._last_right_turn_vids: set[str] = set()
+        self._last_indicators: dict[str, str] = {}
+        self._last_left_turn_vids: set[str] = set()
+        self._last_straight_vids: set[str] = set()
+        self._amb_handoffs: dict[str, tuple[str, str, float]] = {}
         self._metrics = MetricsTracker()
 
         self.mode = sublane
@@ -164,6 +170,9 @@ class TrafficEnv:
         if sublane:
             from env.sublane import MODEL
             self.clearance = np.asarray(json.loads(MODEL.read_text())["weights"])
+        self.horizon_hold: bool = False
+        self._spawns_frozen: bool = False
+        self._static_spawns_frozen: bool = False
         self._cross_section = {}
         self._load_network_metadata()
 
@@ -230,8 +239,8 @@ class TrafficEnv:
 
                 pocket_len = float(pocket_edge.getLength()) if pocket_edge != main_edge else 0.0
                 main_len = float(main_edge.getLength())
-                pocket_lanes = int(pocket_edge.getLaneNumber())
-                main_lanes = int(main_edge.getLaneNumber())
+                pocket_lanes = max(1, int(round(sum(l.getWidth() for l in pocket_edge.getLanes()) / 3.5))) if pocket_edge != main_edge else 0
+                main_lanes = max(1, int(round(sum(l.getWidth() for l in main_edge.getLanes()) / 3.5)))
 
                 self._junction_approaches[jid][app_dir] = {
                     "pocket_edge": pocket_edge.getID(),
@@ -277,12 +286,13 @@ class TrafficEnv:
                 app_dir = _direction_from_delta(tx - jx, ty - jy)
                 self._junction_out_edges[jid][app_dir] = oid
                 self._out_edge_lengths[oid] = float(out_edge.getLength())
-                self._out_edge_lanes[oid] = int(out_edge.getLaneNumber())
+                out_eff_lanes = max(1, int(round(sum(l.getWidth() for l in out_edge.getLanes()) / 3.5)))
+                self._out_edge_lanes[oid] = out_eff_lanes
                 if oid not in link_capacities:
                     link_capacities[oid] = max(
                         1.0,
                         float(out_edge.getLength())
-                        * int(out_edge.getLaneNumber())
+                        * out_eff_lanes
                         * PCU_PER_METER_PER_LANE,
                     )
 
@@ -312,7 +322,7 @@ class TrafficEnv:
                 outs.append(out_base)
 
                 idx = int(item["index"])
-                for p in range(NUM_PHASES):
+                for p in (4, 5, 6, 7):
                     if meta["green_states"][str(p)][idx] in ("G", "g"):
                         pair = (from_edge, out_base)
                         if pair not in seen_pair_per_phase[p]:
@@ -350,7 +360,7 @@ class TrafficEnv:
         self._preemption[junction] = bool(active)
 
     def _resolve_route_file(self, scenario: str, seed: int, split: str) -> Path:
-        if self.mode=="randomized" and split=="train" and seed in range(4):
+        if self.mode in ("randomized", "graph_randomized") and split == "train" and seed in range(4):
             return ROOT/"sumo_net/tmp/randomized"/f"{scenario}_{seed}.rou.xml"
         if split == "stress":
             return ROOT / "sumo_net/demand/stress" / f"{scenario}_{seed}.rou.xml"
@@ -383,7 +393,7 @@ class TrafficEnv:
         for jid in JUNCTIONS:
             meta = self._tls_data[jid]
             phases = []
-            for p in range(NUM_PHASES):
+            for p in (4, 5, 6, 7):
                 phases.append(
                     self._traci.trafficlight.Phase(
                         float(MIN_GREEN),
@@ -454,7 +464,8 @@ class TrafficEnv:
     def _compute_action_mask(self, jid: str) -> list[bool]:
         t_in = self._time_in_phase[jid]
         cur = self._current_phase[jid]
-        if t_in < float(MIN_GREEN):
+        min_g = float(MIN_PREEMPT_GREEN if self._preemption[jid] else MIN_GREEN)
+        if t_in < min_g:
             return [i == cur for i in range(NUM_PHASES)]
         if t_in >= float(MAX_GREEN) and not self._preemption[jid]:
             return [i != cur for i in range(NUM_PHASES)]
@@ -514,10 +525,29 @@ class TrafficEnv:
                         nxt_base = cand_base
                         break
                     movement = self._turn_dir_map.get((cur_base, nxt_base), "through") if nxt_base else "through"
-                    if movement == "right":
-                        right_turn_vids.add(vid)
+                    mapped_ind = self._edge_to_approach.get(edge_id)
+                    if mapped_ind is not None:
+                        jid, app_dir, is_pocket, p_len, m_len = mapped_ind
+                        dist_ind = (
+                            max(0.0, p_len - lane_pos)
+                            if is_pocket
+                            else max(0.0, p_len + (m_len - lane_pos))
+                        )
+                        if dist_ind <= INDICATOR_ZONE_M:
+                            if movement == "right":
+                                right_turn_vids.add(vid)
+                                self._last_indicators[vid] = "r"
+                            elif movement == "left":
+                                self._last_left_turn_vids.add(vid)
+                                self._last_indicators[vid] = "l"
+                            else:
+                                self._last_straight_vids.add(vid)
+                                self._last_indicators[vid] = ""
+                        else:
+                            self._last_indicators[vid] = ""
+                            movement = "through"
                     if is_amb:
-                        mapped = self._edge_to_approach.get(edge_id)
+                        mapped = mapped_ind
                         if mapped is not None:
                             jid, app_dir, is_pocket, p_len, m_len = mapped
                             dist = (
@@ -526,13 +556,16 @@ class TrafficEnv:
                                 else max(0.0, p_len + (m_len - lane_pos))
                             )
                             eta = dist / max(speed, fs * 0.5, 5.0)
+                            self._amb_handoffs[vid] = (jid, app_dir, float(eta))
                             ambulances.append(
                                 {
                                     "id": vid,
                                     "next_junction": jid,
                                     "approach": app_dir,
-                                    "movement": movement,
+                                    "movement": movement if dist <= INDICATOR_ZONE_M else "through",
                                     "eta": round(float(eta), 3),
+                                    "indicator": self._last_indicators.get(vid, ""),
+                                    "in_indicator_zone": dist <= INDICATOR_ZONE_M,
                                 }
                             )
                 elif is_amb:
@@ -583,9 +616,7 @@ class TrafficEnv:
             if mapped is None:
                 continue
             jid, _, _, _, _ = mapped
-            is_right = (v.edge_id.endswith(".240") and v.lane_idx == 2) or (
-                v.vid in self._last_right_turn_vids
-            )
+            is_right = v.vid in self._last_right_turn_vids
             key = (jid, base_edge)
             if is_right:
                 up_r[key] = up_r.get(key, 0.0) + v.pcu
@@ -595,7 +626,7 @@ class TrafficEnv:
         pressures: dict[str, list[float]] = {}
         for jid in JUNCTIONS:
             scores = [0.0] * NUM_PHASES
-            for p in range(NUM_PHASES):
+            for p in (4, 5, 6, 7):
                 by_in: dict[str, list[tuple[str, str]]] = {}
                 for in_base, out_base, d in self._phase_links[jid][p]:
                     by_in.setdefault(in_base, []).append((out_base, d))
@@ -616,8 +647,16 @@ class TrafficEnv:
                         elif outs:
                             dn = sum(link_pcu.get(o, 0.0) for o, _ in outs) / len(outs)
                         total_p += up - dn
-                    else:
+                    elif p in (2, 3):
                         up = up_r.get(key, 0.0)
+                        dn = (
+                            sum(link_pcu.get(o, 0.0) for o, _ in outs) / len(outs)
+                            if outs
+                            else 0.0
+                        )
+                        total_p += up - dn
+                    else:
+                        up = up_tl.get(key, 0.0) + up_r.get(key, 0.0)
                         dn = (
                             sum(link_pcu.get(o, 0.0) for o, _ in outs) / len(outs)
                             if outs
@@ -673,6 +712,9 @@ class TrafficEnv:
 
         self._spawn_rng = random.Random(f"spawn:{self.scenario}:{self.seed}")
         self._dyn_amb_counter = 0
+        self._spawns_frozen = False
+        self._static_spawns_frozen = False
+        self.horizon_hold = False
         self._pending_spawns = []
         self._base_vtype_dynamics = {}
         self.collision_total = 0
@@ -720,26 +762,39 @@ class TrafficEnv:
                     self._pax_by_vtype[vtype_id] = float(raw)
                 except ValueError:
                     pass
+        for vt_id in vtype_ids:
+            self._traci.vehicletype.setTau(vt_id, 1.4 if vt_id == "bus" else 1.2)
+            self._traci.vehicletype.setImperfection(vt_id, 0.15 if vt_id == "bus" else 0.2)
+            self._traci.vehicletype.setLateralAlignment(vt_id, "compact" if vt_id == "bus" else "arbitrary")
+            self._traci.vehicletype.setParameter(vt_id, "lcSigma", "0.0")
+            self._traci.vehicletype.setParameter(vt_id, "lcAssertive", "1.0")
+            self._traci.vehicletype.setParameter(vt_id, "lcPushy", "0.0")
+            self._traci.vehicletype.setParameter(vt_id, "lcCooperative", "1.0")
+            self._traci.vehicletype.setParameter(vt_id, "lcKeepRight", "0")
+            self._traci.vehicletype.setParameter(vt_id, "lcImpatience", "0.0")
+            self._traci.vehicletype.setMaxSpeedLat(
+                vt_id, 0.8 if vt_id in ("two_wheeler", "ambulance") else 0.55
+            )
+            self._traci.vehicletype.setParameter(
+                vt_id,
+                "lcSublane",
+                "0.3" if vt_id == "bus" else ("0.9" if vt_id == "car" else "1.1"),
+            )
         if "bus" in vtype_ids:
-            self._traci.vehicletype.setLateralAlignment("bus", "center")
-            self._traci.vehicletype.setMinGap("bus", 2.4)
-            self._traci.vehicletype.setMinGapLat("bus", 0.60)
+            self._traci.vehicletype.setMinGap("bus", 2.6)
+            self._traci.vehicletype.setMinGapLat("bus", 0.90)
         if "car" in vtype_ids:
-            self._traci.vehicletype.setLateralAlignment("car", "center")
             self._traci.vehicletype.setMinGap("car", 1.8)
-            self._traci.vehicletype.setMinGapLat("car", 0.50)
+            self._traci.vehicletype.setMinGapLat("car", 0.65)
         if "ambulance" in vtype_ids:
-            self._traci.vehicletype.setLateralAlignment("ambulance", "center")
             self._traci.vehicletype.setMinGap("ambulance", 1.8)
-            self._traci.vehicletype.setMinGapLat("ambulance", 0.45)
+            self._traci.vehicletype.setMinGapLat("ambulance", 0.60)
         if "two_wheeler" in vtype_ids:
-            self._traci.vehicletype.setLateralAlignment("two_wheeler", "nice")
-            self._traci.vehicletype.setMinGap("two_wheeler", 1.0)
-            self._traci.vehicletype.setMinGapLat("two_wheeler", 0.38)
+            self._traci.vehicletype.setMinGap("two_wheeler", 1.1)
+            self._traci.vehicletype.setMinGapLat("two_wheeler", 0.55)
         if "auto_rickshaw" in vtype_ids:
-            self._traci.vehicletype.setLateralAlignment("auto_rickshaw", "nice")
-            self._traci.vehicletype.setMinGap("auto_rickshaw", 1.2)
-            self._traci.vehicletype.setMinGapLat("auto_rickshaw", 0.45)
+            self._traci.vehicletype.setMinGap("auto_rickshaw", 1.3)
+            self._traci.vehicletype.setMinGapLat("auto_rickshaw", 0.60)
 
         for vtype_id in vtype_ids:
             try:
@@ -776,6 +831,8 @@ class TrafficEnv:
             right_turn_vids=right_turn_vids,
             out_edge_lengths=self._out_edge_lengths,
             out_edge_lanes=self._out_edge_lanes,
+            left_turn_vids=self._last_left_turn_vids,
+            straight_vids=self._last_straight_vids,
         )
         if self.clearance is not None:
             from env.sublane import augment
@@ -785,7 +842,7 @@ class TrafficEnv:
         self._last_outgoing_occ = out_occ
         self._last_link_pax = link_pax
         info = self._build_info(ambulances=ambulances)
-        if self.mode in ('p3','graph','randomized'):
+        if self.mode in ("p3", "graph", "randomized", "graph_randomized"):
             from env.corridor import Corridor
             self.corridor = Corridor(self)
             self.corridor.plan(self,obs,info)
@@ -865,6 +922,20 @@ class TrafficEnv:
 
             self._traci.simulationStep()
             self._sim_time += SUMO_STEP_LENGTH
+            if self._spawns_frozen or self._static_spawns_frozen:
+                try:
+                    for new_vid in list(self._traci.simulation.getDepartedIDList()):
+                        if self._spawns_frozen or not new_vid.startswith(("dyn_", "amb_dyn_")):
+                            try:
+                                self._traci.vehicle.remove(new_vid)
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+            self._last_indicators = {}
+            self._last_left_turn_vids = set()
+            self._last_straight_vids = set()
+            self._amb_handoffs = {}
 
             # Sync observed TLS states (critical for actuated mode and tick callback)
             for jid in JUNCTIONS:
@@ -918,6 +989,8 @@ class TrafficEnv:
                 right_turn_vids=right_turn_vids,
                 out_edge_lengths=self._out_edge_lengths,
                 out_edge_lanes=self._out_edge_lanes,
+                left_turn_vids=self._last_left_turn_vids,
+                straight_vids=self._last_straight_vids,
             )
 
             pending_by_j = self._pending_counts_by_junction(pending_ids)
@@ -972,6 +1045,8 @@ class TrafficEnv:
             right_turn_vids=last_right_turn_vids,
             out_edge_lengths=self._out_edge_lengths,
             out_edge_lanes=self._out_edge_lanes,
+            left_turn_vids=self._last_left_turn_vids,
+            straight_vids=self._last_straight_vids,
         )
         if self.clearance is not None:
             from env.sublane import augment
@@ -991,7 +1066,7 @@ class TrafficEnv:
             reward_mode=self.reward_mode,
         )
 
-        done = self.horizon is not None and self._sim_time >= float(self.horizon)
+        done = (not self.horizon_hold) and self.horizon is not None and self._sim_time >= float(self.horizon)
         info = self._build_info(
             ambulances=last_ambulances,
             invalid_actions=invalid_actions,
@@ -1024,6 +1099,7 @@ class TrafficEnv:
                         "y": round(float(y), 3),
                         "angle": round(angle, 2),
                         "length": round(length, 3),
+                        "ind": self._last_indicators.get(vid, ""),
                     }
                 )
         signals_out = {
@@ -1079,7 +1155,44 @@ class TrafficEnv:
             self._pending_spawns.append(dict(spec))
         return self.flush_pending_spawns()
 
+    def cancel_scheduled_spawns(self) -> int:
+        self._pending_spawns = []
+        removed = 0
+        if not self._started or self._traci is None:
+            return 0
+        try:
+            pending_ids = list(self._traci.simulation.getPendingVehicles())
+            for vid in pending_ids:
+                try:
+                    self._traci.vehicle.remove(vid)
+                    removed += 1
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        return removed
+
+    def stop_all_spawns(self) -> int:
+        self._spawns_frozen = True
+        return self.cancel_scheduled_spawns()
+
+    def freeze_static_spawns(self) -> None:
+        self._static_spawns_frozen = True
+        if not self._started or self._traci is None:
+            return
+        try:
+            for vid in list(self._traci.simulation.getPendingVehicles()):
+                if not str(vid).startswith(("dyn_", "amb_dyn_")):
+                    try:
+                        self._traci.vehicle.remove(vid)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
     def flush_pending_spawns(self, max_edge_occ: float = 0.88) -> list[str]:
+        if self._spawns_frozen:
+            return []
         pending = getattr(self, "_pending_spawns", None)
         if not self._started or self._traci is None or not pending:
             return []
@@ -1123,6 +1236,7 @@ class TrafficEnv:
                     depart="now",
                     departLane=depart_lane,
                     departPos="base",
+                    departPosLat="random_free",
                     departSpeed=depart_speed,
                 )
                 stop = spec.get("stop")

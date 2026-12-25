@@ -1,9 +1,13 @@
 {
   "green_durations": [
-    25,
-    20,
-    10,
-    10
+    0,
+    0,
+    0,
+    0,
+    15,
+    15,
+    15,
+    15
   ],
   "offsets": {
     "J1": 0,
@@ -23,5 +27,5 @@
     "seed": 0,
     "horizon_sec": 600
   },
-  "mean_avg_passenger_wait": 83.0167
+  "note": "One-approach-at-a-time non-conflicting phases (N/E/S/W ALL)"
 }

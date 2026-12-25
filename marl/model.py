@@ -10,14 +10,32 @@ import torch
 import torch.nn as nn
 from torch.distributions import Categorical
 
-from env.config import JUNCTIONS, NUM_PHASES, OBS_DIM, STATE_DIM
+from env.config import (
+    JUNCTIONS,
+    NUM_PHASES,
+    OBS_DIM,
+    OBS_DOWNSTREAM,
+    OBS_GEOMETRY,
+    OBS_PER_APPROACH,
+    OBS_PER_NEIGHBOR,
+    OBS_PHASE_ONEHOT,
+    OBS_PHASE_TIMING,
+    STATE_DIM,
+)
 from marl.normalize import RunningMeanStd
 
 NEIGHBOR_SLOTS = 4
 HISTORY_STEPS = 3
-HISTORY_FEATS = 9
+HISTORY_FEATS = OBS_DOWNSTREAM + OBS_PHASE_ONEHOT + 1
 HISTORY_FLAT = NEIGHBOR_SLOTS * HISTORY_STEPS * HISTORY_FEATS
-NEIGHBOR_MASK_SLICE = slice(82, 107, 8)
+_NEIGHBOR_BASE = (
+    NEIGHBOR_SLOTS * OBS_PER_APPROACH
+    + OBS_DOWNSTREAM
+    + OBS_PHASE_ONEHOT
+    + OBS_PHASE_TIMING
+    + OBS_GEOMETRY
+)
+NEIGHBOR_MASK_SLICE = slice(_NEIGHBOR_BASE + OBS_PER_NEIGHBOR - 1, OBS_DIM, OBS_PER_NEIGHBOR)
 
 def apply_action_mask(logits: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
     """Apply boolean action mask by setting invalid logits to dtype minimum."""

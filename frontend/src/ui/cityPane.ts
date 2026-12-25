@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { buildCityScene, type CityBuildResult } from "../scene/city";
+import { PedestrianManager } from "../scene/pedestrians";
 import { VehicleManager } from "../scene/vehicles";
 import type { NetworkPayload } from "../types";
 
@@ -11,6 +12,7 @@ export interface CityPaneInstance {
   controls: OrbitControls;
   city: CityBuildResult;
   vehicles: VehicleManager;
+  pedestrians: PedestrianManager;
   canvas: HTMLCanvasElement;
   networkCenter: THREE.Vector3;
 }
@@ -74,7 +76,9 @@ export function createSyncedCityPane(
   scene.add(city.root);
 
   const vehicles = new VehicleManager();
+  const pedestrians = new PedestrianManager();
   scene.add(vehicles.root);
+  scene.add(pedestrians.root);
 
   const pane: CityPaneInstance = {
     renderer,
@@ -83,6 +87,7 @@ export function createSyncedCityPane(
     controls,
     city,
     vehicles,
+    pedestrians,
     canvas,
     networkCenter,
   };

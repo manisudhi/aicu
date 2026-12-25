@@ -1,0 +1,23 @@
+<routes>
+    <route id="r_w_e" edges="W1_to_J1 J1_to_J2 J2_to_J3 J3_to_E3"/>
+    <route id="r_w_s" edges="W1_to_J1 J1_to_J4 J4_to_S4"/>
+    <route id="r_w_n" edges="W1_to_J1 J1_to_N1"/>
+    <route id="r_n_e" edges="N1_to_J1 J1_to_J2 J2_to_J3 J3_to_E3"/>
+    <route id="r_n_s" edges="N1_to_J1 J1_to_J4 J4_to_S4"/>
+    <route id="r_e_n" edges="J2_to_J1 J1_to_N1"/>
+    <route id="r_s_e" edges="J4_to_J1 J1_to_J2 J2_to_J3 J3_to_E3"/>
+    <route id="r_s_w" edges="J4_to_J1 J1_to_W1"/>
+    <!-- Two turning buses side by side & rear overhang test on J1 -->
+    <vehicle id="bus_w_turn_n_1" type="bus" route="r_w_n" depart="0.0" departLane="1" departPos="220.0" departPosLat="left"/>
+    <vehicle id="bus_w_turn_n_2" type="bus" route="r_w_n" depart="1.0" departLane="1" departPos="200.0" departPosLat="right"/>
+    <vehicle id="bus_n_turn_e_1" type="bus" route="r_n_e" depart="0.5" departLane="1" departPos="220.0" departPosLat="left"/>
+    <!-- Mixed traffic lateral squeeze: 2W, auto, car, ambulance at varied lateral positions -->
+    <vehicle id="mix_auto_1" type="auto_rickshaw" route="r_w_s" depart="2.0" departLane="1" departPos="235.0" departPosLat="left"/>
+    <vehicle id="mix_2w_1" type="two_wheeler" route="r_w_n" depart="2.2" departLane="1" departPos="238.0" departPosLat="center"/>
+    <vehicle id="mix_car_1" type="car" route="r_w_s" depart="2.5" departLane="1" departPos="210.0" departPosLat="right"/>
+    <vehicle id="amb_behind_blocker" type="ambulance" route="r_w_n" depart="4.0" departLane="1" departPos="185.0" departPosLat="center"/>
+    <!-- Opposing / full-width turn flow -->
+    <flow id="bg_cars" type="car" route="r_s_e" begin="0" end="240" period="7" departLane="1" departPosLat="random"/>
+    <flow id="bg_2w" type="two_wheeler" route="r_n_s" begin="0" end="240" period="5" departLane="1" departPosLat="random"/>
+    <flow id="bg_bus" type="bus" route="r_s_w" begin="5" end="240" period="16" departLane="1" departPosLat="random"/>
+</routes>

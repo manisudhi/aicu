@@ -449,6 +449,8 @@ class ScenarioDirector:
         self.last_burst_at = -999.0
         self.spawn_counter = 0
         self.dynamic_mode = False
+        self.spillback_stage = "idle"
+        self.spillback_peak = 0
         self.weather: tuple[float, float] = (
             SCENARIO_PROFILES[self.scenario].speed_factor,
             SCENARIO_PROFILES[self.scenario].accel_factor,
@@ -463,6 +465,8 @@ class ScenarioDirector:
         self.last_burst_at = -999.0
         self.spawn_counter = 0
         self.dynamic_mode = bool(dynamic_mode)
+        self.spillback_stage = "idle"
+        self.spillback_peak = 0
         prof = SCENARIO_PROFILES[self.scenario]
         self.weather = (prof.speed_factor, prof.accel_factor)
 
@@ -473,6 +477,8 @@ class ScenarioDirector:
         self.switched_at = float(sim_time)
         self.last_burst_at = -999.0
         self.dynamic_mode = True
+        self.spillback_stage = "accumulate"
+        self.spillback_peak = 0
         self._rng.seed(
             _scenario_seed_hash(target, self.seed + self.transition_seq * 131)
         )
@@ -492,6 +498,8 @@ class ScenarioDirector:
             "subtitle": prof.subtitle,
             "transition_seq": self.transition_seq,
             "dynamic_mode": self.dynamic_mode,
+            "spillback_stage": self.spillback_stage,
+            "spillback_peak": int(self.spillback_peak),
             "active_cap": prof.active_cap,
             "active_vehicles": int(active_vehicles),
             "burst_count": prof.burst_count,
@@ -555,7 +563,21 @@ class ScenarioDirector:
         prof = SCENARIO_PROFILES[self.scenario]
         spawns: list[dict[str, Any]] = []
 
-        if self.dynamic_mode and route_table and active_vehicles < prof.active_cap:
+        if self.dynamic_mode:
+            if active_vehicles > self.spillback_peak:
+                self.spillback_peak = int(active_vehicles)
+            if self.spillback_stage == "accumulate" and active_vehicles >= prof.active_cap:
+                self.spillback_stage = "clearing"
+            elif self.spillback_stage == "clearing" and active_vehicles == 0:
+                self.spillback_stage = "cleared"
+
+        allow_spawn = (
+            self.dynamic_mode
+            and route_table
+            and active_vehicles < prof.active_cap
+            and self.spillback_stage not in ("clearing", "cleared")
+        )
+        if allow_spawn:
             if (float(sim_time) - self.last_burst_at) >= prof.interval_sec - 0.05:
                 self.last_burst_at = float(sim_time)
                 route_keys = sorted(route_table.keys())

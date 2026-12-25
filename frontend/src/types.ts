@@ -123,6 +123,7 @@ export interface NetworkLane {
   from_node: string;
   to_node: string;
   is_pocket: boolean;
+  is_sidewalk?: boolean;
   is_incoming_to_tls: boolean;
   dirs: string[];
 }
@@ -178,6 +179,16 @@ export interface StatusPayload {
   sim_time: number;
 }
 
+export interface PedestrianState {
+  id: string;
+  x: number;
+  y: number;
+  angle: number;
+  speed: number;
+  edge_id?: string;
+  crossing?: string;
+}
+
 export interface VehicleState {
   id: string;
   type: VehicleType | string;
@@ -185,6 +196,7 @@ export interface VehicleState {
   y: number;
   angle: number;
   length: number;
+  ind?: "l" | "r" | "" | string;
 }
 
 export interface SignalState {
@@ -208,6 +220,8 @@ export interface ScenarioDirectorInfo {
   subtitle: string;
   transition_seq: number;
   dynamic_mode: boolean;
+  spillback_stage?: "idle" | "accumulate" | "clearing" | "cleared" | string;
+  spillback_peak?: number;
   active_cap: number;
   active_vehicles: number;
   burst_count: number;
@@ -272,6 +286,7 @@ export interface TickMessage {
   preempted_junctions?: PreemptedJunctionInfo[] | string[];
   ambulances?: AmbulanceTelemetry[];
   vehicles: VehicleState[];
+  pedestrians?: PedestrianState[];
   signals: Record<string, SignalState>;
   kpis: KpiState;
   outgoing_occ?: Record<string, number>;
@@ -368,6 +383,7 @@ export interface ReplayPayload {
 export interface DuelSubframe {
   t: number;
   vehicles: VehicleState[];
+  pedestrians?: PedestrianState[];
   signals: Record<string, SignalState>;
   kpis: KpiState;
   outgoing_occ?: Record<string, number>;

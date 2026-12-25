@@ -32,6 +32,10 @@ const SIGNAL_SHORT_NAMES: Record<number, string> = {
   1: "NS Thru+L",
   2: "EW Right",
   3: "NS Right",
+  4: "N ALL",
+  5: "E ALL",
+  6: "S ALL",
+  7: "W ALL",
 };
 
 const DUEL_CONTROLLER_ALIASES: Record<string, string> = {
@@ -125,15 +129,6 @@ function resolveCompareWsUrl(): string {
     return `${proto}//${window.location.host}/ws/compare`;
   }
   return "ws://localhost:8000/ws/compare";
-}
-
-function hasActiveCorridorState(
-  corridor: Record<string, CorridorJunctionDetail> | undefined
-): boolean {
-  if (!corridor) return false;
-  return Object.values(corridor).some(
-    (d) => d.direct || d.forced !== null || (d.requests?.length ?? 0) > 0
-  );
 }
 
 function frameToSubframe(frame: DuelFrame): DuelSubframe {
@@ -577,6 +572,8 @@ export class LiveDuelController {
 
     this.leftPane.vehicles.update(this.speed, animPaused);
     this.rightPane.vehicles.update(this.speed, animPaused);
+    this.leftPane.pedestrians.update(this.speed, animPaused);
+    this.rightPane.pedestrians.update(this.speed, animPaused);
     this.leftPane.city.pulseEffects(now);
     this.rightPane.city.pulseEffects(now);
 
@@ -774,6 +771,7 @@ export class LiveDuelController {
     for (const pane of [this.leftPane, this.rightPane]) {
       if (!pane) continue;
       pane.vehicles.clear();
+      pane.pedestrians.clear();
       pane.city.updateCorridorVisuals({}, []);
       pane.city.updateAmbulanceRoutes({}, false);
     }
@@ -1044,6 +1042,7 @@ export class LiveDuelController {
     sub: DuelSubframe
   ): void {
     pane.vehicles.pushTick(sub.t, sub.vehicles);
+    pane.pedestrians.pushTick(sub.t, sub.pedestrians);
     pane.city.updateSignals(sub.signals);
     pane.city.updateSpillback(sub.outgoing_occ ?? {}, sub.spillback_edges ?? []);
 
@@ -1053,8 +1052,7 @@ export class LiveDuelController {
     pane.city.updateCorridorVisuals(corridor, preempted);
 
     const showAmbRoutes =
-      Boolean(sub.preemption_enabled) &&
-      (preempted.length > 0 || hasActiveCorridorState(corridor));
+      Boolean(sub.preemption_enabled) && preempted.length > 0;
     pane.city.updateAmbulanceRoutes(sub.ambulance_routes ?? {}, showAmbRoutes);
 
     this.updateAiDrawer(

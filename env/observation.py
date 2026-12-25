@@ -36,6 +36,7 @@ import numpy as np
 
 from env.config import (
     APPROACH_ORDER,
+    FRONT_ROW_ZONE_M,
     JUNCTIONS,
     MAX_GREEN,
     MIN_GREEN,
@@ -48,6 +49,7 @@ from env.config import (
     NORM_ZONE_PAX,
     NUM_PHASES,
     OBS_DIM,
+    OBS_PER_NEIGHBOR,
     PCU_PER_METER_PER_LANE,
     RIGHT_TURN_ZONE_M,
     STATE_DIM,
@@ -113,6 +115,8 @@ def build_observations_and_state(
     right_turn_vids: set[str],
     out_edge_lengths: dict[str, float],
     out_edge_lanes: dict[str, int],
+    left_turn_vids: set[str] | None = None,
+    straight_vids: set[str] | None = None,
 ) -> tuple[dict[str, np.ndarray], np.ndarray, dict[str, float], dict[str, float]]:
     """Build per-junction observations, global state, outgoing occupancies, and link pax.
 
@@ -201,17 +205,43 @@ def build_observations_and_state(
             # Right-turn demand near stop line (dedicated pocket lane 2 or turning right)
             rt_pax = 0.0
             rt_pcu = 0.0
-            rt_cap = max(1.0, pocket_len * PCU_PER_METER_PER_LANE)
+            lt_pcu = 0.0
+            st_pcu = 0.0
+            eff_rt_len = pocket_len if pocket_len > 0.0 else RIGHT_TURN_ZONE_M
+            rt_cap = max(1.0, eff_rt_len * PCU_PER_METER_PER_LANE)
+            lt_set = left_turn_vids or ()
+            st_set = straight_vids or ()
             for v, dist in vlist:
-                if dist <= RIGHT_TURN_ZONE_M and (
-                    (v.edge_id.endswith(".240") and v.lane_idx == 2)
-                    or v.vid in right_turn_vids
-                ):
-                    rt_pax += v.passengers
-                    rt_pcu += v.pcu
+                if dist <= RIGHT_TURN_ZONE_M:
+                    if v.vid in right_turn_vids:
+                        rt_pax += v.passengers
+                        rt_pcu += v.pcu
+                    elif v.vid in lt_set:
+                        lt_pcu += v.pcu
+                    elif v.vid in st_set or not st_set:
+                        st_pcu += v.pcu
             vec[idx] = _clip01(rt_pax / NORM_RIGHT_PAX)
             vec[idx + 1] = _clip01(rt_pcu / rt_cap)
-            idx += 2
+            vec[idx + 2] = _clip01(lt_pcu / rt_cap)
+            vec[idx + 3] = _clip01(st_pcu / rt_cap)
+            idx += 4
+
+            front_lt = 0.0
+            front_st = 0.0
+            front_rt = 0.0
+            front_cap = max(1.0, FRONT_ROW_ZONE_M * 3.0 * PCU_PER_METER_PER_LANE)
+            for v, dist in vlist:
+                if dist <= FRONT_ROW_ZONE_M:
+                    if v.vid in right_turn_vids:
+                        front_rt += v.pcu
+                    elif v.vid in lt_set:
+                        front_lt += v.pcu
+                    elif v.vid in st_set or not st_set:
+                        front_st += v.pcu
+            vec[idx] = _clip01(front_lt / front_cap)
+            vec[idx + 1] = _clip01(front_st / front_cap)
+            vec[idx + 2] = _clip01(front_rt / front_cap)
+            idx += 3
 
             # Max wait, ambulance flag, nearest ambulance ETA
             max_wait = 0.0
@@ -264,22 +294,22 @@ def build_observations_and_state(
         for app_dir in APPROACH_ORDER:
             nbr_id = neighbors[jid][app_dir]
             if nbr_id is None:
-                idx += 8
+                idx += OBS_PER_NEIGHBOR
                 continue
             nbr_ph = current_phase[nbr_id]
             if 0 <= nbr_ph < NUM_PHASES:
                 vec[idx + nbr_ph] = 1.0
-            vec[idx + 4] = _clip01(time_in_phase[nbr_id] / float(MAX_GREEN))
+            vec[idx + NUM_PHASES] = _clip01(time_in_phase[nbr_id] / float(MAX_GREEN))
             incoming_main = junction_approaches[jid][app_dir]["main_edge"]
-            vec[idx + 5] = _clip01(link_pax.get(incoming_main, 0.0) / NORM_LINK_PAX)
+            vec[idx + NUM_PHASES + 1] = _clip01(link_pax.get(incoming_main, 0.0) / NORM_LINK_PAX)
             amb_eta = link_amb_eta.get(incoming_main, float("inf"))
-            vec[idx + 6] = (
+            vec[idx + NUM_PHASES + 2] = (
                 _clip01(amb_eta / NORM_AMBULANCE_ETA_SEC)
                 if amb_eta < float("inf")
                 else 1.0
             )
-            vec[idx + 7] = 1.0  # mask = present
-            idx += 8
+            vec[idx + NUM_PHASES + 3] = 1.0
+            idx += OBS_PER_NEIGHBOR
 
         assert idx == OBS_DIM, f"Observation size mismatch: {idx} != {OBS_DIM}"
         np.nan_to_num(vec, copy=False, nan=0.0, posinf=1.0, neginf=0.0)

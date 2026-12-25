@@ -11,31 +11,36 @@ P4 = ("p4_mappo",)
 STRESS = ("bus_stop","surge","motorcycles","rain")
 
 
-def generate():
+def generate(duration_sec: int = 2700):
     env = TrafficEnv()
-    folder = ROOT/"sumo_net/demand/stress"
+    folder = ROOT / "sumo_net/demand/stress"
     folder.mkdir(exist_ok=True)
-    for seed in range(300,305):
+    for seed in range(300, 305):
         for case in STRESS:
-            file = folder/f"{case}_{seed}.rou.xml"
-            generate_route_file("mixed",seed,file,env._route_table,duration_sec=600)
+            file = folder / f"{case}_{seed}.rou.xml"
+            generate_route_file("mixed", seed, file, env._route_table, duration_sec=duration_sec)
             tree = ET.parse(file)
             root = tree.getroot()
-            if case=="rain":
+            if case == "rain":
                 for v in root.findall("vType"):
-                    v.set("maxSpeed",str(float(v.get("maxSpeed"))*.65))
-                    v.set("accel",str(float(v.get("accel"))*.7))
-            for i,v in enumerate(root.findall("vehicle")):
+                    v.set("maxSpeed", str(round(float(v.get("maxSpeed")) * 0.65, 3)))
+                    v.set("accel", str(round(float(v.get("accel")) * 0.7, 3)))
+            for i, v in enumerate(root.findall("vehicle")):
                 t = float(v.get("depart"))
-                if case=="motorcycles" and v.get("type")!="ambulance" and i%3:
-                    v.set("type","two_wheeler")
-                if case=="surge" and t>180:
-                    v.set("depart",str(round(t-min(t-180,240)*.6,3)))
-                if case=="bus_stop" and v.get("type")=="bus" and 120<t<300:
+                if case == "motorcycles" and v.get("type") != "ambulance" and i % 3:
+                    v.set("type", "two_wheeler")
+                if case == "surge" and t > 180:
+                    v.set("depart", str(round(t - min(t - 180, 240) * 0.6, 3)))
+                if case == "bus_stop" and v.get("type") == "bus" and (120 < t < duration_sec - 300) and (i % 2 == 0):
                     edge = v.find("route").get("edges").split()[0]
-                    v.set("departLane","0")
-                    ET.SubElement(v,"stop",lane=edge+"_0",endPos="150",duration="65")
-            tree.write(file,encoding="utf-8")
+                    edge_len = float(env._net.getEdge(edge).getLength())
+                    end_pos = max(25.0, min(edge_len - 25.0, 140.0))
+                    v.set("departLane", "0")
+                    ET.SubElement(v, "stop", lane=edge + "_0", endPos=f"{end_pos:.1f}", duration="45")
+            tree.write(file, encoding="utf-8")
+    for case in ("mixed", "rush_asymmetric", "ambulance_frequent", "peak"):
+        for seed in range(400, 405):
+            generate_route_file(case, seed, folder / f"{case}_{seed}.rou.xml", env._route_table, duration_sec=duration_sec)
 
 
 def run(job):

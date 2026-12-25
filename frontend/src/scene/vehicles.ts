@@ -28,37 +28,37 @@ const MODEL_SPECS: Record<
 > = {
   two_wheeler: {
     url: "/models/vehicles/two_wheeler.glb",
-    dims: [0.72, 1.32, 2.0],
+    dims: [0.75, 1.32, 2.0],
     rotYOffset: 0,
   },
   auto_rickshaw: {
     url: "/models/vehicles/auto_rickshaw.glb",
-    dims: [1.26, 1.72, 2.65],
+    dims: [1.35, 1.72, 2.7],
     rotYOffset: 0,
   },
   car_hatchback: {
     url: "/models/vehicles/car_hatchback.glb",
-    dims: [1.64, 1.46, 4.1],
+    dims: [1.75, 1.46, 4.1],
     rotYOffset: 0,
   },
   car_sedan: {
     url: "/models/vehicles/car_sedan.glb",
-    dims: [1.68, 1.48, 4.3],
+    dims: [1.75, 1.48, 4.3],
     rotYOffset: 0,
   },
   car_suv: {
     url: "/models/vehicles/car_suv.glb",
-    dims: [1.72, 1.66, 4.45],
+    dims: [1.75, 1.66, 4.45],
     rotYOffset: 0,
   },
   bus: {
     url: "/models/vehicles/bus.glb",
-    dims: [2.36, 3.25, 10.6],
+    dims: [2.45, 3.25, 10.5],
     rotYOffset: 0,
   },
   ambulance: {
     url: "/models/vehicles/ambulance.glb",
-    dims: [1.88, 2.6, 5.8],
+    dims: [1.95, 2.6, 5.0],
     rotYOffset: 0,
   },
 };
@@ -106,6 +106,7 @@ interface ParsedVehiclePose {
   len: number;
   width: number;
   height: number;
+  ind: string;
 }
 
 interface BufferedFrame {
@@ -277,6 +278,7 @@ function parseVehicle(v: VehicleState): ParsedVehiclePose {
     len,
     width: dims[0],
     height: dims[1],
+    ind: v.ind ?? "",
   };
 }
 
@@ -293,6 +295,7 @@ export class VehicleManager {
 
   private readonly shadowMesh: THREE.InstancedMesh;
   private readonly brakeLightMesh: THREE.InstancedMesh;
+  private readonly indicatorMesh: THREE.InstancedMesh;
   private readonly ambRedPodMesh: THREE.InstancedMesh;
   private readonly ambBluePodMesh: THREE.InstancedMesh;
   private readonly ambRedMat: THREE.MeshBasicMaterial;
@@ -361,6 +364,14 @@ export class VehicleManager {
     this.brakeLightMesh.count = 0;
     this.brakeLightMesh.frustumCulled = false;
     this.root.add(this.brakeLightMesh);
+
+    const indGeom = new THREE.BoxGeometry(0.28, 0.22, 0.28);
+    const indMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    this.extraDisposables.push(indGeom, indMat);
+    this.indicatorMesh = new THREE.InstancedMesh(indGeom, indMat, MAX_TOTAL_VEHICLES * 2);
+    this.indicatorMesh.count = 0;
+    this.indicatorMesh.frustumCulled = false;
+    this.root.add(this.indicatorMesh);
 
     const podGeom = new THREE.BoxGeometry(0.36, 0.16, 0.24);
     this.ambRedMat = new THREE.MeshBasicMaterial({ color: 0xff2020 });
@@ -535,6 +546,8 @@ export class VehicleManager {
 
     let shadowIdx = 0;
     let brakeIdx = 0;
+    let indIdx = 0;
+    const blinkOn = Math.floor(performance.now() / 320) % 2 === 0;
     let ambFxCount = 0;
     let firstAmbPos: THREE.Vector3 | null = null;
     this.ambPositions.clear();
@@ -550,7 +563,7 @@ export class VehicleManager {
       let z3 = curr.z3;
       let rotY = curr.rotY;
 
-      if (prev && alpha < 1.0) {
+      if (prev && alpha < 1.0 && Math.hypot(curr.x3 - prev.x3, curr.z3 - prev.z3) < 35.0) {
         x3 = prev.x3 + (curr.x3 - prev.x3) * alpha;
         z3 = prev.z3 + (curr.z3 - prev.z3) * alpha;
         rotY = prev.rotY + shortestAngleDiff(prev.rotY, curr.rotY) * alpha;
@@ -608,6 +621,22 @@ export class VehicleManager {
           this.dummy.scale.set(1.0, 1.0, 1.0);
           this.dummy.updateMatrix();
           this.brakeLightMesh.setMatrixAt(brakeIdx++, this.dummy.matrix);
+        }
+      }
+
+      if (blinkOn && (curr.ind === "l" || curr.ind === "r") && indIdx + 1 < MAX_TOTAL_VEHICLES * 2) {
+        const sx = curr.ind === "l" ? curr.width * 0.46 : -curr.width * 0.46;
+        const iy = Math.max(0.45, curr.height * 0.44);
+        const sinR = Math.sin(rotY);
+        const cosR = Math.cos(rotY);
+        for (const fz of [curr.len * 0.46, -curr.len * 0.46]) {
+          const ix = x3 + sx * cosR + fz * sinR;
+          const iz = z3 - sx * sinR + fz * cosR;
+          this.dummy.position.set(ix, iy, iz);
+          this.dummy.rotation.set(0.0, rotY, 0.0);
+          this.dummy.scale.set(1.0, 1.0, 1.0);
+          this.dummy.updateMatrix();
+          this.indicatorMesh.setMatrixAt(indIdx++, this.dummy.matrix);
         }
       }
 
@@ -695,6 +724,8 @@ export class VehicleManager {
     this.shadowMesh.instanceMatrix.needsUpdate = true;
     this.brakeLightMesh.count = brakeIdx;
     this.brakeLightMesh.instanceMatrix.needsUpdate = true;
+    this.indicatorMesh.count = indIdx;
+    this.indicatorMesh.instanceMatrix.needsUpdate = true;
     this.ambRedPodMesh.count = ambFxCount;
     this.ambRedPodMesh.instanceMatrix.needsUpdate = true;
     this.ambBluePodMesh.count = ambFxCount;
