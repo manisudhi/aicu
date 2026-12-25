@@ -33,7 +33,7 @@ from env.v2_world_state import WorldStateEngineV2
 from scripts.collision_harness_v2 import _triangles_intersect_mt, _meshes_intersect_exact
 
 
-REV2_DIR = ROOT / "results" / "v2_rev2"
+REV2_DIR = Path(os.environ.get("V2_RESULTS_DIR", str(ROOT / "results" / "v2_rev3")))
 
 
 def _sample_route_table() -> dict[str, list[str]]:

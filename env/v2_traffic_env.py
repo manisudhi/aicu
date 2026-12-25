@@ -76,6 +76,13 @@ class TransitionSafetyAudit:
     action_exposure_counts: dict[int, int] = field(default_factory=lambda: {p: 0 for p in range(24)})
     action_denial_counts: dict[int, dict[str, int]] = field(default_factory=lambda: {p: {} for p in range(24)})
     transition_log: list[dict[str, Any]] = field(default_factory=list)
+    cum_loaded: int = 0
+    cum_departed: int = 0
+    cum_arrived: int = 0
+    departed_ids: set[str] = field(default_factory=set)
+    arrived_ids: set[str] = field(default_factory=set)
+    amb_departed_ids: set[str] = field(default_factory=set)
+    amb_arrived_ids: set[str] = field(default_factory=set)
 
 
 def resolve_vtypes_profile(
@@ -285,6 +292,12 @@ class IndianTrafficEnvV2:
             except Exception:
                 sig = 0
             ind = "r" if (sig & 1) else ("l" if (sig & 2) else "")
+            try:
+                lat_c = round(float(libsumo.vehicle.getLateralLanePosition(vid)) + 5.25, 3) if not road_id.startswith(":") else None
+            except Exception:
+                lat_c = None
+            if vtype == "ambulance":
+                self.audit.amb_departed_ids.add(vid)
 
             prev = self._prev_veh_pos.get(vid)
             if prev is not None:
@@ -313,6 +326,7 @@ class IndianTrafficEnvV2:
                     "road_id": road_id,
                     "lane_id": lane_id,
                     "lane_pos": lane_pos,
+                    "lat_center_m": lat_c,
                     "ind": ind,
                 }
             )
@@ -686,6 +700,16 @@ class IndianTrafficEnvV2:
 
             libsumo.simulationStep()
             self.sim_time = round(self.sim_time + self.dt, 4)
+            step_dep_ids = list(libsumo.simulation.getDepartedIDList())
+            step_arr_ids = list(libsumo.simulation.getArrivedIDList())
+            self.audit.cum_loaded += int(libsumo.simulation.getLoadedNumber())
+            self.audit.cum_departed += len(step_dep_ids)
+            self.audit.cum_arrived += len(step_arr_ids)
+            self.audit.departed_ids.update(step_dep_ids)
+            self.audit.arrived_ids.update(step_arr_ids)
+            for aid_a in step_arr_ids:
+                if aid_a in self.audit.amb_departed_ids:
+                    self.audit.amb_arrived_ids.add(aid_a)
             vehs = self._collect_vehicles()
             self.pedestrians.step_sensors_and_safety(
                 dt=self.dt,

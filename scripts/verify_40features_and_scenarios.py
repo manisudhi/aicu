@@ -28,7 +28,7 @@ from env.v2_sensors import INDICATOR_ZONE_M, DETECTION_HORIZON_M, ZeroLeakageSen
 from env.v2_traffic_env import DECISION_INTERVAL_SEC, IndianTrafficEnvV2
 from env.v2_world_state import FEATURE_REGISTER_IDS, WorldStateEngineV2
 
-REV2_DIR = ROOT / "results" / "v2_rev2"
+REV2_DIR = Path(os.environ.get("V2_RESULTS_DIR", str(ROOT / "results" / "v2_rev3")))
 
 
 def verify_40_features_and_uncertainty() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

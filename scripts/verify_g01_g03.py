@@ -41,7 +41,7 @@ from scripts.collision_harness_v2 import (
     sumo_to_three_pose,
 )
 
-REV2_DIR = ROOT / "results" / "v2_rev2"
+REV2_DIR = Path(os.environ.get("V2_RESULTS_DIR", str(ROOT / "results" / "v2_rev3")))
 
 
 def _build_isolated_vtypes_files() -> list[tuple[str, Path]]:

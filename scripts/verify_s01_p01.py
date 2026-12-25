@@ -34,7 +34,7 @@ from env.v2_traffic_env import (
     YELLOW_DURATION_SEC,
 )
 
-REV2_DIR = ROOT / "results" / "v2_rev2"
+REV2_DIR = Path(os.environ.get("V2_RESULTS_DIR", str(ROOT / "results" / "v2_rev3")))
 
 
 def run_s01_signal_and_transition_suite() -> dict[str, Any]:

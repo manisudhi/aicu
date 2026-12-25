@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import statistics
+import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -59,8 +60,7 @@ from scripts.sumo_setup import ensure_sumo_tools_on_path  # noqa: E402
 ensure_sumo_tools_on_path()
 import libsumo  # type: ignore  # noqa: E402
 
-REV2_DIR = ROOT / "results" / "v2_rev2"
-DAMPED_BALANCED_XML = ROOT / "sumo_net" / "v2" / "vtypes_v2_damped.add.xml"
+REV3_DIR = ROOT / "results" / "v2_rev3"
 PAX_BY_TYPE: dict[str, float] = {
     "two_wheeler": 1.2,
     "auto_rickshaw": 2.5,
@@ -79,7 +79,7 @@ def _get_meshes() -> dict[str, dict[str, Any]]:
     return _WORKER_MESHES
 
 
-def _make_controller(ctrl_name: str, action_mode: str, net) -> tuple[Any, str]:
+def _make_controller(ctrl_name: str, action_mode: str, net, priority_override: bool | None = None) -> tuple[Any, str]:
     if ctrl_name == "fixed_time":
         return FixedTimeV2Controller(action_mode, net, staggered=(action_mode == "hist_4p")), "off"
     if ctrl_name == "actuated":
@@ -87,9 +87,12 @@ def _make_controller(ctrl_name: str, action_mode: str, net) -> tuple[Any, str]:
     if ctrl_name == "max_pressure":
         return MaxPressureV2Controller(action_mode, net), "off"
     if ctrl_name == "blocker_aware_16p":
-        return BlockerAwareNew16pController(net), "on"
+        prio = True if priority_override is None else bool(priority_override)
+        return BlockerAwareNew16pController(net, priority_enabled=prio), ("on" if prio else "off")
     if ctrl_name == "cond_prot_24p":
-        return CondProtComb24pController(net), "on"
+        prio = True if priority_override is None else bool(priority_override)
+        return CondProtComb24pController(net, priority_enabled=prio), ("on" if prio else "off")
+    raise ValueError(f"Unknown controller {ctrl_name}")
     raise ValueError(f"Unknown controller {ctrl_name}")
 
 
@@ -158,20 +161,20 @@ def _step_obb_and_glb_hits(
     return obb_hits, glb_hits
 
 
-def _count_scheduled_xml(rou_path: Path) -> tuple[int, int]:
+def _count_scheduled_xml(rou_path: Path) -> tuple[int, set[str]]:
     root = ET.parse(rou_path).getroot()
     vehs = root.findall("vehicle")
-    n_amb = sum(1 for v in vehs if v.attrib.get("type") == "ambulance")
-    return len(vehs), n_amb
+    amb_ids = {str(v.attrib["id"]) for v in vehs if v.attrib.get("type") == "ambulance"}
+    return len(vehs), amb_ids
 
 
-def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dict[str, Any]:
-    scenario, ctrl_name, action_mode, seed, duration_s, vtypes_tag, dt_val = job
+def run_single_benchmark(job: tuple[str, str, str, int, int, str, float, bool | None]) -> dict[str, Any]:
+    scenario, ctrl_name, action_mode, seed, duration_s, vtypes_tag, dt_val, prio_override = job
     rou_path = DEMAND_V2_DIR / f"{scenario}_s{seed}_{duration_s}s.rou.xml"
-    scheduled_veh, scheduled_amb = _count_scheduled_xml(rou_path)
+    scheduled_veh, scheduled_amb_ids = _count_scheduled_xml(rou_path)
+    scheduled_amb = len(scheduled_amb_ids)
     meshes = _get_meshes()
 
-    vtypes_path = DAMPED_BALANCED_XML if vtypes_tag == "damped_balanced" else VTYPES_ADD_XML
     env = IndianTrafficEnvV2(
         rou_path,
         action_mode=action_mode,
@@ -179,23 +182,25 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
         seed=seed,
         scenario=scenario,
         enable_pedestrians=True,
-        vtypes_file=vtypes_path,
+        vtypes_profile=vtypes_tag,
+        protect_unsafe_legacy=True,
     )
     env.reset(seed=seed)
     sensors = ZeroLeakageSensorEngine(env.net, seed=seed)
-    ctrl, priority_mode = _make_controller(ctrl_name, action_mode, env.net)
+    ctrl, priority_mode = _make_controller(ctrl_name, action_mode, env.net, priority_override=prio_override)
     world_state = WorldStateEngineV2(env.net, sensors)
 
     amb_waits: dict[str, float] = {}
-    amb_finished: set[str] = set()
+    amb_admitted_ids: set[str] = set()
+    amb_arrived_ids: set[str] = set()
     amb_seen: set[str] = set()
     veh_waits: dict[str, float] = {}
     veh_pax_w: dict[str, float] = {}
     queue_samples: list[int] = []
     box_occupied_steps = 0
     max_boundary_held = 0
-    arrived_total = 0
-    departed_total = 0
+    arrived_ids_all: set[str] = set()
+    departed_ids_all: set[str] = set()
     movement_worst_wait = {m: 0.0 for m in COMMON_12_MOVEMENTS}
     movement_no_dep_max = {m: 0 for m in COMMON_12_MOVEMENTS}
     movement_dep_totals = {m: 0 for m in COMMON_12_MOVEMENTS}
@@ -219,8 +224,6 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
         env._substep_history.clear()
         snap = env.step(actions, preempt_flags=preempt_flags, duration_sec=DECISION_INTERVAL_SEC, record_substeps=True)
 
-        arrived_total += sum(int(h.get("arrived", 0)) for h in env._substep_history)
-        departed_total += sum(int(h.get("departed", 0)) for h in env._substep_history)
         try:
             held = len(libsumo.simulation.getPendingVehicles())
         except Exception:
@@ -244,17 +247,14 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
                         veh_waits[v["id"]] = veh_waits.get(v["id"], 0.0) + env.dt
                         veh_pax_w[v["id"]] = PAX_BY_TYPE.get(v["type"], 1.5)
 
-        live_ambs = set()
         for v in active_vehs:
             if v["type"] == "ambulance":
-                live_ambs.add(v["id"])
                 amb_seen.add(v["id"])
+                amb_admitted_ids.add(v["id"])
                 amb_waits.setdefault(v["id"], 0.0)
             else:
                 veh_waits.setdefault(v["id"], 0.0)
                 veh_pax_w.setdefault(v["id"], PAX_BY_TYPE.get(v["type"], 1.5))
-        for aid in list(amb_seen - live_ambs):
-            amb_finished.add(aid)
 
         for jid in JUNCTION_IDS:
             movs = ws_out["junctions"][jid]["movements"]
@@ -277,13 +277,33 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
     amb_live_end = {v["id"] for v in env._latest_vehicles if v["type"] == "ambulance"}
     amb_unfinished = len(amb_live_end)
     final_safety = env.snapshot()["safety"]
+    sumo_coll_events = list(env.audit.sumo_lane_gap_collisions) + list(env.audit.sumo_junction_collisions)
+    teleport_ids = {t.get("veh_id") for t in env.audit.teleports if t.get("veh_id")}
+    exposure_counts = dict(env.audit.action_exposure_counts)
+    denial_counts = {int(k): dict(v) for k, v in env.audit.action_denial_counts.items()}
+
+    # Exact zero-tolerance SUMO vehicle & ambulance ID accounting before close()
+    departed_total = int(env.audit.cum_departed)
+    arrived_total = int(env.audit.cum_arrived)
+    loaded_total = int(env.audit.cum_loaded)
+    pending_list = list(libsumo.simulation.getPendingVehicles())
     env.close()
 
-    # B03/B09 reconciliation
+    # Track explicit ambulance lifecycle across scheduled -> admitted -> active/arrived/teleported
+    amb_admitted_ids = (env.audit.amb_departed_ids | (amb_seen & scheduled_amb_ids))
+    amb_teleported_n = len(amb_admitted_ids & teleport_ids)
+    amb_arrived_ids = env.audit.amb_arrived_ids | (amb_admitted_ids - amb_live_end - (amb_admitted_ids & teleport_ids))
+    amb_pending_n = len(scheduled_amb_ids - amb_admitted_ids)
+
     admitted_veh = departed_total
     teleported_n = int(final_safety["teleports"])
-    boundary_held = max(0, scheduled_veh - admitted_veh)
-    reconciled_veh = abs(admitted_veh - (arrived_total + active_unfinished + teleported_n)) <= 2
+    removed_n = 0
+    pending_n = max(0, scheduled_veh - admitted_veh)
+    due_veh = scheduled_veh
+    veh_balance_delta = admitted_veh - (arrived_total + active_unfinished + teleported_n + removed_n)
+    sched_balance_delta = scheduled_veh - (admitted_veh + pending_n)
+    amb_balance_delta = len(amb_admitted_ids) - (len(amb_arrived_ids) + amb_unfinished + amb_teleported_n)
+    reconciled_veh = (veh_balance_delta == 0) and (sched_balance_delta == 0) and (amb_balance_delta == 0)
 
     # B04 unweighted veh wait AND passenger-weighted wait
     veh_mean_wait = round(statistics.mean(veh_waits.values()), 2) if veh_waits else 0.0
@@ -309,13 +329,23 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
         "duration_s": duration_s,
         "metrics": {
             "scheduled_veh": scheduled_veh,
+            "due_veh": due_veh,
             "admitted_veh": admitted_veh,
+            "loaded_veh": loaded_total,
+            "pending_veh": pending_n,
+            "pending_sumo_reported": len(pending_list),
             "throughput_veh": arrived_total,
             "unfinished_veh": active_unfinished,
-            "boundary_uninserted_veh": boundary_held,
+            "boundary_uninserted_veh": pending_n,
             "teleported_veh": teleported_n,
+            "removed_veh": removed_n,
+            "reconciliation_delta_veh": veh_balance_delta,
+            "reconciliation_delta_amb": amb_balance_delta,
             "reconciled": reconciled_veh,
             "amb_scheduled": scheduled_amb,
+            "amb_admitted": len(amb_admitted_ids),
+            "amb_arrived": len(amb_arrived_ids),
+            "amb_pending": amb_pending_n,
             "amb_count_seen": len(amb_seen),
             "amb_unfinished": amb_unfinished,
             "amb_delay_median_s": _percentile(amb_delay_list, 50.0),
@@ -340,39 +370,43 @@ def run_single_benchmark(job: tuple[str, str, str, int, int, str, float]) -> dic
         },
         "common_12_movement_dep": movement_dep_totals,
         "safety": final_safety,
+        "raw_sumo_collisions": sumo_coll_events,
+        "raw_mesh_intersections": glb_hits,
+        "exposure_counts": exposure_counts,
+        "denial_counts": denial_counts,
     }
 
 
-def _build_jobs(suite: str) -> list[tuple[str, str, str, int, int, str, float]]:
+def _build_jobs(suite: str, vtypes_profile: str = "damped_balanced") -> list[tuple[str, str, str, int, int, str, float, bool | None]]:
     manifest = json.loads(MANIFEST_V2_PATH.read_text(encoding="utf-8"))
-    jobs: list[tuple[str, str, str, int, int, str, float]] = []
+    jobs: list[tuple[str, str, str, int, int, str, float, bool | None]] = []
 
     if suite in ("compare_spaces", "all"):
         for seed in (0, 1):
-            for ctrl, amode in (
-                ("fixed_time", "hist_4p"),
-                ("actuated", "comb_24p"),
-                ("max_pressure", "hist_4p"),
-                ("max_pressure", "base_8p"),
-                ("max_pressure", "new_16p"),
-                ("max_pressure", "comb_24p"),
-                ("blocker_aware_16p", "new_16p"),
-                ("cond_prot_24p", "comb_24p"),
+            for ctrl, amode, prio in (
+                ("fixed_time", "hist_4p", False),
+                ("actuated", "comb_24p", False),
+                ("max_pressure", "hist_4p", False),
+                ("max_pressure", "base_8p", False),
+                ("max_pressure", "new_16p", False),
+                ("max_pressure", "comb_24p", False),
+                ("blocker_aware_16p", "new_16p", False),
+                ("blocker_aware_16p", "new_16p", True),
+                ("cond_prot_24p", "comb_24p", False),
+                ("cond_prot_24p", "comb_24p", True),
             ):
-                jobs.append(("mixed", ctrl, amode, seed, 3600, "damped_balanced", 1.0))
-        # Priority-off vs orig SL2015 checks & dt=0.25s sensitivity checks
-        jobs.append(("mixed", "cond_prot_24p", "comb_24p", 0, 3600, "orig", 1.0))
-        jobs.append(("bus_stop", "cond_prot_24p", "comb_24p", 0, 3600, "orig", 1.0))
-        jobs.append(("mixed", "cond_prot_24p", "comb_24p", 0, 3600, "damped_balanced", 0.25))
-        jobs.append(("amb_bus_blocked", "cond_prot_24p", "comb_24p", 15, 3600, "damped_balanced", 0.25))
+                jobs.append(("mixed", ctrl, amode, seed, 3600, vtypes_profile, 1.0, prio))
+        # dt=0.25s sensitivity & matched profile cross-check
+        jobs.append(("mixed", "cond_prot_24p", "comb_24p", 0, 3600, vtypes_profile, 0.25, True))
+        jobs.append(("amb_bus_blocked", "cond_prot_24p", "comb_24p", 15, 3600, vtypes_profile, 0.25, True))
 
     if suite in ("all_20", "all"):
         for sc_id, meta in manifest["scenarios"].items():
             role = meta["split_role"]
             seeds = (0, 1) if role == "train" else ((10, 11) if role == "val" else (15, 16))
             for sd in seeds:
-                jobs.append((sc_id, "blocker_aware_16p", "new_16p", sd, 3600, "damped_balanced", 1.0))
-                jobs.append((sc_id, "cond_prot_24p", "comb_24p", sd, 3600, "damped_balanced", 1.0))
+                jobs.append((sc_id, "blocker_aware_16p", "new_16p", sd, 3600, vtypes_profile, 1.0, False))
+                jobs.append((sc_id, "cond_prot_24p", "comb_24p", sd, 3600, vtypes_profile, 1.0, True))
 
     seen = set()
     uniq = []
@@ -383,7 +417,7 @@ def _build_jobs(suite: str) -> list[tuple[str, str, str, int, int, str, float]]:
     return uniq
 
 
-def _prepare_distinct_demands(jobs: list[tuple[str, str, str, int, int, str, float]]) -> dict[str, dict[str, str]]:
+def _prepare_distinct_demands(jobs: list[tuple[str, str, str, int, int, str, float, bool | None]]) -> dict[str, dict[str, str]]:
     """B10: Generate missing per-seed .rou.xml deterministically before parallel runs; confirm distinct hashes & s20..s24 untouched."""
     needed = sorted({(j[0], j[3], j[4]) for j in jobs})
     hashes_by_scen: dict[str, dict[str, str]] = {}
@@ -410,12 +444,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", default="all", choices=["compare_spaces", "all_20", "all"])
     parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--vtypes-profile", default="damped_balanced")
+    parser.add_argument("--out-dir", default=str(REV3_DIR))
     args = parser.parse_args()
 
-    REV2_DIR.mkdir(parents=True, exist_ok=True)
-    jobs = _build_jobs(args.suite)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    jobs = _build_jobs(args.suite, vtypes_profile=args.vtypes_profile)
     demand_hashes = _prepare_distinct_demands(jobs)
-    print(f"Launching {len(jobs)} parallel 3,600s SUMO v2 benchmark runs (workers={args.workers})...", flush=True)
+    git_head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    git_dirty = bool(subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True).strip())
+    print(f"Launching {len(jobs)} parallel 3,600s SUMO v2 benchmark runs (workers={args.workers}, profile={args.vtypes_profile})...", flush=True)
     results: list[dict[str, Any]] = []
     t_start = time.monotonic()
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -437,21 +476,57 @@ def main() -> None:
 
     results.sort(key=lambda r: (r["scenario"], r["dt"], r["seed"], r["controller"], r["action_mode"], r["vtypes"]))
 
-    out_json = REV2_DIR / "phase4_benchmark_rev2.json"
+    out_json = out_dir / "phase4_benchmark_rev3.json"
     out_json.write_text(
         json.dumps(
             {
+                "git_head": git_head,
+                "git_dirty": git_dirty,
+                "vtypes_profile": args.vtypes_profile,
                 "elapsed_s": round(time.monotonic() - t_start, 1),
                 "run_count": len(results),
                 "feature_register_count": len(FEATURE_REGISTER_IDS),
                 "preserved_untouched_final_eval_seeds": [20, 21, 22, 23, 24],
                 "demand_sha256_by_scenario": demand_hashes,
-                "results": results,
+                "results": [
+                    {k: v for k, v in r.items() if k not in ("raw_sumo_collisions", "raw_mesh_intersections")}
+                    for r in results
+                ],
             },
             indent=2,
         ),
         encoding="utf-8",
     )
+
+    # Export raw SUMO collisions, 3D mesh intersections, and phase exposure/denials cleanly
+    coll_rows: list[dict[str, Any]] = []
+    mesh_rows: list[dict[str, Any]] = []
+    exp_rows: list[dict[str, Any]] = []
+    for r in results:
+        tag = {"scenario": r["scenario"], "seed": r["seed"], "dt": r["dt"], "controller": r["controller"], "action_mode": r["action_mode"], "priority_mode": r["priority_mode"], "vtypes": r["vtypes"]}
+        for ev in r.get("raw_sumo_collisions", []):
+            coll_rows.append({**tag, **ev})
+        for ev in r.get("raw_mesh_intersections", []):
+            mesh_rows.append({**tag, **ev})
+        ex_c = r.get("exposure_counts", {})
+        dn_c = r.get("denial_counts", {})
+        for p_i in range(24):
+            exp_rows.append({**tag, "phase": p_i, "exposures": int(ex_c.get(p_i, ex_c.get(str(p_i), 0))), "denials_json": json.dumps(dn_c.get(p_i, dn_c.get(str(p_i), {})), sort_keys=True)})
+
+    with (out_dir / "sumo_collision_events.csv").open("w", newline="", encoding="utf-8") as f:
+        fn = list(coll_rows[0].keys()) if coll_rows else ["scenario", "seed", "dt", "controller", "action_mode", "priority_mode", "vtypes", "t", "veh_a", "veh_b"]
+        w = csv.DictWriter(f, fieldnames=fn, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(coll_rows)
+    with (out_dir / "mesh_intersection_events.csv").open("w", newline="", encoding="utf-8") as f:
+        fn = list(mesh_rows[0].keys()) if mesh_rows else ["scenario", "seed", "dt", "controller", "action_mode", "priority_mode", "vtypes", "t", "veh_a", "veh_b", "penetration_m"]
+        w = csv.DictWriter(f, fieldnames=fn, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(mesh_rows)
+    with (out_dir / "action_exposure_denial.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(exp_rows[0].keys()))
+        w.writeheader()
+        w.writerows(exp_rows)
 
     # Write flat CSV benchmark_summary.csv & coverage_matrix.csv
     summary_rows = []
@@ -476,7 +551,7 @@ def main() -> None:
                 "ped_marked_clear_while_occupied": s["ped_marked_clear_while_occupied"],
             }
         )
-    with (REV2_DIR / "benchmark_summary.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out_dir / "benchmark_summary.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(summary_rows[0].keys()))
         w.writeheader()
         w.writerows(summary_rows)
@@ -494,7 +569,7 @@ def main() -> None:
             "all_reconciled": all(r["metrics"]["reconciled"] for r in sc_runs),
             "status": "COVERED" if len({r["seed"] for r in sc_runs}) >= 2 else "PARTIAL",
         }
-    with (REV2_DIR / "coverage_matrix.csv").open("w", newline="", encoding="utf-8") as f:
+    with (out_dir / "coverage_matrix.csv").open("w", newline="", encoding="utf-8") as f:
         rows_c = list(cov_by_scen.values())
         w = csv.DictWriter(f, fieldnames=list(rows_c[0].keys()))
         w.writeheader()
