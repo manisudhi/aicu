@@ -1,0 +1,13 @@
+config,scenario,action_mode,dt,duration_s,playback_speed,throughput_veh,sumo_lane_gap,sumo_junction,obb_frames,glb_frames,ped_veh_frames,obb_episodes,obb_dur_s,glb_episodes,glb_dur_s,min_long_gap_m,min_lat_gap_m,rot_errors
+orig,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,579,48,0,2,72.37,2,6.0,-0.0024,0.0017,0
+orig,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,1026,619,0,7,64.13,3,38.7,0.0006,0.001,0
+bus_only,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,529,7,0,1,66.12,1,0.88,-0.0024,-0.0109,0
+bus_only,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,169,8,0,2,10.56,1,0.5,0.0085,-0.0067,0
+auto_car_only,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,50,41,0,1,6.25,1,5.12,-0.0038,0.0017,0
+auto_car_only,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,199,31,0,5,12.42,2,1.94,0.0045,0.0041,0
+two_wheeler_only,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,579,48,0,2,72.37,2,6.0,-0.0023,0.0017,0
+two_wheeler_only,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,298,103,0,3,18.64,2,6.44,0.0085,-0.0067,0
+damped_balanced,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,0,0,0,0,0.0,0,0.0,0.0131,0.0216,0
+damped_balanced,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,159,49,0,5,9.94,5,3.06,-0.0003,0.0009,0
+damped_strict,mixed_blocker_acceptance,comb_24p,0.25,90.0,1.0,0,0,0,0,0,0,0,0.0,0,0.0,0.0142,0.0645,0
+damped_strict,bus_stop,new_16p,0.25,90.0,5.0,1,0,0,230,143,0,5,14.38,5,8.96,0.008,-0.0015,0

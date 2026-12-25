@@ -9,3 +9,4 @@ tripinfo*.xml
 Thumbs.db
 .env
 checkpoints/**/*resume*
+results/v2_rev3/mesh_intersection_events.csv

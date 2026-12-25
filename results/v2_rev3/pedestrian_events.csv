@@ -1,0 +1,6 @@
+run_label,duration_s,spawned,completed,dont_walk_entries,clearance_entries,veh_occ_crossing,marked_clear_occ,pose_jumps,preempt_finished_safely,min_dist_m,min_ttc_s,kerb_intrusions_ticks,true_violations,premature_releases,boundary_entries,incident_episodes,status
+ped_school,180.0,136,92,0,0,0,0,0,0,1.789,0.488,0,0,0,0,0,PASS
+ped_station,180.0,155,113,0,0,0,0,0,0,0.976,0.106,0,0,0,0,0,PASS
+ped_market_preempt,180.0,140,80,0,0,0,0,0,7,1.336,0.297,0,0,0,0,0,PASS
+ped_random,180.0,85,50,0,0,0,0,0,0,1.27,0.18,0,0,0,0,0,PASS
+ped_market_3600s,3600.0,2893,2572,0,0,0,0,0,235,0.644,0.127,0,0,0,0,0,PASS

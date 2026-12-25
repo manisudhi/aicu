@@ -1,0 +1,3 @@
+scenario,seed,dt,controller,action_mode,priority_mode,vtypes,t,collider,victim,collider_type,victim_type,lane,pos,type
+ambulance_frequent,0,1.0,cond_prot_24p,comb_24p,on,damped_balanced,1189.0,ambulance_frequent_s0_two_wheeler_501,ambulance_frequent_s0_two_wheeler_490,two_wheeler,two_wheeler,:J4_7_0,3.75,junction
+ambulance_frequent,0,1.0,cond_prot_24p,comb_24p,on,damped_balanced,1190.0,ambulance_frequent_s0_two_wheeler_501,ambulance_frequent_s0_two_wheeler_490,two_wheeler,two_wheeler,:J4_7_0,3.75,junction

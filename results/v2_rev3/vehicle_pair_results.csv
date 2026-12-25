@@ -1,0 +1,13 @@
+config,turn_pair,sumo_lane_gap,sumo_junction,obb_frames,glb_frames,obb_episodes,glb_episodes,glb_dur_s,min_long_gap_m,min_lat_gap_m
+orig,S+S,0,0,0,0,0,0,0.0,-10.4005,1.55
+orig,S+R,0,0,0,0,0,0,0.0,-10.4005,1.55
+orig,S+L,0,0,0,0,0,0,0.0,-10.4005,1.55
+orig,L+R,0,0,0,0,0,0,0.0,-10.4005,1.55
+orig,L+L,0,0,0,0,0,0,0.0,-7.4945,0.115
+orig,R+R,0,0,0,0,0,0,0.0,-9.029,0.9784
+damped_balanced,S+S,0,0,0,0,0,0,0.0,-10.4365,1.55
+damped_balanced,S+R,0,0,0,0,0,0,0.0,-10.4365,1.55
+damped_balanced,S+L,0,0,0,0,0,0,0.0,-10.4365,1.55
+damped_balanced,L+R,0,0,0,0,0,0,0.0,-10.4365,1.55
+damped_balanced,L+L,0,0,0,0,0,0,0.0,-7.5366,0.1666
+damped_balanced,R+R,0,0,0,0,0,0,0.0,-9.0191,1.1339
