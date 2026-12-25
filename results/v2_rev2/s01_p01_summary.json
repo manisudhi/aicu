@@ -1,0 +1,131 @@
+{
+  "S01": {
+    "signal_tests_passed": 146,
+    "signal_tests_total": 146,
+    "transition_tests": [
+      {
+        "test_id": "timer_parity_dt_1.0",
+        "dt_sec": 1.0,
+        "yellow_sec": 3.0,
+        "all_red_sec": 2.0,
+        "lowercase_g_count": 0,
+        "status": "PASS"
+      },
+      {
+        "test_id": "timer_parity_dt_0.25",
+        "dt_sec": 0.25,
+        "yellow_sec": 3.0,
+        "all_red_sec": 2.0,
+        "lowercase_g_count": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "P01": {
+    "ped_runs": [
+      {
+        "run_label": "ped_school",
+        "duration_s": 180.0,
+        "spawned": 136,
+        "completed": 87,
+        "dont_walk_entries": 0,
+        "clearance_entries": 0,
+        "veh_occ_crossing": 0,
+        "marked_clear_occ": 0,
+        "pose_jumps": 0,
+        "preempt_finished_safely": 0,
+        "min_dist_m": 1.177,
+        "min_ttc_s": 0.28,
+        "kerb_intrusions_ticks": 0,
+        "true_violations": 0,
+        "premature_releases": 0,
+        "boundary_entries": 0,
+        "incident_episodes": 0,
+        "status": "PASS"
+      },
+      {
+        "run_label": "ped_station",
+        "duration_s": 180.0,
+        "spawned": 155,
+        "completed": 105,
+        "dont_walk_entries": 0,
+        "clearance_entries": 0,
+        "veh_occ_crossing": 0,
+        "marked_clear_occ": 0,
+        "pose_jumps": 0,
+        "preempt_finished_safely": 0,
+        "min_dist_m": 1.264,
+        "min_ttc_s": 0.349,
+        "kerb_intrusions_ticks": 0,
+        "true_violations": 0,
+        "premature_releases": 0,
+        "boundary_entries": 0,
+        "incident_episodes": 0,
+        "status": "PASS"
+      },
+      {
+        "run_label": "ped_market_preempt",
+        "duration_s": 180.0,
+        "spawned": 140,
+        "completed": 75,
+        "dont_walk_entries": 0,
+        "clearance_entries": 0,
+        "veh_occ_crossing": 0,
+        "marked_clear_occ": 0,
+        "pose_jumps": 0,
+        "preempt_finished_safely": 4,
+        "min_dist_m": 0.783,
+        "min_ttc_s": 0.144,
+        "kerb_intrusions_ticks": 0,
+        "true_violations": 0,
+        "premature_releases": 0,
+        "boundary_entries": 0,
+        "incident_episodes": 0,
+        "status": "PASS"
+      },
+      {
+        "run_label": "ped_random",
+        "duration_s": 180.0,
+        "spawned": 85,
+        "completed": 49,
+        "dont_walk_entries": 0,
+        "clearance_entries": 0,
+        "veh_occ_crossing": 0,
+        "marked_clear_occ": 0,
+        "pose_jumps": 0,
+        "preempt_finished_safely": 0,
+        "min_dist_m": 1.168,
+        "min_ttc_s": 0.199,
+        "kerb_intrusions_ticks": 0,
+        "true_violations": 0,
+        "premature_releases": 0,
+        "boundary_entries": 0,
+        "incident_episodes": 0,
+        "status": "PASS"
+      },
+      {
+        "run_label": "ped_market_3600s",
+        "duration_s": 3600.0,
+        "spawned": 2893,
+        "completed": 2824,
+        "dont_walk_entries": 0,
+        "clearance_entries": 0,
+        "veh_occ_crossing": 0,
+        "marked_clear_occ": 0,
+        "pose_jumps": 0,
+        "preempt_finished_safely": 148,
+        "min_dist_m": 0.469,
+        "min_ttc_s": 0.082,
+        "kerb_intrusions_ticks": 0,
+        "true_violations": 0,
+        "premature_releases": 0,
+        "boundary_entries": 0,
+        "incident_episodes": 0,
+        "status": "PASS"
+      }
+    ],
+    "incidents_detail": [],
+    "min_ped_dist_m": 0.46855856900989473,
+    "min_ped_ttc_s": 0.08237051464484069
+  }
+}

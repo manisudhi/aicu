@@ -5,9 +5,9 @@ import random
 from dataclasses import dataclass, field
 from typing import Any
 
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
-from env.v2_network import ARMS, JUNCTION_IDS, PedCrossingMeta, V2NetworkRegistry
+from env.v2_network import ARMS, JUNCTION_IDS, VEH_FOOTPRINT, PedCrossingMeta, V2NetworkRegistry
 from scripts.sumo_setup import ensure_sumo_tools_on_path
 
 ensure_sumo_tools_on_path()
@@ -41,6 +41,10 @@ class CrossingRuntimeState:
     arrivals_during_all_red: int = 0
     arrivals_during_emergency: int = 0
     last_cleared_before_empty: bool = False
+    prev_signal_state: str = SIGNAL_DONT_WALK
+    prev_tls_char: str = "r"
+    last_tls_char: str = "r"
+    prev_physical_occupancy: str = "empty"
 
 
 @dataclass
@@ -70,6 +74,9 @@ class PedestrianSafetyReport:
     total_spawned: int = 0
     total_crossings_completed: int = 0
     crossings_started_under_preemption_finished_safely: int = 0
+    incident_traces: list[dict[str, Any]] = field(default_factory=list)
+    incident_episodes: list[dict[str, Any]] = field(default_factory=list)
+    min_sidewalk_kerb_clearance_m: float = float("inf")
 
 
 class PedestrianCrossingManager:
@@ -84,6 +91,8 @@ class PedestrianCrossingManager:
         self._ped_seq = 0
         self._crossing_active_peds: dict[tuple[str, str], set[str]] = {}
         self._preempt_protected_crossings: set[tuple[str, str]] = set()
+        self._active_incident_eps: dict[tuple[str, str, str], dict[str, Any]] = {}
+        self._pending_next_traces: list[dict[str, Any]] = []
         self.reset(seed)
 
     def reset(self, seed: int = 0) -> None:
@@ -97,6 +106,8 @@ class PedestrianCrossingManager:
         self._ped_seq = 0
         self._crossing_active_peds = {(jid, arm): set() for jid in JUNCTION_IDS for arm in ARMS}
         self._preempt_protected_crossings = set()
+        self._active_incident_eps = {}
+        self._pending_next_traces = []
 
     def _crossing_meta(self, jid: str, arm: str) -> PedCrossingMeta:
         return self.net.pedestrian_crossings[jid][arm]
@@ -180,12 +191,14 @@ class PedestrianCrossingManager:
                 st.arrivals_during_yellow += 1
             else:
                 st.arrivals_during_all_red += 1
+            ped_spd = round(self.rng.uniform(0.75, 0.95), 2) if (scenario == "ped_school" and self.rng.random() < 0.25) else None
             self.spawn_pedestrian_route(
                 from_edge=inc_e,
                 to_edge=out_e,
                 depart_pos=depart_pos,
                 sim_time=sim_time,
                 scenario_tag=scenario,
+                speed=ped_spd,
             )
 
     def _crossing_conflicts_with_veh_phase(
@@ -217,12 +230,93 @@ class PedestrianCrossingManager:
                 return True
         return False
 
+    def starved_conflicting_phases(self, jid: str, max_wait_s: float = 28.0, max_waiting_crowd: int = 2) -> set[int]:
+        """Return phases conflicting with any waiting crossing approaching crowd or wait threshold."""
+        blocked: set[int] = set()
+        for arm in ARMS:
+            c_st = self.crossings[jid][arm]
+            if c_st.signal_state == SIGNAL_DONT_WALK and (
+                c_st.oldest_wait_s >= max_wait_s or c_st.waiting_count >= max_waiting_crowd
+            ):
+                blocked.update(self._crossing_meta(jid, arm).conflicting_phases)
+        return blocked
+
+    def has_pending_walk_service(self, jid: str, phase_idx: int | None, min_wait_s: float = 3.0) -> bool:
+        """True if an unblocked ALL_RED substep should grant WALK before switching vehicles green."""
+        for arm in ARMS:
+            c_st = self.crossings[jid][arm]
+            if c_st.signal_state == SIGNAL_DONT_WALK and c_st.waiting_count > 0:
+                if c_st.oldest_wait_s >= min_wait_s or c_st.waiting_count >= 1:
+                    if phase_idx is None or phase_idx in self._crossing_meta(jid, arm).conflicting_phases:
+                        return True
+        return False
+
     def has_occupied_crossing_conflict(self, jid: str, phase_idx: int) -> bool:
         for arm in ARMS:
             st = self.crossings[jid][arm]
             if st.physical_occupancy == "occupied" and phase_idx in self._crossing_meta(jid, arm).conflicting_phases:
                 return True
         return False
+
+    def _record_incident(
+        self,
+        kind: str,
+        sim_time: float,
+        jid: str,
+        arm: str,
+        c_st: CrossingRuntimeState,
+        cm: PedCrossingMeta,
+        extra: dict[str, Any],
+    ) -> None:
+        # Classify boundary-step vs premature-release vs true-violation cleanly
+        if c_st.prev_signal_state in (SIGNAL_WALK, SIGNAL_CLEARANCE) and c_st.signal_state == SIGNAL_DONT_WALK:
+            classification = "premature_signal_release"
+        elif c_st.prev_tls_char == "G" and c_st.last_tls_char == "r":
+            classification = "boundary_step_entry"
+        elif kind in ("entered_during_dont_walk", "entered_during_clearance"):
+            from_r = str(extra.get("from_road", ""))
+            classification = "boundary_step_entry" if "_w" in from_r else "true_violation"
+        else:
+            classification = "true_violation"
+        trace = {
+            "kind": kind,
+            "classification": classification,
+            "prior_step": {
+                "signal_state": c_st.prev_signal_state,
+                "tls_char": c_st.prev_tls_char,
+                "physical_occupancy": c_st.prev_physical_occupancy,
+            },
+            "incident_step": {
+                "t": round(sim_time, 2),
+                "junction": jid,
+                "arm": arm,
+                "signal_state": c_st.signal_state,
+                "tls_char_sent": c_st.last_tls_char,
+                "physical_occupancy": c_st.physical_occupancy,
+                "inside_count": c_st.inside_count,
+                "crossing_bounds": [round(b, 3) for b in cm.polygon.bounds],
+                **extra,
+            },
+            "next_step": None,
+        }
+        self.safety.incident_traces.append(trace)
+        self._pending_next_traces.append(trace)
+        ep_key = (kind, jid, arm)
+        if ep_key not in self._active_incident_eps:
+            ep = {
+                "kind": kind,
+                "classification": classification,
+                "junction": jid,
+                "arm": arm,
+                "start_t": round(sim_time, 2),
+                "end_t": round(sim_time, 2),
+                "ticks": 1,
+            }
+            self._active_incident_eps[ep_key] = ep
+            self.safety.incident_episodes.append(ep)
+        else:
+            self._active_incident_eps[ep_key]["end_t"] = round(sim_time, 2)
+            self._active_incident_eps[ep_key]["ticks"] += 1
 
     def step_sensors_and_safety(
         self,
@@ -231,6 +325,20 @@ class PedestrianCrossingManager:
         vehicle_states: list[dict[str, Any]],
         junction_veh_signals: dict[str, str],
     ) -> None:
+        # Fill next_step on any incident logged on the previous tick
+        if self._pending_next_traces:
+            for tr in self._pending_next_traces:
+                j_m = tr["incident_step"]["junction"]
+                a_m = tr["incident_step"]["arm"]
+                cst_m = self.crossings[j_m][a_m]
+                tr["next_step"] = {
+                    "t": round(sim_time, 2),
+                    "signal_state": cst_m.signal_state,
+                    "tls_char": cst_m.last_tls_char,
+                    "physical_occupancy": cst_m.physical_occupancy,
+                }
+            self._pending_next_traces.clear()
+
         live_ids = set(libsumo.person.getIDList())
         # Reset instantaneous per-crossing counts before fresh scan
         inside_by_crossing: dict[tuple[str, str], set[str]] = {
@@ -299,14 +407,15 @@ class PedestrianCrossingManager:
             if matched_crossing is not None and prev_c != f"{matched_crossing[0]}:{matched_crossing[1]}":
                 jid_m, arm_m = matched_crossing
                 c_st = self.crossings[jid_m][arm_m]
+                cm_m = self._crossing_meta(jid_m, arm_m)
                 if c_st.signal_state == SIGNAL_DONT_WALK:
-                    self.safety.entered_during_dont_walk.append(
-                        {"t": round(sim_time, 2), "ped_id": pid, "junction": jid_m, "arm": arm_m}
-                    )
+                    rec = {"t": round(sim_time, 2), "ped_id": pid, "junction": jid_m, "arm": arm_m}
+                    self.safety.entered_during_dont_walk.append(rec)
+                    self._record_incident("entered_during_dont_walk", sim_time, jid_m, arm_m, c_st, cm_m, {"ped_id": pid, "pos": [round(x, 3), round(y, 3)], "speed": round(spd, 2), "from_road": prev.road_id if prev else road_id, "to_road": road_id})
                 elif c_st.signal_state == SIGNAL_CLEARANCE:
-                    self.safety.entered_during_clearance.append(
-                        {"t": round(sim_time, 2), "ped_id": pid, "junction": jid_m, "arm": arm_m}
-                    )
+                    rec = {"t": round(sim_time, 2), "ped_id": pid, "junction": jid_m, "arm": arm_m}
+                    self.safety.entered_during_clearance.append(rec)
+                    self._record_incident("entered_during_clearance", sim_time, jid_m, arm_m, c_st, cm_m, {"ped_id": pid, "pos": [round(x, 3), round(y, 3)], "speed": round(spd, 2), "from_road": prev.road_id if prev else road_id, "to_road": road_id})
             if prev_c is not None and (
                 matched_crossing is None or prev_c != f"{matched_crossing[0]}:{matched_crossing[1]}"
             ):
@@ -373,14 +482,31 @@ class PedestrianCrossingManager:
                     self.safety.marked_clear_while_occupied.append(
                         {"t": round(sim_time, 2), "junction": jid, "arm": arm, "inside_count": len(inside_ids)}
                     )
+                    self._record_incident("marked_clear_while_occupied", sim_time, jid, arm, c_st, self._crossing_meta(jid, arm), {"inside_ids": sorted(inside_ids)})
+                else:
+                    self._active_incident_eps.pop(("marked_clear_while_occupied", jid, arm), None)
                 c_st.last_cleared_before_empty = c_st.signal_state == SIGNAL_DONT_WALK and not is_occupied
 
-                # Check if any vehicle actually INSIDE the junction box enters an occupied crossing
+                # Check if any vehicle body actually INSIDE the junction box enters an occupied crossing
+                veh_hit_now = False
                 if is_occupied and j_vehs[jid]:
                     cm = self._crossing_meta(jid, arm)
                     for vs in j_vehs[jid]:
                         vx, vy = float(vs["x"]), float(vs["y"])
-                        if cm.polygon.contains(Point(vx, vy)):
+                        vlen = float(vs.get("length", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[0]))
+                        vw = float(vs.get("width", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1]))
+                        rad = math.radians(float(vs["angle"]))
+                        fx, fy = math.sin(rad), math.cos(rad)
+                        rx, ry = math.cos(rad), -math.sin(rad)
+                        hw = 0.5 * vw
+                        vpoly = Polygon([
+                            (vx + rx * hw, vy + ry * hw),
+                            (vx - rx * hw, vy - ry * hw),
+                            (vx - rx * hw - fx * vlen, vy - ry * hw - fy * vlen),
+                            (vx + rx * hw - fx * vlen, vy + ry * hw - fy * vlen),
+                        ])
+                        if cm.polygon.intersects(vpoly):
+                            veh_hit_now = True
                             self.safety.vehicle_entered_occupied_crossing.append(
                                 {
                                     "t": round(sim_time, 2),
@@ -390,6 +516,9 @@ class PedestrianCrossingManager:
                                     "veh_type": vs["type"],
                                 }
                             )
+                            self._record_incident("vehicle_entered_occupied_crossing", sim_time, jid, arm, c_st, cm, {"veh_id": vs["id"], "veh_type": vs["type"], "veh_pos": [round(vx, 3), round(vy, 3)], "inside_ids": sorted(inside_ids)})
+                if not veh_hit_now:
+                    self._active_incident_eps.pop(("vehicle_entered_occupied_crossing", jid, arm), None)
 
                 # Sensor blind-area / confidence telemetry (only slightly noisy when buses/trucks nearby)
                 c_st.blind_area_active = self.rng.random() < BLIND_AREA_DURATION_MOD and c_st.waiting_count > 0
@@ -447,6 +576,9 @@ class PedestrianCrossingManager:
             box_busy = bool(box_occupied_map.get(jid, False))
             for arm in ARMS:
                 c_st = self.crossings[jid][arm]
+                c_st.prev_signal_state = c_st.signal_state
+                c_st.prev_tls_char = c_st.last_tls_char
+                c_st.prev_physical_occupancy = c_st.physical_occupancy
                 c_st.signal_elapsed_s += dt
                 has_veh_conflict = self._crossing_conflicts_with_veh_phase(jid, arm, active_veh_links)
 
@@ -481,7 +613,9 @@ class PedestrianCrossingManager:
                         c_st.signal_elapsed_s = 0.0
                         c_st.remaining_phase_s = WALK_MIN_SEC
 
-                ped_chars[jid][arm] = "G" if c_st.signal_state == SIGNAL_WALK else "r"
+                ped_char = "G" if c_st.signal_state == SIGNAL_WALK else "r"
+                ped_chars[jid][arm] = ped_char
+                c_st.last_tls_char = ped_char
         return ped_chars
 
     def compose_sumo_tls_state(self, jid: str, veh_state: str, ped_arms: dict[str, str]) -> str:

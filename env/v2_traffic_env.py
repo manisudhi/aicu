@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 from env.v2_network import (
     ACTION_MODES,
@@ -144,6 +144,8 @@ class IndianTrafficEnvV2:
             "striping",
             "--pedestrian.striping.stripe-width",
             "0.64",
+            "--pedestrian.striping.jamtime",
+            "-1",
             "--seed",
             str(self.seed),
             "--no-step-log",
@@ -204,6 +206,10 @@ class IndianTrafficEnvV2:
             except Exception:
                 length = VEH_FOOTPRINT.get(vtype, (4.2, 1.75, 1.48))[0]
             try:
+                width = float(libsumo.vehicle.getWidth(vid))
+            except Exception:
+                width = VEH_FOOTPRINT.get(vtype, (4.2, 1.75, 1.48))[1]
+            try:
                 sig = int(libsumo.vehicle.getSignals(vid))
             except Exception:
                 sig = 0
@@ -232,6 +238,7 @@ class IndianTrafficEnvV2:
                     "angle": ang,
                     "speed": spd,
                     "length": length,
+                    "width": width,
                     "road_id": road_id,
                     "lane_id": lane_id,
                     "lane_pos": lane_pos,
@@ -243,8 +250,24 @@ class IndianTrafficEnvV2:
         self._latest_vehicles = out
         return out
 
+    @staticmethod
+    def _veh_body_polygon(vs: dict[str, Any]) -> Polygon:
+        """Oriented rectangle from front bumper (x, y) back by length with vehicle width."""
+        x, y = float(vs["x"]), float(vs["y"])
+        rad = math.radians(float(vs["angle"]))
+        fx, fy = math.sin(rad), math.cos(rad)
+        rx, ry = math.cos(rad), -math.sin(rad)
+        hw = 0.5 * float(vs.get("width", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1]))
+        length = float(vs["length"])
+        fl = (x + rx * hw, y + ry * hw)
+        fr = (x - rx * hw, y - ry * hw)
+        rr = (fr[0] - fx * length, fr[1] - fy * length)
+        rl = (fl[0] - fx * length, fl[1] - fy * length)
+        return Polygon([fl, fr, rr, rl])
+
     def _update_box_occupancy_and_clear_time(self, jid: str) -> tuple[bool, float]:
         poly = self.net.junction_box_polygons[jid]
+        b_minx, b_miny, b_maxx, b_maxy = poly.bounds
         max_clear_s = 0.0
         occupied = False
         for vs in self._latest_vehicles:
@@ -254,9 +277,15 @@ class IndianTrafficEnvV2:
                 spd = max(1.8, float(vs["speed"]))
                 rem = max(3.0, 22.0 - float(vs["lane_pos"])) + float(vs["length"])
                 max_clear_s = max(max_clear_s, rem / spd + REAR_CLEARANCE_BUFFER_SEC)
-            elif poly.contains(Point(vs["x"], vs["y"])):
+                continue
+            # Full-body + rear-overhang check (catches buses whose nose exited while rear stays in box)
+            vx, vy, vlen = float(vs["x"]), float(vs["y"]), float(vs["length"]) + 1.5
+            if vx + vlen < b_minx or vx - vlen > b_maxx or vy + vlen < b_miny or vy - vlen > b_maxy:
+                continue
+            if poly.intersects(self._veh_body_polygon(vs)):
                 occupied = True
-                max_clear_s = max(max_clear_s, 2.5)
+                spd = max(1.5, float(vs["speed"]))
+                max_clear_s = max(max_clear_s, vlen / spd + REAR_CLEARANCE_BUFFER_SEC)
         return occupied, round(max_clear_s, 2)
 
     def _record_collisions_and_teleports(self) -> None:
@@ -304,6 +333,11 @@ class IndianTrafficEnvV2:
         rt = self._signals[jid]
         min_hold = MIN_PREEMPT_GREEN_SEC if preempt_urgent else MIN_GREEN_SEC
         blocked_by_ped = self.pedestrians.conflicting_phases_for_occupied_crossings(jid)
+        starved_ped = (
+            self.pedestrians.starved_conflicting_phases(jid)
+            if (self.enable_pedestrians and not preempt_urgent)
+            else set()
+        )
 
         if check_exit_spillback:
             occ_counts = {arm: 0.0 for arm in ARMS}
@@ -334,6 +368,8 @@ class IndianTrafficEnvV2:
                 reasons.append("min_green_hold")
             if p in blocked_by_ped:
                 reasons.append("pedestrian_crossing_lock")
+            elif p in starved_ped and (rt.stage != "GREEN" or rt.green_elapsed_s + 1e-6 >= min_hold):
+                reasons.append("pedestrian_starvation_service")
             g_links = self.net.green_vehicle_links(jid, p)
             if blocked_out_arms and g_links:
                 any_exit_blocked = any(
@@ -348,7 +384,7 @@ class IndianTrafficEnvV2:
                 blocked_reasons[p] = reasons
 
         # If min_green_hold was the only lock preventing holding current phase, keep current phase
-        if not feasible and rt.stage == "GREEN" and rt.current_phase not in blocked_by_ped:
+        if not feasible and rt.stage == "GREEN" and rt.current_phase not in blocked_by_ped and rt.current_phase not in starved_ped:
             if not any("pedestrian" in r or "downstream" in r for r in blocked_reasons.get(rt.current_phase, [])):
                 feasible.append(rt.current_phase)
 
@@ -448,6 +484,14 @@ class IndianTrafficEnvV2:
                             else bool(self.pedestrians.conflicting_phases_for_occupied_crossings(jid))
                         )
                         if box_occ or ped_conflict:
+                            rt.stage = "ALL_RED_EXTENDED"
+                            rt.all_red_extension_s += self.dt
+                        elif (
+                            self.enable_pedestrians
+                            and jid not in preempt_set
+                            and self.pedestrians.has_pending_walk_service(jid, target)
+                        ):
+                            # Hold one ALL_RED tick so step_signals sees all-red + empty box and grants WALK
                             rt.stage = "ALL_RED_EXTENDED"
                             rt.all_red_extension_s += self.dt
                         elif target is None:
