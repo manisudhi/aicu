@@ -604,6 +604,7 @@ async def compare(ws: WebSocket) -> None:
                             last_sim_time,
                             last_active_vehicles,
                             route_table,
+                            pending_insertions=len(queued_spawns),
                         )
                         if spawns:
                             queued_spawns.extend(spawns)
@@ -699,6 +700,7 @@ async def compare(ws: WebSocket) -> None:
                     last_sim_time,
                     last_active_vehicles,
                     route_table,
+                    pending_insertions=len(queued_spawns),
                 )
                 step_spawns.extend(dir_spawns)
 

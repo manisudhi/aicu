@@ -559,24 +559,26 @@ class ScenarioDirector:
         sim_time: float,
         active_vehicles: int,
         route_table: dict[str, list[str]],
+        pending_insertions: int = 0,
     ) -> tuple[list[dict[str, Any]], tuple[float, float], dict[str, Any]]:
         prof = SCENARIO_PROFILES[self.scenario]
         spawns: list[dict[str, Any]] = []
+        effective_active = int(active_vehicles) + max(0, int(pending_insertions))
 
         if self.dynamic_mode:
             if self.spillback_stage == "idle":
                 self.spillback_stage = "accumulate"
-            if active_vehicles > self.spillback_peak:
+            if int(active_vehicles) > self.spillback_peak:
                 self.spillback_peak = int(active_vehicles)
-            if self.spillback_stage == "accumulate" and active_vehicles >= prof.active_cap:
+            if self.spillback_stage == "accumulate" and effective_active >= prof.active_cap:
                 self.spillback_stage = "clearing"
-            elif self.spillback_stage == "clearing" and active_vehicles == 0:
+            elif self.spillback_stage == "clearing" and effective_active == 0:
                 self.spillback_stage = "cleared"
 
         allow_spawn = (
             self.dynamic_mode
-            and route_table
-            and active_vehicles < prof.active_cap
+            and bool(route_table)
+            and effective_active < prof.active_cap
             and self.spillback_stage not in ("clearing", "cleared")
         )
         if allow_spawn:
@@ -593,7 +595,7 @@ class ScenarioDirector:
                     shift = self._rng.randrange(len(entry_edges))
                     entry_edges = entry_edges[shift:] + entry_edges[:shift]
 
-                remaining_headroom = max(0, prof.active_cap - int(active_vehicles))
+                remaining_headroom = max(0, prof.active_cap - effective_active)
                 count = min(prof.burst_count, remaining_headroom)
                 amb_needed = prof.amb_guarantee if self.scenario.startswith("amb") else 0
 

@@ -325,7 +325,7 @@ class IndianTrafficEnvV2:
         else:
             blocked_out_arms = set()
 
-        # Any phase whose active links all exit into blocked arms is downstream-blocked
+        # Any phase containing a link whose exit is spillback-blocked is rejected by the hard blocked-mouth constraint (R05)
         feasible: list[int] = []
         blocked_reasons: dict[int, list[str]] = {}
         for p in self.allowed_phases:
@@ -336,11 +336,11 @@ class IndianTrafficEnvV2:
                 reasons.append("pedestrian_crossing_lock")
             g_links = self.net.green_vehicle_links(jid, p)
             if blocked_out_arms and g_links:
-                all_exits_blocked = all(
+                any_exit_blocked = any(
                     any(self.net.outgoing_edges[jid].get(arm) == vl.to_edge for arm in blocked_out_arms)
                     for vl in g_links
                 )
-                if all_exits_blocked:
+                if any_exit_blocked:
                     reasons.append("downstream_exit_blocked")
             if not reasons:
                 feasible.append(p)

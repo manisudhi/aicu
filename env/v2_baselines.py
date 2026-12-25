@@ -34,6 +34,7 @@ def _downstream_weighted_queue_pcu(
     to_edge: str,
     readings: dict[str, dict[str, ApproachSenseReading]],
     edge_pcu: dict[str, float],
+    down_movement_queues: dict[tuple[str, str], float] | None = None,
 ) -> float:
     arm_out = next((a for a in ARMS if net.outgoing_edges[jid].get(a) == to_edge), None)
     if arm_out is None:
@@ -46,17 +47,15 @@ def _downstream_weighted_queue_pcu(
         return 0.0
     rd_down = readings[to_node][down_arm]
     beta = rd_down.estimated_turn_splits_40_150
-    raw_down_pcu = edge_pcu.get(to_edge, 0.0)
-    down_lamp = env._signals[to_node].last_lamp_state or net.green_state(to_node, env._signals[to_node].current_phase)
-    # Weight each downstream outgoing turn by estimated proportion and service state (reduced backpressure if currently draining green)
+    # Per-movement downstream queue PCU weighted by estimated turning proportions sum_{d'} beta_{o->d'} * Q_{o,d'}
     weighted = 0.0
-    for vl_d in net.vehicle_links[to_node]:
-        if vl_d.approach != down_arm:
-            continue
-        b_d = float(beta.get(vl_d.direction, 0.33))
-        is_draining = vl_d.index < len(down_lamp) and down_lamp[vl_d.index] in ("G", "g")
-        drain_factor = 0.45 if is_draining else 1.0
-        weighted += b_d * raw_down_pcu * drain_factor
+    for d in DIRECTIONS:
+        b_d = float(beta.get(d, 0.33))
+        if down_movement_queues is not None and (to_edge, d) in down_movement_queues:
+            q_od = float(down_movement_queues[(to_edge, d)])
+        else:
+            q_od = movement_demand_pcu(rd_down, d)
+        weighted += b_d * q_od
     return weighted
 
 

@@ -236,17 +236,63 @@ def _transform_mesh_world(mesh_data: dict[str, Any], pose: dict[str, float]) -> 
     return np.column_stack([wx, wy, wz])
 
 
-def _triangles_intersect_mt(tris_a: np.ndarray, tris_b: np.ndarray) -> bool:
-    """Vectorized Moller-Trumbore edge-vs-triangle exact 3D mesh intersection check."""
-    # Down-sample stride only if > 6000 tris? Actually test AABB overlap per triangle first!
+def _tri2d_overlap(a2: np.ndarray, b2: np.ndarray, eps: float = 1e-6) -> bool:
+    """Exact 2D triangle-triangle overlap (edge crossing or vertex-in-triangle containment) using SAT."""
+    # Check 6 edge normals via Separating Axis Theorem
+    for poly in (a2, b2):
+        # Ensure consistent winding isn't required by testing projections explicitly
+        for i in range(3):
+            p0 = poly[i]
+            p1 = poly[(i + 1) % 3]
+            edge = p1 - p0
+            el = math.hypot(float(edge[0]), float(edge[1]))
+            if el <= 1e-12:
+                continue
+            ax = np.array([-edge[1] / el, edge[0] / el], dtype=np.float64)
+            pa = a2 @ ax
+            pb = b2 @ ax
+            if pa.max() + eps < pb.min() or pb.max() + eps < pa.min():
+                return False
+    return True
+
+
+def _coplanar_pair_hits(ca: np.ndarray, cb: np.ndarray, eps: float = 1e-6) -> bool:
+    """Check any pair (ca[i], cb[i]) whose planes coincide within eps."""
+    for i in range(len(ca)):
+        ta = ca[i]
+        tb = cb[i]
+        n = np.cross(tb[1] - tb[0], tb[2] - tb[0])
+        nl = float(np.linalg.norm(n))
+        if nl <= 1e-12:
+            continue
+        nu = n / nl
+        dists = np.abs((ta - tb[0]) @ nu)
+        if np.all(dists <= max(eps, 1e-5)):
+            u = tb[1] - tb[0]
+            ul = float(np.linalg.norm(u))
+            if ul <= 1e-12:
+                continue
+            u = u / ul
+            v = np.cross(nu, u)
+            a2 = np.column_stack([(ta - tb[0]) @ u, (ta - tb[0]) @ v])
+            b2 = np.column_stack([(tb - tb[0]) @ u, (tb - tb[0]) @ v])
+            if _tri2d_overlap(a2, b2, eps=eps):
+                return True
+    return False
+
+
+def _triangles_intersect_mt(tris_a: np.ndarray, tris_b: np.ndarray, eps: float = 1e-6) -> bool:
+    """Lossless exact narrow-phase triangle-triangle intersection check over all overlapping AABB pairs (zero stride loss)."""
+    if len(tris_a) == 0 or len(tris_b) == 0:
+        return False
     a_min = tris_a.min(axis=1)
     a_max = tris_a.max(axis=1)
     b_min = tris_b.min(axis=1)
     b_max = tris_b.max(axis=1)
 
-    gb_min = np.maximum(a_min.min(axis=0), b_min.min(axis=0))
-    gb_max = np.minimum(a_max.max(axis=0), b_max.max(axis=0))
-    if np.any(gb_max <= gb_min):
+    gb_min = np.maximum(a_min.min(axis=0), b_min.min(axis=0)) - eps
+    gb_max = np.minimum(a_max.max(axis=0), b_max.max(axis=0)) + eps
+    if np.any(gb_max < gb_min):
         return False
 
     mask_a = np.all(a_max >= gb_min, axis=1) & np.all(a_min <= gb_max, axis=1)
@@ -256,11 +302,10 @@ def _triangles_intersect_mt(tris_a: np.ndarray, tris_b: np.ndarray) -> bool:
     if len(ta) == 0 or len(tb) == 0:
         return False
 
-    # Test only triangle pairs whose individual AABBs actually overlap!
-    ta_min = ta.min(axis=1)
-    ta_max = ta.max(axis=1)
-    tb_min = tb.min(axis=1)
-    tb_max = tb.max(axis=1)
+    ta_min = ta.min(axis=1) - eps
+    ta_max = ta.max(axis=1) + eps
+    tb_min = tb.min(axis=1) - eps
+    tb_max = tb.max(axis=1) + eps
     ov_pairs = (
         np.all(ta_max[:, None, :] >= tb_min[None, :, :], axis=2)
         & np.all(ta_min[:, None, :] <= tb_max[None, :, :], axis=2)
@@ -269,38 +314,81 @@ def _triangles_intersect_mt(tris_a: np.ndarray, tris_b: np.ndarray) -> bool:
     if len(ia) == 0:
         return False
 
-    # Cap to unique colliding triangles involved in overlapping AABBs
-    ta_hit = ta[np.unique(ia)]
-    tb_hit = tb[np.unique(ib)]
-    if len(ta_hit) > 150:
-        ta_hit = ta_hit[:: max(1, len(ta_hit) // 150)]
-    if len(tb_hit) > 150:
-        tb_hit = tb_hit[:: max(1, len(tb_hit) // 150)]
+    # Check ALL overlapping triangle pairs in chunks (never subsample!)
+    chunk = 256
+    for p0_idx, p1_idx, dst_tri in ((ia, ib, (ta, tb)), (ib, ia, (tb, ta))):
+        src_tris, tgt_tris = dst_tri
+        for s in range(0, len(p0_idx), chunk):
+            ca = src_tris[p0_idx[s : s + chunk]]  # (C, 3, 3)
+            cb = tgt_tris[p1_idx[s : s + chunk]]  # (C, 3, 3)
+            v0 = cb[:, 0, :]
+            e1 = cb[:, 1, :] - v0
+            e2 = cb[:, 2, :] - v0
+            # Filter degenerate source and target triangles cleanly
+            cross_a = np.cross(ca[:, 1, :] - ca[:, 0, :], ca[:, 2, :] - ca[:, 0, :])
+            non_deg_a = np.sum(cross_a * cross_a, axis=1) > 1e-20
+            cross_b = np.cross(e1, e2)
+            non_deg_b = non_deg_a & (np.sum(cross_b * cross_b, axis=1) > 1e-20)
+            coplanar_mask = np.zeros(len(ca), dtype=bool)
+            for e_start, e_end in ((0, 1), (1, 2), (2, 0)):
+                p0 = ca[:, e_start, :]
+                d = ca[:, e_end, :] - p0
+                h = np.cross(d, e2)
+                a_det = np.sum(h * e1, axis=1)
+                valid = non_deg_b & (np.abs(a_det) > 1e-9)
+                coplanar_mask |= non_deg_b & (np.abs(a_det) <= 1e-9)
+                if np.any(valid):
+                    inv_a = np.where(valid, 1.0 / np.where(valid, a_det, 1.0), 0.0)
+                    sv = p0 - v0
+                    u = inv_a * np.sum(sv * h, axis=1)
+                    q = np.cross(sv, e1)
+                    v = inv_a * np.sum(d * q, axis=1)
+                    t = inv_a * np.sum(q * e2, axis=1)
+                    hit = valid & (u >= -eps) & (u <= 1.0 + eps) & (v >= -eps) & ((u + v) <= 1.0 + eps) & (t >= -eps) & (t <= 1.0 + eps)
+                    if np.any(hit):
+                        return True
+            if np.any(coplanar_mask):
+                if _coplanar_pair_hits(ca[coplanar_mask], cb[coplanar_mask], eps=eps):
+                    return True
+    return False
 
-    for src, dst in ((ta_hit, tb_hit), (tb_hit, ta_hit)):
-        edges_p0 = np.concatenate([src[:, 0, :], src[:, 1, :], src[:, 2, :]], axis=0)
-        edges_p1 = np.concatenate([src[:, 1, :], src[:, 2, :], src[:, 0, :]], axis=0)
-        dirs = edges_p1 - edges_p0
 
-        v0 = dst[:, 0, :]
-        e1 = dst[:, 1, :] - v0
-        e2 = dst[:, 2, :] - v0
+def _point_in_tris(pt: np.ndarray, tris: np.ndarray) -> bool:
+    """Parity (+X,+0.17Y,+0.13Z skew) ray-triangle odd/even test for closed-mesh containment."""
+    if len(tris) == 0:
+        return False
+    d = np.array([1.0, 0.173205, 0.1319], dtype=np.float64)
+    v0 = tris[:, 0, :]
+    e1 = tris[:, 1, :] - v0
+    e2 = tris[:, 2, :] - v0
+    h = np.cross(d[None, :], e2)
+    a = np.sum(h * e1, axis=1)
+    valid = np.abs(a) > 1e-10
+    if not np.any(valid):
+        return False
+    f = np.where(valid, 1.0 / np.where(valid, a, 1.0), 0.0)
+    s = pt[None, :] - v0
+    u = f * np.sum(s * h, axis=1)
+    q = np.cross(s, e1)
+    v = f * np.sum(d[None, :] * q, axis=1)
+    t = f * np.sum(e2 * q, axis=1)
+    hits = valid & (u >= 0.0) & (u <= 1.0) & (v >= 0.0) & ((u + v) <= 1.0) & (t > 1e-7)
+    return (int(np.sum(hits)) % 2) == 1
 
-        p0 = edges_p0[:, None, :]
-        d = dirs[:, None, :]
-        h = np.cross(d, e2[None, :, :])
-        a_det = np.einsum("ijk,jk->ij", h, e1)
-        valid = np.abs(a_det) > 1e-8
-        if not np.any(valid):
-            continue
-        inv_a = np.where(valid, 1.0 / np.where(valid, a_det, 1.0), 0.0)
-        s_vec = p0 - v0[None, :, :]
-        u = inv_a * np.sum(s_vec * h, axis=2)
-        q = np.cross(s_vec, e1[None, :, :])
-        v = inv_a * np.sum(d * q, axis=2)
-        t = inv_a * np.einsum("ijk,jk->ij", q, e2)
-        hit = valid & (u >= 0.0) & (u <= 1.0) & (v >= 0.0) & ((u + v) <= 1.0) & (t > 1e-4) & (t < 1.0 - 1e-4)
-        if np.any(hit):
+
+def _meshes_intersect_exact(tris_a: np.ndarray, tris_b: np.ndarray, eps: float = 1e-6) -> bool:
+    """Full mesh intersection: lossless triangle crossing + coplanar overlap + nested containment."""
+    if _triangles_intersect_mt(tris_a, tris_b, eps=eps):
+        return True
+    if len(tris_a) == 0 or len(tris_b) == 0:
+        return False
+    a_min, a_max = tris_a.reshape(-1, 3).min(axis=0), tris_a.reshape(-1, 3).max(axis=0)
+    b_min, b_max = tris_b.reshape(-1, 3).min(axis=0), tris_b.reshape(-1, 3).max(axis=0)
+    if np.all(b_min >= a_min - eps) and np.all(b_max <= a_max + eps):
+        if _point_in_tris(tris_b[0, 0], tris_a):
+            return True
+    if np.all(a_min >= b_min - eps) and np.all(a_max <= b_max + eps):
+        if _point_in_tris(tris_a[0, 0], tris_b):
             return True
     return False
 
@@ -359,7 +447,7 @@ def check_frame_3d_collisions(
                 mb = meshes[pb["model_key"]]
                 wva = _transform_mesh_world(ma, pa)
                 wvb = _transform_mesh_world(mb, pb)
-                if _triangles_intersect_mt(wva[ma["faces"]], wvb[mb["faces"]]):
+                if _meshes_intersect_exact(wva[ma["faces"]], wvb[mb["faces"]]):
                     glb_intersections.append(pair_rec)
 
     if pedestrians and n >= 1:
@@ -390,7 +478,7 @@ def check_frame_3d_collisions(
                     ma = meshes[vp["model_key"]]
                     wva = _transform_mesh_world(ma, vp)
                     wvp = _transform_mesh_world(pm, ped_pose)
-                    hit_mesh = _triangles_intersect_mt(wva[ma["faces"]], wvp[pm["faces"]])
+                    hit_mesh = _meshes_intersect_exact(wva[ma["faces"]], wvp[pm["faces"]])
                 if hit_mesh:
                     ped_veh_intersections.append(
                         {

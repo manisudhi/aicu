@@ -764,6 +764,9 @@ export class LiveDuelController {
     this.lastAppliedTransitionSeq = -1;
     this.setFocusedJunction(null);
     this.bannerEl.classList.add("hidden");
+    this.bannerTitleEl.textContent = "";
+    this.bannerSubEl.textContent = "";
+    this.bannerMetaEl.textContent = "";
     this.stressOverlayEl.classList.add("hidden");
     this.clockEl.textContent = "0.0";
     this.releaseAmbulanceTracking();
@@ -1378,6 +1381,9 @@ export class LiveDuelController {
   private updateDuelBannerUi(banner?: ScenarioDirectorInfo): void {
     if (!banner || !banner.title || (!banner.dynamic_mode && banner.transition_seq === 0)) {
       this.bannerEl.classList.add("hidden");
+      this.bannerTitleEl.textContent = "";
+      this.bannerSubEl.textContent = "";
+      this.bannerMetaEl.textContent = "";
       return;
     }
     this.bannerEl.classList.remove("hidden");

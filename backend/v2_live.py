@@ -194,10 +194,10 @@ def _v2_worker_main(
             },
         }
 
-    def _freeze_static_v2() -> None:
+    def _freeze_static_v2(include_dyn: bool = False) -> None:
         try:
             for vid in list(libsumo.simulation.getPendingVehicles()):
-                if not str(vid).startswith(("dyn_", "v2_amb_dyn_")):
+                if include_dyn or not str(vid).startswith(("dyn_", "v2_amb_dyn_")):
                     try:
                         libsumo.vehicle.remove(vid)
                     except Exception:
@@ -249,9 +249,22 @@ def _v2_worker_main(
                 _emit(build_reset_done_message(st.scenario, st.seed, control_epoch=st.control_epoch, controller=st.controller_name))
 
             if director.dynamic_mode:
-                spawns, _, _ = director.plan_step(env.sim_time, len(env._latest_vehicles), v2_route_table)
-                if director.spillback_stage in ("clearing", "cleared"):
-                    _freeze_static_v2()
+                _freeze_static_v2(include_dyn=False)
+                try:
+                    pending_dyn = sum(
+                        1 for vid in libsumo.simulation.getPendingVehicles()
+                        if str(vid).startswith("dyn_")
+                    )
+                except Exception:
+                    pending_dyn = 0
+                spawns, _, _ = director.plan_step(
+                    env.sim_time,
+                    len(env._latest_vehicles),
+                    v2_route_table,
+                    pending_insertions=pending_dyn,
+                )
+                if director.spillback_stage in ("clearing", "cleared") or len(env._latest_vehicles) >= director.banner_payload(0)["active_cap"]:
+                    _freeze_static_v2(include_dyn=True)
                 elif spawns:
                     for sp in spawns:
                         try:

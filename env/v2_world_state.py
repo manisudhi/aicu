@@ -78,21 +78,48 @@ class WorldStateEngineV2:
         """2D longitudinal-lateral topological reachability check sampled at 0.5m lateral resolution."""
         amb_pos = float(amb["lane_pos"])
         amb_len, amb_w, _ = VEH_FOOTPRINT["ambulance"]
-        req_width = amb_w + 0.15  # 1.95 m + 0.15 m safety margin = 2.10 m
-        grid_samples = [0.25 + 0.5 * i for i in range(21)]  # 0.25 .. 10.25 across 10.5 m carriageway
-        ahead = [
-            vs for vs in edge_vehs
-            if vs["id"] != amb["id"] and float(vs["lane_pos"]) > amb_pos
-        ]
-        try:
-            amb_lat = float(libsumo.vehicle.getLateralLanePosition(amb["id"])) + 5.25
-        except Exception:
-            amb_lat = float(amb.get("lat_center_m", 5.25))
+        safety_buf = 0.15
+        req_width = amb_w + safety_buf
+        grid_samples = [0.25 + 0.5 * i for i in range(21)]
+        ahead = sorted(
+            [vs for vs in edge_vehs if vs["id"] != amb["id"] and float(vs["lane_pos"]) > amb_pos],
+            key=lambda v: (float(v["lane_pos"]), str(v["id"])),
+        )
+        unknown_lat_count = 0
+        if "lat_center_m" in amb and amb["lat_center_m"] is not None:
+            amb_lat = float(amb["lat_center_m"])
+        else:
+            try:
+                amb_lat = float(libsumo.vehicle.getLateralLanePosition(amb["id"])) + 5.25
+            except Exception:
+                amb_lat = None
+                unknown_lat_count += 1
+
+        if amb_lat is None:
+            return {
+                "sample_points_count": len(grid_samples),
+                "connected_passage_exists": False,
+                "max_free_opening_m": 0.0,
+                "raw_width_margin_m": round(-amb_w, 3),
+                "narrowest_connected_margin_m": round(-req_width, 3),
+                "first_pinch_m": 0.0,
+                "usable_refuge_width_m": 0.0,
+                "blocker_count": len(ahead),
+                "first_blocker_class": ahead[0]["type"] if ahead else None,
+                "first_blocker_ind": ahead[0].get("ind", "") if ahead else None,
+                "blocker_clear_est_s": 0.0,
+                "amb_lat_center_m": None,
+                "amb_edges_m": None,
+                "unknown_lateral_count": unknown_lat_count,
+                "reachability_status": "unknown",
+            }
 
         if not ahead:
             return {
                 "sample_points_count": len(grid_samples),
                 "connected_passage_exists": True,
+                "max_free_opening_m": 10.5,
+                "raw_width_margin_m": round(10.5 - amb_w, 3),
                 "narrowest_connected_margin_m": round(10.5 - req_width, 3),
                 "first_pinch_m": round(max(0.0, edge_len - amb_pos), 2),
                 "usable_refuge_width_m": round(10.5 - amb_w, 2),
@@ -102,44 +129,49 @@ class WorldStateEngineV2:
                 "blocker_clear_est_s": 0.0,
                 "amb_lat_center_m": round(amb_lat, 3),
                 "amb_edges_m": [round(amb_lat - amb_w * 0.5, 3), round(amb_lat + amb_w * 0.5, 3)],
+                "unknown_lateral_count": 0,
+                "reachability_status": "observed",
             }
 
-        # Precompute [back, front, lat_min, lat_max, vehicle] intervals for all vehicles ahead
         occ_boxes: list[tuple[float, float, float, float, dict[str, Any]]] = []
         for vs in ahead:
             v_front = float(vs["lane_pos"])
             v_len = float(vs.get("length", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[0]))
-            v_w = VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1]
+            v_w = float(vs.get("width", VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1]))
             v_back = v_front - v_len
+            v_lat: float | None = None
             if "lat_center_m" in vs:
-                v_lat = float(vs["lat_center_m"])
+                v_lat = None if vs["lat_center_m"] is None else float(vs["lat_center_m"])
             else:
                 try:
                     v_lat = float(libsumo.vehicle.getLateralLanePosition(vs["id"])) + 5.25
                 except Exception:
-                    v_lat = 5.25
-            occ_boxes.append((v_back, v_front, max(0.0, v_lat - v_w * 0.5), min(10.5, v_lat + v_w * 0.5), vs))
+                    v_lat = None
+            if v_lat is None:
+                unknown_lat_count += 1
+                # Missing lateral data must NOT center vehicle and certify clearance: treat as unknown across strip
+                occ_boxes.append((v_back, v_front, 0.0, 10.5, vs))
+            else:
+                occ_boxes.append((v_back, v_front, max(0.0, v_lat - v_w * 0.5), min(10.5, v_lat + v_w * 0.5), vs))
 
-        # Evaluate cross-sections from ambulance front bumper to stop line at 2.0 m steps + every vehicle rear/front
         slices_s = sorted(
             {min(edge_len, max(amb_pos, b[0])) for b in occ_boxes}
             | {min(edge_len, amb_pos + 2.0 * k) for k in range(int(max(1.0, edge_len - amb_pos) // 2.0) + 1)}
         )
 
-        # Track connected open lateral intervals [y0, y1] starting at ambulance lateral position
-        reachable_intervals: list[tuple[float, float]] = [(max(0.0, amb_lat - req_width * 0.5), min(10.5, amb_lat + req_width * 0.5))]
+        reachable_intervals: list[tuple[float, float]] = [(max(0.0, amb_lat - amb_w * 0.5), min(10.5, amb_lat + amb_w * 0.5))]
         narrowest_margin = 10.5 - req_width
+        min_raw_margin = 10.5 - amb_w
+        min_free_open = 10.5
         first_pinch_m = max(0.0, edge_len - amb_pos)
         pinch_blockers: list[dict[str, Any]] = []
         connected_ok = True
         max_refuge_span = 0.0
 
         for s in slices_s:
-            # All vehicles whose longitudinal extent intersects a 1.0m window around slice s
             hits = [b for b in occ_boxes if b[0] <= s + 0.5 and b[1] >= s - 0.5]
             if not hits:
                 continue
-            # Merge occupied lateral intervals across hits
             segs = sorted((h[2], h[3]) for h in hits)
             merged: list[tuple[float, float]] = []
             for y0, y1 in segs:
@@ -148,7 +180,6 @@ class WorldStateEngineV2:
                 else:
                     merged[-1] = (merged[-1][0], max(merged[-1][1], y1))
 
-            # Invert merged occupied segments inside [0.0, 10.5] -> free open lateral intervals
             open_spans: list[tuple[float, float]] = []
             cur = 0.0
             for oy0, oy1 in merged:
@@ -158,7 +189,6 @@ class WorldStateEngineV2:
             if cur < 10.5:
                 open_spans.append((cur, 10.5))
 
-            # Filter open spans reachable from previous longitudinal slice with <= 2.0 m lateral transition & >= req_width
             next_reachable: list[tuple[float, float]] = []
             best_open_here = max((o1 - o0 for o0, o1 in open_spans), default=0.0)
             max_refuge_span = max(max_refuge_span, sum(o1 - o0 for o0, o1 in open_spans))
@@ -168,7 +198,12 @@ class WorldStateEngineV2:
                 if any(min(o1, r1 + 2.0) - max(o0, r0 - 2.0) >= 0.4 for r0, r1 in reachable_intervals):
                     next_reachable.append((o0, o1))
 
+            raw_margin_here = best_open_here - amb_w
             margin_here = best_open_here - req_width
+            if best_open_here < min_free_open:
+                min_free_open = best_open_here
+            if raw_margin_here < min_raw_margin:
+                min_raw_margin = raw_margin_here
             if margin_here < narrowest_margin:
                 narrowest_margin = margin_here
                 first_pinch_m = min(first_pinch_m, max(0.0, s - amb_pos))
@@ -176,14 +211,14 @@ class WorldStateEngineV2:
             if not next_reachable:
                 connected_ok = False
                 if not pinch_blockers:
-                    first_pinch_m = max(0.0, s - amb_pos)
-                    for b in hits:
+                    first_pinch_m = max(0.0, min(b[0] for b in hits) - amb_pos)
+                    for b in sorted(hits, key=lambda x: (x[0], x[2], str(x[4]["id"]))):
                         vs_b = b[4]
                         pinch_blockers.append(
                             {
                                 "veh_id": vs_b["id"],
                                 "class": vs_b["type"],
-                                "dist_ahead_m": round(max(0.0, float(vs_b["lane_pos"]) - amb_pos), 2),
+                                "dist_ahead_m": round(max(0.0, b[0] - amb_pos), 2),
                                 "speed": round(float(vs_b["speed"]), 2),
                                 "observed_ind": vs_b.get("ind", ""),
                             }
@@ -191,22 +226,11 @@ class WorldStateEngineV2:
                 break
             reachable_intervals = next_reachable
 
-        if not connected_ok and not pinch_blockers:
-            for b in occ_boxes:
-                vs_b = b[4]
-                pinch_blockers.append(
-                    {
-                        "veh_id": vs_b["id"],
-                        "class": vs_b["type"],
-                        "dist_ahead_m": round(max(0.0, float(vs_b["lane_pos"]) - amb_pos), 2),
-                        "speed": round(float(vs_b["speed"]), 2),
-                        "observed_ind": vs_b.get("ind", ""),
-                    }
-                )
-
         return {
             "sample_points_count": len(grid_samples),
-            "connected_passage_exists": connected_ok,
+            "connected_passage_exists": connected_ok and unknown_lat_count == 0,
+            "max_free_opening_m": round(min_free_open, 3),
+            "raw_width_margin_m": round(min_raw_margin, 3),
             "narrowest_connected_margin_m": round(narrowest_margin, 3),
             "first_pinch_m": round(first_pinch_m, 2),
             "usable_refuge_width_m": round(max_refuge_span, 2),
@@ -214,14 +238,13 @@ class WorldStateEngineV2:
             "first_blocker_class": pinch_blockers[0]["class"] if pinch_blockers else None,
             "first_blocker_ind": pinch_blockers[0]["observed_ind"] if pinch_blockers else None,
             "blocker_clear_est_s": round(
-                max(
-                    (blk["dist_ahead_m"] + 8.0) / max(1.2, blk["speed"] + 1.5)
-                    for blk in pinch_blockers
-                ),
+                max((blk["dist_ahead_m"] + 8.0) / max(1.2, blk["speed"] + 1.5) for blk in pinch_blockers),
                 2,
             ) if pinch_blockers else 0.0,
             "amb_lat_center_m": round(amb_lat, 3),
             "amb_edges_m": [round(amb_lat - amb_w * 0.5, 3), round(amb_lat + amb_w * 0.5, 3)],
+            "unknown_lateral_count": unknown_lat_count,
+            "reachability_status": "unknown" if unknown_lat_count > 0 else "observed",
         }
 
     def update(
