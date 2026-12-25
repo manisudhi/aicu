@@ -456,12 +456,22 @@ class WorldStateEngineV2:
                     "S04_unserved": {"oldest_wait_s": round(self._unserved_wait_s[key], 1), "offered_green_no_dep": self._offered_green_no_dep[key], "since_last_dep_s": round(self._since_last_discharge_s[key], 1), "status": "observed"},
                     "S06_late_entrants": {"count": self._late_entrants[key], "status": "observed"},
                 }
+                planned_g_mov = 25.0 if rt.current_phase in (0, 1) else 15.0
+                rem_green_mov = max(0.0, planned_g_mov - rt.green_elapsed_s) if l_ch in ("G", "g") else 0.0
+                q_clear_est_s = rd.queue_pcu * 1.1
+                usable_after_q = max(0.0, rem_green_mov - q_clear_est_s)
+                comp_feeder_pcu = sum(
+                    PCU_MAP.get(v["type"], 1.0)
+                    for vl2 in self.net.vehicle_links[jid]
+                    if vl2.to_edge == vl.to_edge and vl2.movement_id != vl.movement_id
+                    for v in by_edge.get(vl2.from_edge, [])
+                )
                 corridor_obs[vl.movement_id] = {
                     "C01_exit_space": {"clear_dist_m": round(nearest_exit_obst, 2), "usable_width_m": round(max(0.0, 10.5 - occ_width_loss), 2), "status": "observed"},
                     "C02_spillback": {"tail_dist_m": round(halted_tail_dist, 2), "closing_speed_mps": round(closing_spd, 2), "time_to_spillback_s": time_to_spillback_s, "status": "estimated" if time_to_spillback_s else "unknown"},
                     "C03_released_waves": {"count": len(waves), "pcu": round(sum(w["pcu"] for w in waves), 2), "status": "observed"},
-                    "C04_usable_green_s": {"est_s": round(max(0.0, rt.remaining_transition_s + (DECISION_INTERVAL_SEC if l_ch in ("G", "g") else 0.0)), 2), "status": "estimated"},
-                    "C05_competing_feeders": {"exit_edge": vl.to_edge, "shared_exit_demand_pcu": round(sum(PCU_MAP.get(v["type"], 1.0) for v in out_vehs), 2), "status": "estimated"},
+                    "C04_usable_green_s": {"est_s": round(usable_after_q, 2), "queue_clear_s": round(q_clear_est_s, 2), "status": "estimated"},
+                    "C05_competing_feeders": {"exit_edge": vl.to_edge, "competing_feeder_pcu": round(comp_feeder_pcu, 2), "shared_exit_demand_pcu": round(sum(PCU_MAP.get(v["type"], 1.0) for v in out_vehs), 2), "status": "estimated"},
                     "C06_green_no_flow": {"sec": round(self._green_without_flow_s[key], 1), "suspected": "exit_blocked" if nearest_exit_obst < 20.0 else ("turning_queue" if demand_pcu > 0 else "none"), "status": "observed"},
                     "C07_freshness": {"packet_age_s": rd.packet_age_s, "seq": self._seq, "confidence": rd.sensor_confidence, "status": "observed"},
                     "C08_far_outlet": {"downstream_node": to_node, "status_tag": dn_arm_status, "status": "observed" if to_node else "free_boundary"},

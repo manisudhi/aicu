@@ -1,0 +1,5 @@
+scenario,circular_active,cycle_links_count,rain_or_kerb_flag,status
+c15_closed_loop_4_links,True,4,False,PASS
+c15_open_chain_non_cyclic,False,0,False,PASS
+sec6c_rain,False,0,True,PASS
+sec6c_bus_stop,False,0,False,PASS

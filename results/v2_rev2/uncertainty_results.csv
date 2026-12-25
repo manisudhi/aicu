@@ -1,0 +1,10 @@
+test_id,expected,actual,status
+boundary_39.9m,"40m=1,40_150=0,150m=1","40m=1,40_150=0,150m=1",PASS
+boundary_40.0m,"40m=1,40_150=0,150m=1","40m=1,40_150=0,150m=1",PASS
+boundary_40.1m,"40m=0,40_150=1,150m=1","40m=0,40_150=1,150m=1",PASS
+boundary_149.9m,"40m=0,40_150=1,150m=1","40m=0,40_150=1,150m=1",PASS
+boundary_150.0m,"40m=0,40_150=1,150m=1","40m=0,40_150=1,150m=1",PASS
+boundary_150.1m,"40m=0,40_150=0,150m=0","40m=0,40_150=0,150m=0",PASS
+empty_approach_no_false_fraction,blinker_known_fraction_40m=None,None,PASS
+missing_blinker_tracked_as_unknown,unknown_count>0,"unknown=7,known_frac=0.93",PASS
+zero_route_leakage_ast,0,0,PASS

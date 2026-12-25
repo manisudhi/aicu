@@ -1,0 +1,41 @@
+feature_id,normal_status,fault_edge_status,normal_sample,fault_edge_sample,status
+S01,PASS,PASS,"{'lamp': 'G', 'current_phase': 7, 'target': 7, 'stage': 'GREEN', 'rem_s': 0.0, 'status': 'observed'}",stage+rem>=0,PASS
+S02,PASS,PASS,"{'occupied': False, 'est_rear_clear_s': 0.0, 'status': 'observed'}",clear_s>=0,PASS
+S03,PASS,PASS,DONT_WALK,independent_occ,PASS
+S04,PASS,PASS,"{'oldest_wait_s': 0.0, 'offered_green_no_dep': 3, 'since_last_dep_s': 0.0, 'status': 'observed'}",offered_int,PASS
+S05,PASS,PASS,"{'mode': 'comb_24p', 'stage': 'GREEN', 'no_feasible_count': 0, 'status': 'observed'}",no_feasible>=0,PASS
+S06,PASS,PASS,"{'count': 0, 'status': 'observed'}",observed,PASS
+C01,PASS,PASS,"{'clear_dist_m': 34.7, 'usable_width_m': 10.5, 'status': 'observed'}",width<=10.5,PASS
+C02,PASS,PASS,"{'tail_dist_m': 2.1, 'closing_speed_mps': 0.0, 'time_to_spillback_s': None, 'status': 'unknown'}",no_false_zero,PASS
+C03,PASS,PASS,"{'count': 0, 'pcu': 0, 'status': 'observed'}",pcu>=0,PASS
+C04,PASS,PASS,"{'est_s': 0.0, 'queue_clear_s': 0.0, 'status': 'estimated'}",subtracts_q,PASS
+C05,PASS,PASS,"{'exit_edge': 'J1_to_J2', 'competing_feeder_pcu': 7.5, 'shared_exit_demand_pcu': 3.0, 'status': 'estimated'}",estimated,PASS
+C06,PASS,PASS,"{'sec': 0.0, 'suspected': 'turning_queue', 'status': 'observed'}",suspected_tag,PASS
+C07,PASS,PASS,"{'packet_age_s': 0.0, 'seq': 8, 'confidence': 0.93, 'status': 'observed'}",seq_monotone,PASS
+C08,PASS,PASS,"{'downstream_node': 'J2', 'status_tag': 'draining', 'status': 'observed'}",free_boundary,PASS
+C09,PASS,PASS,"{'stock_delta': -2, 'status': 'estimated'}",estimated,PASS
+C10,PASS,PASS,"{'splits_40_150': {'l': 0.2116, 's': 0.5768, 'r': 0.2116}, 'known_40m_frac': None, 'status': 'estimated_far_observed_near'}",sum~1.0,PASS
+C11,PASS,PASS,"{'deferred_s': 0.0, 'status': 'observed'}",observed,PASS
+C12,PASS,PASS,"{'spread_s': None, 'status': 'unknown'}",None_when_empty,PASS
+C13,PASS,PASS,"{'dep_5s': 2, 'residual_q_pcu': 0.0, 'status': 'observed'}",residual>=0,PASS
+C14,PASS,PASS,"{'waiting_outside': 0, 'status': 'observed'}",observed,PASS
+C15,PASS,PASS,"{'cycle_links_count': 0, 'blocked_directed_links': 0, 'circular_active': False, 'duration_s': 0.0, 'status': 'observed'}",0_or_>=3_cycle,PASS
+A01,PASS,PASS,"{'active': True, 'req_age_s': 25.0, 'status': 'observed'}",age>=0,PASS
+A02,PASS,PASS,"{'arm': 'S', 'dist_stop_m': 224.22, 'lat_center_m': 2.923, 'lat_edges_m': [1.948, 3.898], 'observed_ind': '', 'status': 'observed'}",edges_len_2,PASS
+A03,PASS,PASS,"{'connected_passage_exists': True, 'margin_m': 8.4, 'pinch_m': 224.22, 'samples_0_5m': 21, 'status': 'observed'}",21_samples,PASS
+A04,PASS,PASS,"{'count': 0, 'first_class': None, 'clear_est_s': 0.0, 'blocker_observed_ind': None, 'status': 'observed'}",clear>=0,PASS
+A05,PASS,PASS,"{'refuge_m': 8.55, 'status': 'observed'}",observed,PASS
+A06,PASS,PASS,"{'box_occupied': False, 'exit_clear_m': 285.5, 'status': 'observed'}",observed,PASS
+A07,PASS,PASS,"{'early_s': 14.0, 'median_s': 16.4, 'late_s': 16.4, 'status': 'estimated'}",early<=med<=late,PASS
+A08,PASS,PASS,"{'moving': True, 'entered_box': False, 'status': 'observed'}",bools,PASS
+A09,PASS,PASS,"{'co_amb_count': 4, 'conflicting_at_junction': 0, 'shared_exit_conflicts': 0, 'min_rel_arrival_s': None, 'status': 'observed'}",shared_exit_key,PASS
+A10,PASS,PASS,"{'stationary': False, 'cause': 'signal_or_queue', 'status': 'observed'}",cause_nonempty,PASS
+A11,PASS,PASS,"{'blocker_handoff_ind': None, 'upstream_handoff_valid': True, 'age_s': 0.0, 'acked': True, 'expired': False, 'route_revised': False, 'status': 'observed'}",expiry+reroute_keys,PASS
+A12,PASS,PASS,"{'rem_green_s': 0.0, 'rear_clear_need_s': 16.8, 'can_clear_in_green': False, 'status': 'estimated'}",budget_vs_need,PASS
+A13,PASS,PASS,"{'edge_id': 'J4_to_J1', 'match_conf': 1.0, 'status': 'observed'}",conf=1.0,PASS
+M01,PASS,PASS,"{'counts_40m': {'l': 0, 's': 0, 'r': 0, 'unknown': 0}, 'known_frac': None, 'status': 'observed_with_unknown'}",observed_with_unknown,PASS
+M02,PASS,PASS,"{'blocked_width_m': 0.0, 'bus_kerb': False, 'status': 'observed'}",width+kerb,PASS
+M03,PASS,PASS,"{'left_on_red': False, 'keep_clear': True, 'status': 'observed'}",keep_clear=True,PASS
+M04,PASS,PASS,"{'usable_width_m': 10.5, 'rain': False, 'status': 'observed'}",rain_bool,PASS
+M05,PASS,PASS,"{'min_pax': 26.0, 'max_pax': 112.0, 'status': 'estimated_interval'}",interval,PASS
+M06,PASS,PASS,"{'count': 0, 'status': 'observed'}",vehicles_only_no_ped,PASS
