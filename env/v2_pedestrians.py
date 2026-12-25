@@ -93,6 +93,11 @@ class PedestrianCrossingManager:
         self._preempt_protected_crossings: set[tuple[str, str]] = set()
         self._active_incident_eps: dict[tuple[str, str, str], dict[str, Any]] = {}
         self._pending_next_traces: list[dict[str, Any]] = []
+        self._crossing_edge_to_key: dict[str, tuple[str, str]] = {
+            self._crossing_meta(jid, arm).crossing_edge: (jid, arm)
+            for jid in JUNCTION_IDS
+            for arm in ARMS
+        }
         self.reset(seed)
 
     def reset(self, seed: int = 0) -> None:
@@ -230,7 +235,7 @@ class PedestrianCrossingManager:
                 return True
         return False
 
-    def starved_conflicting_phases(self, jid: str, max_wait_s: float = 28.0, max_waiting_crowd: int = 2) -> set[int]:
+    def starved_conflicting_phases(self, jid: str, max_wait_s: float = 24.0, max_waiting_crowd: int = 5) -> set[int]:
         """Return phases conflicting with any waiting crossing approaching crowd or wait threshold."""
         blocked: set[int] = set()
         for arm in ARMS:
@@ -246,7 +251,9 @@ class PedestrianCrossingManager:
         for arm in ARMS:
             c_st = self.crossings[jid][arm]
             if c_st.signal_state == SIGNAL_DONT_WALK and c_st.waiting_count > 0:
-                if c_st.oldest_wait_s >= min_wait_s or c_st.waiting_count >= 1:
+                if c_st.oldest_wait_s >= 20.0 or c_st.waiting_count >= 5:
+                    return True
+                if c_st.oldest_wait_s >= min_wait_s or c_st.waiting_count >= 2:
                     if phase_idx is None or phase_idx in self._crossing_meta(jid, arm).conflicting_phases:
                         return True
         return False
@@ -388,19 +395,33 @@ class PedestrianCrossingManager:
                 if matched_crossing is not None:
                     break
 
-            # Detect pedestrians waiting near stop line on incoming sidewalk or walkingarea
-            if matched_crossing is None and spd < 0.25:
-                for jid in JUNCTION_IDS:
-                    for arm in ARMS:
-                        inc_e = self.net.incoming_edges[jid][arm]
-                        edge_len = self.net.edge_lengths.get(inc_e, 260.0)
-                        cm = self._crossing_meta(jid, arm)
-                        if (
-                            (road_id == inc_e and lane_pos >= edge_len - 18.0)
-                            or road_id == cm.walkingarea_from.rsplit("_", 1)[0]
-                        ):
-                            waiting_by_crossing[(jid, arm)].append(wait_s)
-                            break
+            # Detect pedestrians waiting at stop curb on EITHER walkingarea end or incoming/outgoing sidewalk via getNextEdge
+            if matched_crossing is None and spd < 0.35:
+                try:
+                    next_edge = libsumo.person.getNextEdge(pid)
+                except Exception:
+                    next_edge = ""
+                target_cross = self._crossing_edge_to_key.get(next_edge)
+                if target_cross is not None:
+                    t_jid, t_arm = target_cross
+                    inc_e = self.net.incoming_edges[t_jid][t_arm]
+                    edge_len = self.net.edge_lengths.get(inc_e, 260.0)
+                    if (
+                        road_id.startswith(f":{t_jid}_w")
+                        or (road_id == inc_e and lane_pos >= edge_len - 18.0)
+                        or (not road_id.startswith(":") and lane_pos <= 18.0)
+                    ):
+                        waiting_by_crossing[target_cross].append(wait_s)
+                elif road_id.startswith(":"):
+                    for jid in JUNCTION_IDS:
+                        if not road_id.startswith(f":{jid}_w"):
+                            continue
+                        for arm in ARMS:
+                            cm = self._crossing_meta(jid, arm)
+                            wa_from = cm.walkingarea_from.rsplit("_", 1)[0]
+                            if road_id == wa_from:
+                                waiting_by_crossing[(jid, arm)].append(wait_s)
+                                break
 
             # Safety transition tracking for crossing entry and completion
             prev_c = prev.last_crossing if prev else None
@@ -584,8 +605,8 @@ class PedestrianCrossingManager:
 
                 if c_st.signal_state == SIGNAL_WALK:
                     c_st.remaining_phase_s = max(0.0, WALK_MIN_SEC - c_st.signal_elapsed_s)
-                    # End WALK -> CLEARANCE when walk timer expires OR urgent preemption requests it
-                    if c_st.signal_elapsed_s >= WALK_MIN_SEC or (is_preempted and c_st.signal_elapsed_s >= 2.0):
+                    # End WALK -> CLEARANCE when walk timer expires OR preemption requests early transition (after >= 4.0 s)
+                    if c_st.signal_elapsed_s >= WALK_MIN_SEC or (is_preempted and c_st.signal_elapsed_s >= 4.0):
                         c_st.signal_state = SIGNAL_CLEARANCE
                         c_st.signal_elapsed_s = 0.0
                         c_st.remaining_phase_s = CLEARANCE_MIN_SEC
@@ -602,11 +623,11 @@ class PedestrianCrossingManager:
                         c_st.remaining_phase_s = 0.0
                 else:  # SIGNAL_DONT_WALK
                     c_st.remaining_phase_s = 0.0
-                    # Only open WALK if pedestrians are waiting, no active conflicting vehicle movement, box clear, and not preempted
+                    # Open WALK whenever crossing waiters exist, no active conflict, box clear, and not preempted (or starvation guard)
                     if (
                         not has_veh_conflict
                         and not box_busy
-                        and not is_preempted
+                        and (not is_preempted or c_st.waiting_count >= 5 or c_st.oldest_wait_s >= 30.0)
                         and c_st.waiting_count > 0
                     ):
                         c_st.signal_state = SIGNAL_WALK

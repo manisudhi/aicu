@@ -208,7 +208,9 @@ class IndianTrafficEnvV2:
             "--pedestrian.model",
             "striping",
             "--pedestrian.striping.stripe-width",
-            "0.64",
+            "0.45",
+            "--pedestrian.striping.dawdling",
+            "0.0",
             "--pedestrian.striping.jamtime",
             "-1",
             "--seed",
@@ -406,7 +408,11 @@ class IndianTrafficEnvV2:
         starved_ped = (
             self.pedestrians.starved_conflicting_phases(jid)
             if (self.enable_pedestrians and not preempt_urgent)
-            else set()
+            else (
+                self.pedestrians.starved_conflicting_phases(jid, max_wait_s=30.0, max_waiting_crowd=5)
+                if self.enable_pedestrians
+                else set()
+            )
         )
 
         # Inspect near-zone vehicles on incoming arms to enforce F03 single-strip physical compatibility
@@ -602,7 +608,14 @@ class IndianTrafficEnvV2:
                             rt.all_red_extension_s += self.dt
                         elif (
                             self.enable_pedestrians
-                            and jid not in preempt_set
+                            and (
+                                jid not in preempt_set
+                                or any(
+                                    self.pedestrians.crossings[jid][a].waiting_count >= 5
+                                    or self.pedestrians.crossings[jid][a].oldest_wait_s >= 30.0
+                                    for a in ARMS
+                                )
+                            )
                             and self.pedestrians.has_pending_walk_service(jid, target)
                         ):
                             # Hold one ALL_RED tick so step_signals sees all-red + empty box and grants WALK
