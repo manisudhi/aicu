@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import sys
@@ -227,7 +228,8 @@ def generate_route_file_v2(
         out_path = DEMAND_V2_DIR / f"{scenario}_s{seed}_{duration_s}s.rou.xml"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    rng = random.Random(hash((scenario, seed, duration_s)) & 0xFFFFFFFF)
+    seed_bytes = hashlib.sha256(f"{scenario}:{seed}:{duration_s}".encode("utf-8")).digest()
+    rng = random.Random(int.from_bytes(seed_bytes[:8], "big"))
     vtypes_order = list(spec["weights"].keys())
     vtype_w = [spec["weights"][vt] for vt in vtypes_order]
     pairs = list(route_table.keys())

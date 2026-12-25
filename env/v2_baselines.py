@@ -104,18 +104,30 @@ class BaseV2Controller:
         raise NotImplementedError
 
 
+HIST_STAGGER_OFFSETS: dict[str, float] = {"J1": 0.0, "J2": 20.0, "J3": 40.0, "J4": 10.0, "J5": 30.0, "J6": 50.0}
+
+
 class FixedTimeV2Controller(BaseV2Controller):
     name = "fixed_time"
 
-    def __init__(self, action_mode: str, net: V2NetworkRegistry) -> None:
+    def __init__(self, action_mode: str, net: V2NetworkRegistry, staggered: bool | None = None) -> None:
         super().__init__(action_mode, net)
         self.schedule = FIXED_SCHEDULES[action_mode]
+        self.staggered = (action_mode == "hist_4p") if staggered is None else bool(staggered)
         self._slot_idx: dict[str, int] = {jid: 0 for jid in JUNCTION_IDS}
         self._slot_elapsed: dict[str, float] = {jid: 0.0 for jid in JUNCTION_IDS}
+        self.reset()
 
     def reset(self) -> None:
-        self._slot_idx = {jid: 0 for jid in JUNCTION_IDS}
-        self._slot_elapsed = {jid: 0.0 for jid in JUNCTION_IDS}
+        cycle_len = sum(d for _, d in self.schedule)
+        for jid in JUNCTION_IDS:
+            off = (HIST_STAGGER_OFFSETS.get(jid, 0.0) % cycle_len) if self.staggered else 0.0
+            idx = 0
+            while idx < len(self.schedule) and off >= self.schedule[idx][1]:
+                off -= self.schedule[idx][1]
+                idx = (idx + 1) % len(self.schedule)
+            self._slot_idx[jid] = idx
+            self._slot_elapsed[jid] = off
 
     def select_actions(
         self,

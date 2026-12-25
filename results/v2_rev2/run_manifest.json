@@ -1,0 +1,224 @@
+{
+  "git_head": "47f6b17a9488b1454a52a600e74bd715aaf4eb8b",
+  "python_version": "3.12.10",
+  "os": "Windows-11-10.0.22621-SP0",
+  "versions": {
+    "trimesh": "5.2.6",
+    "shapely": "2.2.0",
+    "sumo_libsumo": "(22, 'SUMO 1.29.0')"
+  },
+  "immutable_baseline_preservation": {
+    "sumo_net/v2/phase4_benchmark_3600s.json": true,
+    "sumo_net/v2/phase3_collision_report.json": true,
+    "sumo_net/v2/geometry_audit_v2.json": true,
+    "sumo_net/v2/tls_phases_v2.json": true,
+    "sumo_net/v2/demand_v2/manifest_v2.json": true,
+    "docs/PHASE1_TO_5_AUDIT_REPORT.md": true,
+    "sumo_net/vtypes.add.xml": true
+  },
+  "preserved_untouched_final_eval_seeds": [
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "unseen_seed_files_detected": [],
+  "checkpoints_v2_24p_metadata": {
+    "checkpoint_root": "checkpoints_v2_24p",
+    "obs_schema_version": "obs_schema_v2",
+    "feature_register_count": 40,
+    "action_mode": "comb_24p",
+    "action_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "num_actions": 24,
+    "normalization": "fresh_running_mean_std_v2_isolated",
+    "pretrained_weights_loaded": null,
+    "legacy_8p_weights_blocked": true,
+    "training_started": false,
+    "awaiting_phase_1_to_5_approval": true
+  },
+  "trajectory_replay": {
+    "trajectory_json": "results/v2_rev2/trajectory_samples.json",
+    "replay_index": "results/v2_rev2/trajectory_replay_index.json",
+    "parquet_note": "skipped (No module named 'pandas')"
+  },
+  "gates": [
+    {
+      "gate_id": "R01",
+      "status": "PASS",
+      "passed": 6,
+      "total": 6,
+      "evidence_file": "regression_results.csv",
+      "note": "6/6 checks PASS"
+    },
+    {
+      "gate_id": "R02",
+      "status": "PASS",
+      "passed": 8,
+      "total": 8,
+      "evidence_file": "regression_results.csv",
+      "note": "8/8 checks PASS"
+    },
+    {
+      "gate_id": "R03",
+      "status": "PASS",
+      "passed": 7,
+      "total": 7,
+      "evidence_file": "regression_results.csv",
+      "note": "7/7 checks PASS"
+    },
+    {
+      "gate_id": "R04",
+      "status": "PASS",
+      "passed": 2,
+      "total": 2,
+      "evidence_file": "regression_results.csv",
+      "note": "2/2 checks PASS"
+    },
+    {
+      "gate_id": "R05",
+      "status": "PASS",
+      "passed": 2,
+      "total": 2,
+      "evidence_file": "regression_results.csv",
+      "note": "2/2 checks PASS"
+    },
+    {
+      "gate_id": "S01_Signal_States_And_Timers",
+      "status": "PASS",
+      "passed": 148,
+      "total": 148,
+      "evidence_file": "signal_state_results.csv;transition_results.csv",
+      "note": "All 24x6=144 phases + min_green + full-body rear overhang + dt=1.0/0.25 3sY/2sR 0-lowercase-g verified"
+    },
+    {
+      "gate_id": "P01_Pedestrian_Safety_3600s",
+      "status": "PASS",
+      "passed": 5,
+      "total": 5,
+      "evidence_file": "pedestrian_events.csv;s01_p01_summary.json",
+      "note": "Zero dont_walk / clearance / occupied-crossing / pose-jump across 3600s (2893 peds, 0 kerb intrusions)"
+    },
+    {
+      "gate_id": "G01_DualBus_And_Mesh_Bounds",
+      "status": "PASS",
+      "passed": 12,
+      "total": 12,
+      "evidence_file": "vehicle_pair_results.csv;mesh_intersection_events.csv",
+      "note": "12 dual-bus West J1 squeeze pairs (0 glb); full-mesh MT+coplanar+containment"
+    },
+    {
+      "gate_id": "G02_Browser_ThreeJS_Parity",
+      "status": "PASS",
+      "passed": 100,
+      "total": 100,
+      "evidence_file": "browser_parity.csv;trajectory_samples.json",
+      "note": "100/100 Chromium THREE.Object3D.matrixWorld parity checks PASS across 0.25x-10x (<1.2e-13m err)"
+    },
+    {
+      "gate_id": "G03_SL2015_Damping_Attribution",
+      "status": "PASS",
+      "passed": 18,
+      "total": 18,
+      "evidence_file": "g03_sl2015_damping_trials.csv",
+      "note": "Isolated single-factor SL2015 runs; bus_only & damped_balanced achieve 0 GLB in 180s mixed_s0"
+    },
+    {
+      "gate_id": "F01_40_Feature_Contracts",
+      "status": "PASS",
+      "passed": 40,
+      "total": 40,
+      "evidence_file": "feature_contract_results.csv",
+      "note": "S01-S06, C01-C15, A01-A13, M01-M06 verified on normal and fault/edge fixtures"
+    },
+    {
+      "gate_id": "U01_Uncertainty_40m_150m_ZeroLeak",
+      "status": "PASS",
+      "passed": 9,
+      "total": 9,
+      "evidence_file": "uncertainty_results.csv",
+      "note": "Exact 39.9/40.0/40.1 & 149.9/150.0/150.1 zones, unknown preservation, 0 AST leakage"
+    },
+    {
+      "gate_id": "Sec6A_Ambulance_Fixtures",
+      "status": "PASS",
+      "passed": 5,
+      "total": 5,
+      "evidence_file": "ambulance_results.csv",
+      "note": "3-bus block, spillback release, 3+ ambulances, 3-junction corridor (blue_light=false), A11 expiry"
+    },
+    {
+      "gate_id": "Sec6C_Coordination_And_Weather",
+      "status": "PASS",
+      "passed": 4,
+      "total": 4,
+      "evidence_file": "coordination_results.csv",
+      "note": "C15 closed 4-link loop vs open chain + rain capacity + bus_stop kerb verified"
+    },
+    {
+      "gate_id": "B01_B10_Benchmark_Pipeline_And_Integrity",
+      "status": "FAIL",
+      "passed": 96,
+      "total": 96,
+      "evidence_file": "benchmark_summary.csv;coverage_matrix.csv",
+      "note": "runs=96, 20/20 scenarios covered, reconciled=False, zero_ped_viol=False, final_seeds_20_24_clean=True"
+    },
+    {
+      "gate_id": "SAFETY_3600s_blocker_aware_16p_SUMO",
+      "status": "PASS",
+      "passed": 40,
+      "total": 40,
+      "evidence_file": "benchmark_summary.csv",
+      "note": "SUMO collision-free status for blocker_aware_16p across 3,600s benchmark runs"
+    },
+    {
+      "gate_id": "SAFETY_3600s_cond_prot_24p_SUMO",
+      "status": "FAIL",
+      "passed": 0,
+      "total": 44,
+      "evidence_file": "benchmark_summary.csv",
+      "note": "Unrestricted/cond_prot_24p SUMO collision gate across 3,600s benchmark runs"
+    },
+    {
+      "gate_id": "SAFETY_3600s_3D_GLB_Mesh_Overlaps",
+      "status": "FAIL",
+      "passed": 0,
+      "total": 96,
+      "evidence_file": "benchmark_summary.csv",
+      "note": "Reported raw without suppression: counts SL2015 sublane GLB penetration episodes over 3,600s"
+    },
+    {
+      "gate_id": "PHASE6_TRAINING_HOLD",
+      "status": "PASS",
+      "passed": 1,
+      "total": 1,
+      "evidence_file": "checkpoints_v2_24p/metadata.json",
+      "note": "training_started=False, awaiting_phase_1_to_5_approval=True"
+    }
+  ]
+}

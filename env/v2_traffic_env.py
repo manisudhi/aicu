@@ -568,6 +568,7 @@ class IndianTrafficEnvV2:
                     {
                         "t": self.sim_time,
                         "arrived": int(libsumo.simulation.getArrivedNumber()),
+                        "departed": int(libsumo.simulation.getDepartedNumber()),
                         "signals": {
                             jid: {
                                 "phase": self._signals[jid].current_phase,

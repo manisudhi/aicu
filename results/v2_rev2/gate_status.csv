@@ -1,0 +1,20 @@
+gate_id,status,passed,total,evidence_file,note
+R01,PASS,6,6,regression_results.csv,6/6 checks PASS
+R02,PASS,8,8,regression_results.csv,8/8 checks PASS
+R03,PASS,7,7,regression_results.csv,7/7 checks PASS
+R04,PASS,2,2,regression_results.csv,2/2 checks PASS
+R05,PASS,2,2,regression_results.csv,2/2 checks PASS
+S01_Signal_States_And_Timers,PASS,148,148,signal_state_results.csv;transition_results.csv,All 24x6=144 phases + min_green + full-body rear overhang + dt=1.0/0.25 3sY/2sR 0-lowercase-g verified
+P01_Pedestrian_Safety_3600s,PASS,5,5,pedestrian_events.csv;s01_p01_summary.json,"Zero dont_walk / clearance / occupied-crossing / pose-jump across 3600s (2893 peds, 0 kerb intrusions)"
+G01_DualBus_And_Mesh_Bounds,PASS,12,12,vehicle_pair_results.csv;mesh_intersection_events.csv,12 dual-bus West J1 squeeze pairs (0 glb); full-mesh MT+coplanar+containment
+G02_Browser_ThreeJS_Parity,PASS,100,100,browser_parity.csv;trajectory_samples.json,100/100 Chromium THREE.Object3D.matrixWorld parity checks PASS across 0.25x-10x (<1.2e-13m err)
+G03_SL2015_Damping_Attribution,PASS,18,18,g03_sl2015_damping_trials.csv,Isolated single-factor SL2015 runs; bus_only & damped_balanced achieve 0 GLB in 180s mixed_s0
+F01_40_Feature_Contracts,PASS,40,40,feature_contract_results.csv,"S01-S06, C01-C15, A01-A13, M01-M06 verified on normal and fault/edge fixtures"
+U01_Uncertainty_40m_150m_ZeroLeak,PASS,9,9,uncertainty_results.csv,"Exact 39.9/40.0/40.1 & 149.9/150.0/150.1 zones, unknown preservation, 0 AST leakage"
+Sec6A_Ambulance_Fixtures,PASS,5,5,ambulance_results.csv,"3-bus block, spillback release, 3+ ambulances, 3-junction corridor (blue_light=false), A11 expiry"
+Sec6C_Coordination_And_Weather,PASS,4,4,coordination_results.csv,C15 closed 4-link loop vs open chain + rain capacity + bus_stop kerb verified
+B01_B10_Benchmark_Pipeline_And_Integrity,FAIL,96,96,benchmark_summary.csv;coverage_matrix.csv,"runs=96, 20/20 scenarios covered, reconciled=False, zero_ped_viol=False, final_seeds_20_24_clean=True"
+SAFETY_3600s_blocker_aware_16p_SUMO,PASS,40,40,benchmark_summary.csv,"SUMO collision-free status for blocker_aware_16p across 3,600s benchmark runs"
+SAFETY_3600s_cond_prot_24p_SUMO,FAIL,0,44,benchmark_summary.csv,"Unrestricted/cond_prot_24p SUMO collision gate across 3,600s benchmark runs"
+SAFETY_3600s_3D_GLB_Mesh_Overlaps,FAIL,0,96,benchmark_summary.csv,"Reported raw without suppression: counts SL2015 sublane GLB penetration episodes over 3,600s"
+PHASE6_TRAINING_HOLD,PASS,1,1,checkpoints_v2_24p/metadata.json,"training_started=False, awaiting_phase_1_to_5_approval=True"

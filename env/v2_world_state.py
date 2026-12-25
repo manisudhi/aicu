@@ -67,6 +67,15 @@ class WorldStateEngineV2:
         self._recovery_timers: dict[tuple[str, str], float] = {
             (jid, f"{a}_{d}"): 0.0 for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
         }
+        self._preempt_was_deferred: dict[tuple[str, str], bool] = {
+            (jid, f"{a}_{d}"): False for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
+        }
+        self._preempt_end_t: dict[tuple[str, str], float | None] = {
+            (jid, f"{a}_{d}"): None for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
+        }
+        self._last_recovery_durations_s: dict[tuple[str, str], list[float]] = {
+            (jid, f"{a}_{d}"): [] for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
+        }
         self._seq = 0
 
     def _compute_continuous_lateral_gap(
@@ -252,11 +261,12 @@ class WorldStateEngineV2:
         env: IndianTrafficEnvV2,
         dt_step: float = DECISION_INTERVAL_SEC,
         preempt_flags: dict[str, bool] | None = None,
+        readings: dict[str, dict[str, ApproachSenseReading]] | None = None,
     ) -> dict[str, Any]:
         self._seq += 1
         sim_t = env.sim_time
         vehs = env._latest_vehicles
-        readings = self.sensors.observe_all_approaches(vehs, sim_t)
+        readings = readings if readings is not None else self.sensors.observe_all_approaches(vehs, sim_t)
         preempt_flags = preempt_flags or {}
 
         # Causal vehicle edge transitions for upstream released traffic & discharge counting
@@ -375,6 +385,20 @@ class WorldStateEngineV2:
                     + rd.estimated_pcu_40_150.get(vl.direction, 0.0)
                 )
 
+                is_deferred_now = bool(preempt_flags.get(jid, False) and l_ch == "r" and demand_pcu > 0.5)
+                if is_deferred_now:
+                    self._deferred_by_priority_s[key] += dt_step
+                    self._preempt_was_deferred[key] = True
+                    self._preempt_end_t[key] = None
+                elif self._preempt_was_deferred.get(key, False) and not preempt_flags.get(jid, False):
+                    if self._preempt_end_t[key] is None:
+                        self._preempt_end_t[key] = sim_t
+                    if deps or (l_ch in ("G", "g") and demand_pcu < 0.5):
+                        rec_dur = max(0.0, sim_t - float(self._preempt_end_t[key]))
+                        self._last_recovery_durations_s[key].append(round(rec_dur, 2))
+                        self._preempt_was_deferred[key] = False
+                        self._preempt_end_t[key] = None
+
                 if deps:
                     self._since_last_discharge_s[key] = 0.0
                     self._green_without_flow_s[key] = 0.0
@@ -386,9 +410,7 @@ class WorldStateEngineV2:
                         if l_ch in ("G", "g"):
                             self._green_without_flow_s[key] += dt_step
                             self._offered_green_no_dep[key] += 1
-                    if preempt_flags.get(jid, False) and l_ch == "r" and demand_pcu > 0.5:
-                        self._deferred_by_priority_s[key] += dt_step
-                    elif l_ch in ("G", "g") and demand_pcu < 0.5:
+                    if l_ch in ("G", "g") and demand_pcu < 0.5:
                         self._recovery_timers[key] = 0.0
 
                 if phase_changed:
@@ -477,7 +499,7 @@ class WorldStateEngineV2:
                     "C08_far_outlet": {"downstream_node": to_node, "status_tag": dn_arm_status, "status": "observed" if to_node else "free_boundary"},
                     "C09_side_inflow": {"stock_delta": len(inc_vehs) - prev_cnt - len(deps), "status": "estimated"},
                     "C10_turn_split": {"splits_40_150": rd.estimated_turn_splits_40_150, "known_40m_frac": rd.blinker_known_fraction_40m, "status": "estimated_far_observed_near"},
-                    "C11_deferred_priority": {"deferred_s": round(self._deferred_by_priority_s[key], 1), "status": "observed"},
+                    "C11_deferred_priority": {"deferred_s": round(self._deferred_by_priority_s[key], 1), "recovery_durations_s": list(self._last_recovery_durations_s[key]), "status": "observed"},
                     "C12_wave_error_s": {"spread_s": round(sum(w["est_travel_s"] for w in waves) / max(1, len(waves)), 2) if waves else None, "status": "estimated" if waves else "unknown"},
                     "C13_discharge": {"dep_5s": len(deps), "residual_q_pcu": round(rd.queue_pcu, 2), "status": "observed"},
                 }

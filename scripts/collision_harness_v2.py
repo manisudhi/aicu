@@ -122,9 +122,14 @@ def load_normalized_vehicle_meshes() -> dict[str, dict[str, Any]]:
             pass
         nb_min = verts.min(axis=0)
         nb_max = verts.max(axis=0)
+        tris_l = verts[faces]
         out[mk] = {
             "vertices": verts,
             "faces": faces,
+            "tris_local": tris_l,
+            "tri_lmin": tris_l.min(axis=1),
+            "tri_lmax": tris_l.max(axis=1),
+            "bounds_local": (nb_min, nb_max),
             "n_triangles": int(n_tris),
             "dims": target_dims,
             "normalized_size": [round(float(x), 4) for x in (nb_max - nb_min)],
@@ -141,12 +146,18 @@ def load_normalized_vehicle_meshes() -> dict[str, dict[str, Any]]:
     ped_mesh = trimesh.util.concatenate([legs, torso, head])
     ped_verts = np.asarray(ped_mesh.vertices, dtype=np.float64)
     ped_faces = np.asarray(ped_mesh.faces, dtype=np.int32)
+    ped_tris = ped_verts[ped_faces]
+    p_min, p_max = ped_verts.min(axis=0), ped_verts.max(axis=0)
     out["pedestrian"] = {
         "vertices": ped_verts,
         "faces": ped_faces,
+        "tris_local": ped_tris,
+        "tri_lmin": ped_tris.min(axis=1),
+        "tri_lmax": ped_tris.max(axis=1),
+        "bounds_local": (p_min, p_max),
         "n_triangles": int(len(ped_faces)),
         "dims": (0.42, 1.52, 0.24),
-        "normalized_size": [round(float(x), 4) for x in (ped_verts.max(axis=0) - ped_verts.min(axis=0))],
+        "normalized_size": [round(float(x), 4) for x in (p_max - p_min)],
     }
     return out
 
@@ -312,13 +323,28 @@ def _triangles_intersect_mt(tris_a: np.ndarray, tris_b: np.ndarray, eps: float =
     ta_max = ta.max(axis=1) + eps
     tb_min = tb.min(axis=1) - eps
     tb_max = tb.max(axis=1) + eps
-    ov_pairs = (
-        np.all(ta_max[:, None, :] >= tb_min[None, :, :], axis=2)
-        & np.all(ta_min[:, None, :] <= tb_max[None, :, :], axis=2)
-    )
-    ia, ib = np.where(ov_pairs)
-    if len(ia) == 0:
+    ia_parts: list[np.ndarray] = []
+    ib_parts: list[np.ndarray] = []
+    blk = 256
+    for s_a in range(0, len(ta), blk):
+        e_a = s_a + blk
+        blk_min = ta_min[s_a:e_a].min(axis=0)
+        blk_max = ta_max[s_a:e_a].max(axis=0)
+        sub_b = np.where(np.all(tb_max >= blk_min, axis=1) & np.all(tb_min <= blk_max, axis=1))[0]
+        if len(sub_b) == 0:
+            continue
+        ov_blk = (
+            np.all(ta_max[s_a:e_a, None, :] >= tb_min[None, sub_b, :], axis=2)
+            & np.all(ta_min[s_a:e_a, None, :] <= tb_max[None, sub_b, :], axis=2)
+        )
+        loc_a, loc_b = np.where(ov_blk)
+        if len(loc_a) > 0:
+            ia_parts.append(loc_a + s_a)
+            ib_parts.append(sub_b[loc_b])
+    if not ia_parts:
         return False
+    ia = np.concatenate(ia_parts)
+    ib = np.concatenate(ib_parts)
 
     # Check ALL overlapping triangle pairs in chunks (never subsample!)
     chunk = 256
@@ -380,6 +406,85 @@ def _point_in_tris(pt: np.ndarray, tris: np.ndarray) -> bool:
     t = f * np.sum(e2 * q, axis=1)
     hits = valid & (u >= 0.0) & (u <= 1.0) & (v >= 0.0) & ((u + v) <= 1.0) & (t > 1e-7)
     return (int(np.sum(hits)) % 2) == 1
+
+
+def _world_aabb_of_pose(mesh_data: dict[str, Any], pose: dict[str, float]) -> tuple[np.ndarray, np.ndarray]:
+    b0, b1 = mesh_data["bounds_local"]
+    xs = [b0[0], b1[0]]
+    ys = [b0[1], b1[1]]
+    zs = [b0[2] * pose["scale_z"], b1[2] * pose["scale_z"]]
+    c = math.cos(pose["rot_y"])
+    s = math.sin(pose["rot_y"])
+    pts = []
+    for lx in xs:
+        for ly in ys:
+            for lz in zs:
+                pts.append([pose["x3"] + lx * c + lz * s, pose["y3"] + ly, pose["z3"] - lx * s + lz * c])
+    arr = np.array(pts, dtype=np.float64)
+    return arr.min(axis=0), arr.max(axis=0)
+
+
+def _filtered_world_tris(mesh_data: dict[str, Any], pose: dict[str, float], ov_min: np.ndarray, ov_max: np.ndarray, eps: float = 1e-4) -> np.ndarray:
+    """Losslessly filter local triangles overlapping ov_box in world space BEFORE transforming."""
+    c = math.cos(pose["rot_y"])
+    s = math.sin(pose["rot_y"])
+    sz = max(1e-6, pose["scale_z"])
+    corners_w = np.array(
+        [
+            [x, y, z]
+            for x in (ov_min[0] - eps, ov_max[0] + eps)
+            for y in (ov_min[1] - eps, ov_max[1] + eps)
+            for z in (ov_min[2] - eps, ov_max[2] + eps)
+        ],
+        dtype=np.float64,
+    )
+    dx = corners_w[:, 0] - pose["x3"]
+    dy = corners_w[:, 1] - pose["y3"]
+    dz = corners_w[:, 2] - pose["z3"]
+    # Inverse rotation.y(rot_y)
+    lx = dx * c - dz * s
+    lz = (dx * s + dz * c) / sz
+    loc_pts = np.column_stack([lx, dy, lz])
+    l_min = loc_pts.min(axis=0)
+    l_max = loc_pts.max(axis=0)
+    mask = np.all(mesh_data["tri_lmax"] >= l_min, axis=1) & np.all(mesh_data["tri_lmin"] <= l_max, axis=1)
+    sel = mesh_data["tris_local"][mask]
+    if len(sel) == 0:
+        return np.empty((0, 3, 3), dtype=np.float64)
+    flat = sel.reshape(-1, 3)
+    fx = flat[:, 0]
+    fy = flat[:, 1]
+    fz = flat[:, 2] * pose["scale_z"]
+    wx = pose["x3"] + fx * c + fz * s
+    wy = pose["y3"] + fy
+    wz = pose["z3"] - fx * s + fz * c
+    return np.column_stack([wx, wy, wz]).reshape(-1, 3, 3)
+
+
+def _meshes_intersect_poses_exact(ma: dict[str, Any], pa: dict[str, float], mb: dict[str, Any], pb: dict[str, float], eps: float = 1e-6) -> bool:
+    """Fast lossless pose+mesh intersection: local-AABB pre-filter + exact MT + containment."""
+    a0, a1 = _world_aabb_of_pose(ma, pa)
+    b0, b1 = _world_aabb_of_pose(mb, pb)
+    ov0 = np.maximum(a0, b0) - eps
+    ov1 = np.minimum(a1, b1) + eps
+    if np.any(ov1 < ov0):
+        return False
+    ta = _filtered_world_tris(ma, pa, ov0, ov1)
+    tb = _filtered_world_tris(mb, pb, ov0, ov1)
+    if _triangles_intersect_mt(ta, tb, eps=eps):
+        return True
+    # Containment fallback when one full AABB sits strictly inside the other
+    if (np.all(b0 >= a0 - eps) and np.all(b1 <= a1 + eps)):
+        wva = _transform_mesh_world(ma, pa)
+        pt_b = _transform_mesh_world({"vertices": mb["vertices"][:1]}, pb)[0]
+        if _point_in_tris(pt_b, wva[ma["faces"]]):
+            return True
+    if (np.all(a0 >= b0 - eps) and np.all(a1 <= b1 + eps)):
+        wvb = _transform_mesh_world(mb, pb)
+        pt_a = _transform_mesh_world({"vertices": ma["vertices"][:1]}, pa)[0]
+        if _point_in_tris(pt_a, wvb[mb["faces"]]):
+            return True
+    return False
 
 
 def _meshes_intersect_exact(tris_a: np.ndarray, tris_b: np.ndarray, eps: float = 1e-6) -> bool:
@@ -477,12 +582,19 @@ def check_frame_3d_collisions(
     if n >= 2:
         xs = np.array([p["x3"] for _, p in poses], dtype=np.float64)
         zs = np.array([p["z3"] for _, p in poses], dtype=np.float64)
+        ws = np.array([p["width"] for _, p in poses], dtype=np.float64)
         ls = np.array([p["length"] for _, p in poses], dtype=np.float64)
-        dx = xs[:, None] - xs[None, :]
-        dz = zs[:, None] - zs[None, :]
-        d2 = dx * dx + dz * dz
-        r_mat = 0.5 * (ls[:, None] + ls[None, :]) + 1.5
-        iu, ju = np.where((d2 <= r_mat * r_mat) & (np.arange(n)[:, None] < np.arange(n)[None, :]))
+        rs = np.array([p["rot_y"] for _, p in poses], dtype=np.float64)
+        cs = np.abs(np.cos(rs))
+        ss = np.abs(np.sin(rs))
+        hxs = 0.5 * (ws * cs + ls * ss) + 1.6
+        hzs = 0.5 * (ws * ss + ls * cs) + 1.6
+        aabb_ov = (
+            (np.abs(xs[:, None] - xs[None, :]) <= (hxs[:, None] + hxs[None, :]))
+            & (np.abs(zs[:, None] - zs[None, :]) <= (hzs[:, None] + hzs[None, :]))
+            & (np.arange(n)[:, None] < np.arange(n)[None, :])
+        )
+        iu, ju = np.where(aabb_ov)
         for i, j in zip(iu.tolist(), ju.tolist()):
             va, pa = poses[i]
             vb, pb = poses[j]
@@ -511,9 +623,7 @@ def check_frame_3d_collisions(
                 obb_overlaps.append(pair_rec)
                 ma = meshes[pa["model_key"]]
                 mb = meshes[pb["model_key"]]
-                wva = _transform_mesh_world(ma, pa)
-                wvb = _transform_mesh_world(mb, pb)
-                if _meshes_intersect_exact(wva[ma["faces"]], wvb[mb["faces"]]):
+                if _meshes_intersect_poses_exact(ma, pa, mb, pb):
                     glb_intersections.append(pair_rec)
 
     if pedestrians and n >= 1:
@@ -543,9 +653,7 @@ def check_frame_3d_collisions(
                 hit_mesh = True
                 if pm is not None:
                     ma = meshes[vp["model_key"]]
-                    wva = _transform_mesh_world(ma, vp)
-                    wvp = _transform_mesh_world(pm, ped_pose)
-                    hit_mesh = _meshes_intersect_exact(wva[ma["faces"]], wvp[pm["faces"]])
+                    hit_mesh = _meshes_intersect_poses_exact(ma, vp, pm, ped_pose)
                 if hit_mesh:
                     ped_veh_intersections.append(
                         {
