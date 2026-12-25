@@ -48,22 +48,43 @@ def _resolve_v2_route(scenario: str) -> Path:
     return ROOT / manifest["scenarios"]["mixed"]["canonical_route_file"]
 
 
-def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, Any]:
-    if name in ("actuated",):
-        return "actuated", "comb_24p", ActuatedV2Controller("comb_24p", net)
-    if name in ("fixed", "fixed_time"):
-        return "fixed", "comb_24p", FixedTimeV2Controller("comb_24p", net)
-    if name in ("blocker_aware_16p", "p2_ippo_live", "ippo"):
-        return "blocker_aware_16p", "new_16p", BlockerAwareNew16pController(net)
-    if name in ("cond_prot_24p", "p4_mappo", "mappo", "mappo_preempt", "corridor"):
-        return "cond_prot_24p", "comb_24p", CondProtComb24pController(net)
-    return "maxpressure", "comb_24p", MaxPressureV2Controller("comb_24p", net)
+def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, Any, str | None]:
+    """Resolve v2 controller honestly: no silent IPPO/MAPPO heuristic aliases (F01)."""
+    n = str(name).strip()
+    if n in ("actuated",):
+        return "actuated", "comb_24p", ActuatedV2Controller("comb_24p", net), None
+    if n in ("fixed", "fixed_time", "fixed_time_hist_staggered"):
+        return "fixed_time_hist_staggered", "hist_4p", FixedTimeV2Controller("hist_4p", net, staggered=True), None
+    if n in ("max_pressure_16p",):
+        return "max_pressure_16p", "new_16p", MaxPressureV2Controller("new_16p", net), None
+    if n in ("blocker_aware_16p",):
+        return "blocker_aware_16p", "new_16p", BlockerAwareNew16pController(net, priority_enabled=True), None
+    if n in ("cond_prot_24p",):
+        return "cond_prot_24p", "comb_24p", CondProtComb24pController(net, priority_enabled=True), None
+    if n in ("maxpressure", "max_pressure"):
+        return "max_pressure", "comb_24p", MaxPressureV2Controller("comb_24p", net), None
+
+    # Learned policy identifiers must verify checkpoints_v2_24p/metadata.json before loading
+    meta_path = ROOT / "checkpoints_v2_24p" / "metadata.json"
+    trained = False
+    if meta_path.exists():
+        try:
+            trained = bool(json.loads(meta_path.read_text(encoding="utf-8")).get("training_started", False))
+        except Exception:
+            trained = False
+    reason = (
+        f"Requested controller '{n}' requires trained v2 checkpoint (training_started={trained}); "
+        "using explicitly labelled baseline 'cond_prot_24p'"
+    )
+    return "cond_prot_24p", "comb_24p", CondProtComb24pController(net, priority_enabled=True), reason
 
 
 @dataclass
 class _V2LiveState:
-    controller_name: str = "maxpressure"
+    controller_name: str = "cond_prot_24p"
     action_mode: str = "comb_24p"
+    vtypes_profile: str = "damped_balanced"
+    fallback_reason: str | None = None
     control_epoch: int = 1
     scenario: str = "peak"
     seed: int = 0
@@ -108,18 +129,33 @@ def _v2_worker_main(
     initial_scenario: str,
     initial_seed: int,
     initial_controller: str,
+    initial_vtypes_profile: str = "damped_balanced",
 ) -> None:
+    tmp_net = V2NetworkRegistry(V2_NET_XML, V2_TLS_PHASES_JSON)
+    cname, amode, ctrl, fb_reason = _make_v2_controller(initial_controller, tmp_net)
     st = _V2LiveState(
-        controller_name=initial_controller,
+        controller_name=cname,
+        action_mode=amode,
+        vtypes_profile=initial_vtypes_profile,
+        fallback_reason=fb_reason,
         scenario=initial_scenario,
         seed=int(initial_seed),
     )
     rou = _resolve_v2_route(st.scenario)
-    env = IndianTrafficEnvV2(rou, action_mode=st.action_mode, dt=1.0, seed=st.seed, scenario=st.scenario)
-    env.reset()
+    env = IndianTrafficEnvV2(
+        rou,
+        action_mode=st.action_mode,
+        dt=1.0,
+        seed=st.seed,
+        scenario=st.scenario,
+        vtypes_profile=st.vtypes_profile,
+        protect_unsafe_legacy=True,
+    )
+    env.reset(seed=st.seed)
     sensors = ZeroLeakageSensorEngine(env.net, seed=st.seed)
     ws = WorldStateEngineV2(env.net, sensors)
-    st.controller_name, st.action_mode, ctrl = _make_v2_controller(st.controller_name, env.net)
+    ctrl.net = env.net
+    ctrl.reset()
     director = ScenarioDirector(st.scenario, st.seed)
     director.reset(st.scenario, st.seed, dynamic_mode=(st.scenario == "spillback_stress"))
 
@@ -159,7 +195,12 @@ def _v2_worker_main(
                 st.pending_spawn_ambulance += 1
         return changed
 
-    def _build_tick(snap: dict[str, Any], ws_out: dict[str, Any]) -> dict[str, Any]:
+    def _build_tick(
+        snap: dict[str, Any],
+        ws_out: dict[str, Any],
+        req_acts: dict[str, int | None],
+        pflags: dict[str, bool],
+    ) -> dict[str, Any]:
         halted = sum(1 for v in snap["vehicles"] if float(v["speed"]) < 0.8)
         ambs = [v for v in snap["vehicles"] if v["type"] == "ambulance"]
         return {
@@ -169,13 +210,17 @@ def _v2_worker_main(
             "t": snap["t"],
             "controller": st.controller_name,
             "active_controller": st.controller_name,
-            "preemption_enabled": False,
-            "preempted_junctions": [],
-            "ambulances": [{"id": a["id"], "edge_id": a["road_id"], "lane_id": a["lane_id"], "speed": a["speed"], "wait_sec": 0.0, "travel_sec": 0.0, "is_preempted": False, "is_stalled": False, "status": "ACTIVE"} for a in ambs],
+            "action_mode": env.action_mode,
+            "allowed_phases": list(env.allowed_phases),
+            "vtypes_profile": env.vtypes_profile,
+            "fallback_reason": st.fallback_reason,
+            "preemption_enabled": any(pflags.values()),
+            "preempted_junctions": sorted(j for j, flg in pflags.items() if flg),
+            "ambulances": [{"id": a["id"], "edge_id": a["road_id"], "lane_id": a["lane_id"], "speed": a["speed"], "wait_sec": 0.0, "travel_sec": 0.0, "is_preempted": any(pflags.values()), "is_stalled": False, "status": "ACTIVE"} for a in ambs],
             "vehicles": snap["vehicles"],
             "pedestrians": snap["pedestrians"],
             "pedestrian_crossings": snap["pedestrian_crossings"],
-            "signals": {j: {"phase": s["phase"], "state": s["state"]} for j, s in snap["signals"].items()},
+            "signals": {j: {"phase": s["phase"], "requested_phase": req_acts.get(j), "stage": s["stage"], "state": s["state"]} for j, s in snap["signals"].items()},
             "kpis": {
                 "avg_passenger_wait": 0.0,
                 "ambulance_delay": 0.0,
@@ -223,8 +268,12 @@ def _v2_worker_main(
                 cname, ep = st.pending_controller
                 st.pending_controller = None
                 st.control_epoch = max(st.control_epoch, ep)
-                st.controller_name, st.action_mode, ctrl = _make_v2_controller(cname, env.net)
-                _emit(build_controller_ack_message(st.control_epoch, st.controller_name, st.controller_name, False, []))
+                st.controller_name, st.action_mode, ctrl, st.fallback_reason = _make_v2_controller(cname, env.net)
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
+                ack = build_controller_ack_message(st.control_epoch, st.controller_name, st.controller_name, False, [])
+                if st.fallback_reason:
+                    ack["fallback_reason"] = st.fallback_reason
+                _emit(ack)
 
             if st.pending_switch_scenario is not None:
                 st.scenario = st.pending_switch_scenario
@@ -240,9 +289,11 @@ def _v2_worker_main(
                 st.scenario = sc
                 st.seed = sd
                 st.control_epoch = max(st.control_epoch, ep)
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
                 env.reset(route_file=_resolve_v2_route(st.scenario), seed=st.seed)
                 sensors.reset(st.seed)
                 ws.reset()
+                ctrl.reset()
                 director.reset(st.scenario, st.seed, dynamic_mode=(st.scenario == "spillback_stress"))
                 if director.dynamic_mode:
                     _freeze_static_v2()
@@ -293,10 +344,10 @@ def _v2_worker_main(
                 continue
 
             rd = sensors.observe_all_approaches(env._latest_vehicles, env.sim_time)
-            ws_out = ws.update(env, DECISION_INTERVAL_SEC)
             acts, pflags = ctrl.select_actions(env, rd)
+            ws_out = ws.update(env, DECISION_INTERVAL_SEC, preempt_flags=pflags, readings=rd)
             snap = env.step(acts, preempt_flags=pflags, duration_sec=DECISION_INTERVAL_SEC)
-            _emit(_build_tick(snap, ws_out))
+            _emit(_build_tick(snap, ws_out, acts, pflags))
             wait_s = max(0.02, 0.25 / max(0.5, st.speed) - (time.monotonic() - t0))
             time.sleep(wait_s)
     finally:

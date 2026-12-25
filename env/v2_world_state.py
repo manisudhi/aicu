@@ -64,6 +64,8 @@ class WorldStateEngineV2:
         self._circular_block_age_s: float = 0.0
         self._prev_phase: dict[str, int] = {jid: 0 for jid in JUNCTION_IDS}
         self._edge_prev_veh_counts: dict[str, int] = {}
+        self._veh_wave_pred: dict[str, tuple[str, float]] = {}
+        self._wave_arrival_errors_s: dict[str, list[float]] = {}
         self._recovery_timers: dict[tuple[str, str], float] = {
             (jid, f"{a}_{d}"): 0.0 for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
         }
@@ -104,6 +106,8 @@ class WorldStateEngineV2:
                 amb_lat = None
                 unknown_lat_count += 1
 
+        w_2w = float(VEH_FOOTPRINT.get("two_wheeler", (1.85, 0.75, 1.0))[1])
+        w_auto = float(VEH_FOOTPRINT.get("auto_rickshaw", (2.65, 1.40, 1.0))[1])
         if amb_lat is None:
             return {
                 "sample_points_count": len(grid_samples),
@@ -113,6 +117,8 @@ class WorldStateEngineV2:
                 "narrowest_connected_margin_m": round(-req_width, 3),
                 "first_pinch_m": 0.0,
                 "usable_refuge_width_m": 0.0,
+                "yielding_vehicle_margin_2w_m": round(-w_2w, 3),
+                "yielding_vehicle_margin_auto_m": round(-w_auto, 3),
                 "blocker_count": len(ahead),
                 "first_blocker_class": ahead[0]["type"] if ahead else None,
                 "first_blocker_ind": ahead[0].get("ind", "") if ahead else None,
@@ -124,6 +130,7 @@ class WorldStateEngineV2:
             }
 
         if not ahead:
+            open_no_ahead = round(10.5 - amb_w, 3)
             return {
                 "sample_points_count": len(grid_samples),
                 "connected_passage_exists": True,
@@ -132,6 +139,8 @@ class WorldStateEngineV2:
                 "narrowest_connected_margin_m": round(10.5 - req_width, 3),
                 "first_pinch_m": round(max(0.0, edge_len - amb_pos), 2),
                 "usable_refuge_width_m": round(10.5 - amb_w, 2),
+                "yielding_vehicle_margin_2w_m": round(open_no_ahead - w_2w, 3),
+                "yielding_vehicle_margin_auto_m": round(open_no_ahead - w_auto, 3),
                 "blocker_count": 0,
                 "first_blocker_class": None,
                 "first_blocker_ind": None,
@@ -175,12 +184,14 @@ class WorldStateEngineV2:
         first_pinch_m = max(0.0, edge_len - amb_pos)
         pinch_blockers: list[dict[str, Any]] = []
         connected_ok = True
-        max_refuge_span = 0.0
+        min_contig_refuge = 10.5
+        saw_any_hit = False
 
         for s in slices_s:
             hits = [b for b in occ_boxes if b[0] <= s + 0.5 and b[1] >= s - 0.5]
             if not hits:
                 continue
+            saw_any_hit = True
             segs = sorted((h[2], h[3]) for h in hits)
             merged: list[tuple[float, float]] = []
             for y0, y1 in segs:
@@ -200,7 +211,7 @@ class WorldStateEngineV2:
 
             next_reachable: list[tuple[float, float]] = []
             best_open_here = max((o1 - o0 for o0, o1 in open_spans), default=0.0)
-            max_refuge_span = max(max_refuge_span, sum(o1 - o0 for o0, o1 in open_spans))
+            min_contig_refuge = min(min_contig_refuge, best_open_here)
             for o0, o1 in open_spans:
                 if (o1 - o0) + 1e-6 < req_width:
                     continue
@@ -235,6 +246,7 @@ class WorldStateEngineV2:
                 break
             reachable_intervals = next_reachable
 
+        contig_refuge = min_contig_refuge if saw_any_hit else max(0.0, 10.5 - amb_w)
         return {
             "sample_points_count": len(grid_samples),
             "connected_passage_exists": connected_ok and unknown_lat_count == 0,
@@ -242,7 +254,9 @@ class WorldStateEngineV2:
             "raw_width_margin_m": round(min_raw_margin, 3),
             "narrowest_connected_margin_m": round(narrowest_margin, 3),
             "first_pinch_m": round(first_pinch_m, 2),
-            "usable_refuge_width_m": round(max_refuge_span, 2),
+            "usable_refuge_width_m": round(contig_refuge, 3),
+            "yielding_vehicle_margin_2w_m": round(contig_refuge - w_2w, 3),
+            "yielding_vehicle_margin_auto_m": round(contig_refuge - w_auto, 3),
             "blocker_count": len(pinch_blockers),
             "first_blocker_class": pinch_blockers[0]["class"] if pinch_blockers else None,
             "first_blocker_ind": pinch_blockers[0]["observed_ind"] if pinch_blockers else None,
@@ -273,21 +287,34 @@ class WorldStateEngineV2:
         discharged_by_movement: dict[tuple[str, str], list[dict[str, Any]]] = {
             (jid, f"{a}_{d}"): [] for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
         }
+        edge_dep_counts: dict[str, int] = {}
+        edge_feeder_in_counts: dict[str, int] = {}
         cur_edges = {vs["id"]: vs for vs in vehs}
         for vid, vs in cur_edges.items():
             old_e = self._prev_edge_of_veh.get(vid)
             new_e = vs["road_id"]
             if old_e and old_e != new_e and not old_e.startswith(":") and not new_e.startswith(":"):
+                # C12 actual wave arrival error when a tracked vehicle completes traversing predicted link old_e
+                pred_rec = self._veh_wave_pred.pop(vid, None)
+                if pred_rec is not None and pred_rec[0] == old_e:
+                    err_buf = self._wave_arrival_errors_s.setdefault(old_e, [])
+                    err_buf.append(round(abs(sim_t - pred_rec[1]), 2))
+                    if len(err_buf) > 25:
+                        del err_buf[:-25]
                 for jid in JUNCTION_IDS:
                     for vl in self.net.vehicle_links[jid]:
                         if vl.from_edge == old_e and vl.to_edge == new_e:
                             discharged_by_movement[(jid, vl.movement_id)].append(vs)
+                            edge_dep_counts[old_e] = edge_dep_counts.get(old_e, 0) + 1
+                            edge_feeder_in_counts[new_e] = edge_feeder_in_counts.get(new_e, 0) + 1
+                            est_tr = self.net.edge_lengths.get(new_e, 263.0) / max(4.0, float(vs["speed"]))
+                            self._veh_wave_pred[vid] = (new_e, sim_t + est_tr)
                             self._released_waves.setdefault(new_e, []).append(
                                 {
                                     "t_rel": sim_t,
                                     "type": vs["type"],
                                     "pcu": PCU_MAP.get(vs["type"], 1.0),
-                                    "est_travel_s": round(self.net.edge_lengths.get(new_e, 263.0) / max(4.0, float(vs["speed"])), 2),
+                                    "est_travel_s": round(est_tr, 2),
                                     "from_junction": jid,
                                 }
                             )
@@ -321,10 +348,43 @@ class WorldStateEngineV2:
         for gone in set(self._prev_edge_of_veh.keys()) - set(cur_edges.keys()):
             self._prev_edge_of_veh.pop(gone, None)
             self._amb_handoffs.pop(gone, None)
+            self._veh_wave_pred.pop(gone, None)
 
         by_edge: dict[str, list[dict[str, Any]]] = {}
         for vs in vehs:
             by_edge.setdefault(vs["road_id"], []).append(vs)
+
+        # Compute edge-level C02 tail tracking, C09 stock accounting, and wave pruning once per edge per timestamp
+        edge_c02_cache: dict[str, tuple[float, float, float | None]] = {}
+        edge_c09_cache: dict[str, dict[str, int]] = {}
+        for eid_k, elen_k in self.net.edge_lengths.items():
+            e_vehs = by_edge.get(eid_k, [])
+            halted_tail_k = elen_k
+            for vs_k in e_vehs:
+                if float(vs_k["speed"]) < 1.0:
+                    halted_tail_k = min(halted_tail_k, float(vs_k["lane_pos"]))
+            prev_tail_k, prev_ts_k = self._prev_tail_dist.get(eid_k, (halted_tail_k, sim_t))
+            closing_k = max(0.0, (prev_tail_k - halted_tail_k) / max(0.5, sim_t - prev_ts_k)) if sim_t > prev_ts_k else 0.0
+            self._prev_tail_dist[eid_k] = (halted_tail_k, sim_t)
+            tts_k = round(halted_tail_k / closing_k, 1) if closing_k > 0.2 else None
+            edge_c02_cache[eid_k] = (halted_tail_k, closing_k, tts_k)
+
+            cur_cnt_k = len(e_vehs)
+            prev_cnt_k = self._edge_prev_veh_counts.get(eid_k, cur_cnt_k)
+            dep_k = edge_dep_counts.get(eid_k, 0)
+            feeder_in_k = edge_feeder_in_counts.get(eid_k, 0)
+            total_in_k = cur_cnt_k - prev_cnt_k + dep_k
+            edge_c09_cache[eid_k] = {
+                "prev_cnt": prev_cnt_k,
+                "cur_cnt": cur_cnt_k,
+                "departed": dep_k,
+                "feeder_inflow": feeder_in_k,
+                "total_inflow": total_in_k,
+                "unexplained_inflow": total_in_k - feeder_in_k,
+            }
+            self._edge_prev_veh_counts[eid_k] = cur_cnt_k
+            if eid_k in self._released_waves:
+                self._released_waves[eid_k] = [w for w in self._released_waves[eid_k] if sim_t - w["t_rel"] <= 90.0]
 
         try:
             pending_ext = int(libsumo.simulation.getLoadedNumber()) - int(libsumo.simulation.getDepartedNumber())
@@ -336,7 +396,7 @@ class WorldStateEngineV2:
         junction_obs: dict[str, Any] = {}
         blocked_graph: dict[str, set[str]] = {jid: set() for jid in JUNCTION_IDS}
 
-        # Precompute network-wide ambulance signatures for A09 pairwise conflict detection
+        # Precompute network-wide ambulance signatures for A09 pairwise conflict detection (no silent 's' fabrication)
         all_amb_sigs: list[dict[str, Any]] = []
         for j2 in JUNCTION_IDS:
             for arm2 in ARMS:
@@ -346,8 +406,13 @@ class WorldStateEngineV2:
                     if v2["type"] != "ambulance":
                         continue
                     ds2 = max(0.0, elen2 - float(v2["lane_pos"]))
-                    ind2 = v2.get("ind") or "s"
-                    out2 = next((vl.to_edge for vl in self.net.vehicle_links[j2] if vl.approach == arm2 and vl.direction == ind2), None)
+                    raw_ind2 = v2.get("ind", "")
+                    ind2 = raw_ind2 if raw_ind2 in ("l", "s", "r") else None
+                    out2 = (
+                        next((vl.to_edge for vl in self.net.vehicle_links[j2] if vl.approach == arm2 and vl.direction == ind2), None)
+                        if ind2 is not None
+                        else None
+                    )
                     all_amb_sigs.append({
                         "id": v2["id"],
                         "jid": j2,
@@ -420,7 +485,6 @@ class WorldStateEngineV2:
                 # C01 Exit usable receiving space (distance to nearest stopped tail on exit mouth)
                 nearest_exit_obst = out_len
                 occ_width_loss = 0.0
-                slow_unusual_cnt = 0
                 bus_kerb_blocked = False
                 for vs in out_vehs:
                     if float(vs["lane_pos"]) < nearest_exit_obst:
@@ -429,18 +493,22 @@ class WorldStateEngineV2:
                         occ_width_loss = max(occ_width_loss, VEH_FOOTPRINT.get(vs["type"], (4.2, 1.75, 1.48))[1])
                         if vs["type"] == "bus":
                             bus_kerb_blocked = True
-                    if vs["type"] in ("two_wheeler", "bus") and float(vs["speed"]) < 3.5:
-                        slow_unusual_cnt += 1
 
-                # C02 Time to spillback on incoming link
-                halted_tail_dist = edge_len
+                # M06 Unusual / special road-users on incoming approach (strictly excluding pedestrians)
+                unusual_classes: dict[str, int] = {}
                 for vs in inc_vehs:
-                    if float(vs["speed"]) < 1.0:
-                        halted_tail_dist = min(halted_tail_dist, float(vs["lane_pos"]))
-                prev_tail, prev_t_s = self._prev_tail_dist.get(vl.from_edge, (halted_tail_dist, sim_t))
-                closing_spd = max(0.0, (prev_tail - halted_tail_dist) / max(0.5, sim_t - prev_t_s)) if sim_t > prev_t_s else 0.0
-                self._prev_tail_dist[vl.from_edge] = (halted_tail_dist, sim_t)
-                time_to_spillback_s = round(halted_tail_dist / closing_spd, 1) if closing_spd > 0.2 else None
+                    vtype_u = str(vs.get("type", ""))
+                    if vtype_u in ("pedestrian", "person"):
+                        continue
+                    is_unusual = vtype_u in ("cycle", "bicycle", "handcart", "truck", "long_truck", "wrong_way", "tractor", "auto_cargo")
+                    if bool(vs.get("wrong_way", False)) or float(vs.get("speed", 0.0)) < -0.2:
+                        unusual_classes["wrong_way"] = unusual_classes.get("wrong_way", 0) + 1
+                    elif is_unusual:
+                        unusual_classes[vtype_u] = unusual_classes.get(vtype_u, 0) + 1
+                unusual_cnt = sum(unusual_classes.values())
+
+                # C02 Time to spillback on incoming link (cached once per edge per timestamp)
+                halted_tail_dist, closing_spd, time_to_spillback_s = edge_c02_cache.get(vl.from_edge, (edge_len, 0.0, None))
 
                 if nearest_exit_obst < 25.0 and len(inc_vehs) >= 4 and demand_pcu >= 3.0:
                     for arm_k, out_e in self.net.outgoing_edges[jid].items():
@@ -450,9 +518,8 @@ class WorldStateEngineV2:
                                 blocked_graph[jid].add(nbr)
                             break
 
-                # Prune stale released waves > 90s on vl.from_edge
-                waves = [w for w in self._released_waves.get(vl.from_edge, []) if sim_t - w["t_rel"] <= 90.0]
-                self._released_waves[vl.from_edge] = waves
+                waves = self._released_waves.get(vl.from_edge, [])
+                wave_errs = self._wave_arrival_errors_s.get(vl.from_edge, [])
 
                 # C08 Next downstream outlet beyond immediate neighbor
                 dn_arm_status = "free_boundary"
@@ -465,9 +532,8 @@ class WorldStateEngineV2:
                     dn_occ = sum(len(by_edge.get(oe, [])) for oe in self.net.outgoing_edges[to_node].values())
                     dn_arm_status = "congested" if dn_occ >= 28 else "draining"
 
-                # Side inflow / unexplained stock change (C09)
-                prev_cnt = self._edge_prev_veh_counts.get(vl.from_edge, len(inc_vehs))
-                self._edge_prev_veh_counts[vl.from_edge] = len(inc_vehs)
+                # Side inflow / unexplained stock change (C09, cached once per edge per timestamp)
+                c09_edge = edge_c09_cache.get(vl.from_edge, {"total_inflow": 0, "feeder_inflow": 0, "unexplained_inflow": 0, "departed": 0})
 
                 # Estimate pax uncertainty (M05)
                 pax_min = sum(1.0 if vs["type"] != "bus" else 12.0 for vs in inc_vehs)
@@ -497,10 +563,23 @@ class WorldStateEngineV2:
                     "C06_green_no_flow": {"sec": round(self._green_without_flow_s[key], 1), "suspected": "exit_blocked" if nearest_exit_obst < 20.0 else ("turning_queue" if demand_pcu > 0 else "none"), "status": "observed"},
                     "C07_freshness": {"packet_age_s": rd.packet_age_s, "seq": self._seq, "confidence": rd.sensor_confidence, "status": "observed"},
                     "C08_far_outlet": {"downstream_node": to_node, "status_tag": dn_arm_status, "status": "observed" if to_node else "free_boundary"},
-                    "C09_side_inflow": {"stock_delta": len(inc_vehs) - prev_cnt - len(deps), "status": "estimated"},
+                    "C09_side_inflow": {
+                        "stock_delta": c09_edge["total_inflow"],
+                        "total_inflow": c09_edge["total_inflow"],
+                        "feeder_inflow": c09_edge["feeder_inflow"],
+                        "unexplained_inflow": c09_edge["unexplained_inflow"],
+                        "departed": c09_edge["departed"],
+                        "status": "estimated",
+                    },
                     "C10_turn_split": {"splits_40_150": rd.estimated_turn_splits_40_150, "known_40m_frac": rd.blinker_known_fraction_40m, "status": "estimated_far_observed_near"},
                     "C11_deferred_priority": {"deferred_s": round(self._deferred_by_priority_s[key], 1), "recovery_durations_s": list(self._last_recovery_durations_s[key]), "status": "observed"},
-                    "C12_wave_error_s": {"spread_s": round(sum(w["est_travel_s"] for w in waves) / max(1, len(waves)), 2) if waves else None, "status": "estimated" if waves else "unknown"},
+                    "C12_wave_error_s": {
+                        "mean_arrival_error_s": round(sum(wave_errs) / len(wave_errs), 2) if wave_errs else None,
+                        "max_arrival_error_s": round(max(wave_errs), 2) if wave_errs else None,
+                        "samples": len(wave_errs),
+                        "spread_s": round(max(w["est_travel_s"] for w in waves) - min(w["est_travel_s"] for w in waves), 2) if len(waves) >= 2 else (0.0 if len(waves) == 1 else None),
+                        "status": "observed" if wave_errs else ("estimated" if waves else "unknown"),
+                    },
                     "C13_discharge": {"dep_5s": len(deps), "residual_q_pcu": round(rd.queue_pcu, 2), "status": "observed"},
                 }
                 mixed_obs[vl.movement_id] = {
@@ -509,7 +588,7 @@ class WorldStateEngineV2:
                     "M03_local_rules": {"left_on_red": False, "keep_clear": True, "status": "observed"},
                     "M04_capacity_loss": {"usable_width_m": round(max(0.0, 10.5 - occ_width_loss), 2), "rain": env.scenario == "rain", "status": "observed"},
                     "M05_pax_uncertainty": {"min_pax": pax_min, "max_pax": pax_max, "status": "estimated_interval"},
-                    "M06_slow_unusual": {"count": slow_unusual_cnt, "status": "observed"},
+                    "M06_slow_unusual": {"count": unusual_cnt, "by_class": unusual_classes, "status": "observed"},
                 }
 
             # --- A01..A13 Ambulance tracks approaching this junction ---
@@ -536,37 +615,63 @@ class WorldStateEngineV2:
                             s2["arm"] != arm and (s2["axis"] != ("NS" if arm in ("N", "S") else "EW") or abs(s2["eta_s"] - eta_c) < 15.0)
                         )
                     ]
-                    exit_obs_turn = vs.get("ind") or "s"
-                    exit_target_e = next((vl.to_edge for vl in self.net.vehicle_links[jid] if vl.approach == arm and vl.direction == exit_obs_turn), None)
-                    shared_exit_conf = [
-                        s2 for s2 in all_amb_sigs
-                        if s2["id"] != vs["id"] and s2["to_edge"] and s2["to_edge"] == exit_target_e
-                    ]
+                    raw_obs_ind = vs.get("ind", "")
+                    exit_obs_turn = raw_obs_ind if raw_obs_ind in ("l", "s", "r") else None
+                    exit_target_e = (
+                        next((vl.to_edge for vl in self.net.vehicle_links[jid] if vl.approach == arm and vl.direction == exit_obs_turn), None)
+                        if exit_obs_turn is not None
+                        else None
+                    )
+                    if exit_obs_turn is not None:
+                        exit_clear_val = corridor_obs.get(f"{arm}_{exit_obs_turn}", {}).get("C01_exit_space", {}).get("clear_dist_m")
+                        exit_clear_status = "observed"
+                    else:
+                        cand_exits = [
+                            corridor_obs[f"{arm}_{d_k}"]["C01_exit_space"]["clear_dist_m"]
+                            for d_k in DIRECTIONS
+                            if f"{arm}_{d_k}" in corridor_obs and corridor_obs[f"{arm}_{d_k}"]["C01_exit_space"].get("clear_dist_m") is not None
+                        ]
+                        exit_clear_val = min(cand_exits) if cand_exits else None
+                        exit_clear_status = "unknown"
+                    shared_exit_conf = (
+                        [s2 for s2 in all_amb_sigs if s2["id"] != vs["id"] and s2["to_edge"] and s2["to_edge"] == exit_target_e]
+                        if exit_target_e is not None
+                        else None
+                    )
                     min_rel_eta = min((abs(s2["eta_s"] - eta_c) for s2 in all_amb_sigs if s2["id"] != vs["id"] and s2["jid"] == jid), default=None)
-                    planned_g_s = 25.0 if rt.current_phase in (0, 1) else 15.0
-                    rem_green_budget = max(0.0, planned_g_s - rt.green_elapsed_s) if rt.stage == "GREEN" else 0.0
-                    rear_clear_need = (dist_stop + VEH_FOOTPRINT["ambulance"][0]) / max(3.0, spd)
+                    amb_vlinks = [vl for vl in self.net.vehicle_links[jid] if vl.approach == arm and (exit_obs_turn is None or vl.direction == exit_obs_turn)]
+                    amb_serving = rt.stage == "GREEN" and any(vl.index < len(lamp) and lamp[vl.index] in ("G", "g") for vl in amb_vlinks)
+                    max_green_budget_s = 45.0
+                    rem_green_budget = max(0.0, max_green_budget_s - rt.green_elapsed_s) if amb_serving else 0.0
+                    ahead_clear_s = float(lat_info["blocker_clear_est_s"]) + (1.5 if spd < 1.0 else 0.0)
+                    rear_clear_need = ahead_clear_s + (dist_stop + VEH_FOOTPRINT["ambulance"][0] + 12.0) / max(3.5, spd)
                     amb_list_j.append(
                         {
                             "id": vs["id"],
                             "A01_status": {"active": True, "req_age_s": round(sim_t - trk["req_t"], 1), "status": "observed"},
-                            "A02_pose": {"arm": arm, "dist_stop_m": round(dist_stop, 2), "lat_center_m": lat_info["amb_lat_center_m"], "lat_edges_m": lat_info["amb_edges_m"], "observed_ind": vs.get("ind", ""), "status": "observed"},
+                            "A02_pose": {"arm": arm, "dist_stop_m": round(dist_stop, 2), "lat_center_m": lat_info["amb_lat_center_m"], "lat_edges_m": lat_info["amb_edges_m"], "observed_ind": exit_obs_turn or "unknown", "status": "observed" if exit_obs_turn else "observed_no_blinker"},
                             "A03_connected_path": {
                                 "connected_passage_exists": lat_info["connected_passage_exists"],
                                 "margin_m": lat_info["narrowest_connected_margin_m"],
                                 "pinch_m": lat_info["first_pinch_m"],
                                 "samples_0_5m": lat_info["sample_points_count"],
-                                "status": "observed",
+                                "status": lat_info["reachability_status"],
                             },
                             "A04_blockers": {"count": lat_info["blocker_count"], "first_class": lat_info["first_blocker_class"], "clear_est_s": lat_info["blocker_clear_est_s"], "blocker_observed_ind": blocker_ind, "status": "observed"},
-                            "A05_yielding_space": {"refuge_m": lat_info["usable_refuge_width_m"], "status": "observed"},
-                            "A06_turn_exit_clear": {"box_occupied": rt.box_occupied, "exit_clear_m": corridor_obs.get(f"{arm}_{exit_obs_turn}", {}).get("C01_exit_space", {}).get("clear_dist_m"), "status": "observed"},
+                            "A05_yielding_space": {
+                                "refuge_m": lat_info["usable_refuge_width_m"],
+                                "margin_2w_m": lat_info["yielding_vehicle_margin_2w_m"],
+                                "margin_auto_m": lat_info["yielding_vehicle_margin_auto_m"],
+                                "status": lat_info["reachability_status"],
+                            },
+                            "A06_turn_exit_clear": {"box_occupied": rt.box_occupied, "exit_turn": exit_obs_turn or "unknown", "exit_clear_m": exit_clear_val, "status": exit_clear_status},
                             "A07_arrival_bounds": {"early_s": round(dist_stop / 16.0, 1), "median_s": round(eta_c, 1), "late_s": round(dist_stop / max(2.0, spd), 1), "status": "estimated"},
                             "A08_progress": {"moving": vs["speed"] > 0.5, "entered_box": trk["entered"], "status": "observed"},
                             "A09_conflicts": {
                                 "co_amb_count": len(all_amb_sigs),
                                 "conflicting_at_junction": len(same_j_conf),
-                                "shared_exit_conflicts": len(shared_exit_conf),
+                                "shared_exit_conflicts": len(shared_exit_conf) if shared_exit_conf is not None else None,
+                                "shared_exit_status": "observed" if shared_exit_conf is not None else "unknown",
                                 "min_rel_arrival_s": round(min_rel_eta, 2) if min_rel_eta is not None else None,
                                 "status": "observed",
                             },
@@ -581,10 +686,12 @@ class WorldStateEngineV2:
                                 "status": "observed" if (blocker_ind or ho_valid) else "unknown",
                             },
                             "A12_rem_green_vs_clear": {
+                                "serving_movement": amb_serving,
                                 "rem_green_s": round(rem_green_budget, 1),
+                                "usable_rem_green_s": round(max(0.0, rem_green_budget - ahead_clear_s), 1),
                                 "rear_clear_need_s": round(rear_clear_need, 1),
-                                "can_clear_in_green": rem_green_budget >= rear_clear_need,
-                                "status": "estimated",
+                                "can_clear_in_green": bool(amb_serving and rem_green_budget >= rear_clear_need),
+                                "status": "observed" if not amb_serving else "estimated",
                             },
                             "A13_roadway_id": {"edge_id": eid, "match_conf": 1.0, "status": "observed"},
                         }

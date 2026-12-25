@@ -44,7 +44,7 @@ def run_s01_signal_and_transition_suite() -> dict[str, Any]:
     trans_rows: list[dict[str, Any]] = []
 
     # 1. Exhaustive 24 x 6 = 144 phase-junction activation test + SUMO TLS lamp verification
-    env = IndianTrafficEnvV2(rou_mixed, action_mode="comb_24p", dt=1.0, seed=0, enable_pedestrians=False)
+    env = IndianTrafficEnvV2(rou_mixed, action_mode="comb_24p", dt=1.0, seed=0, enable_pedestrians=False, protect_unsafe_legacy=False)
     env.reset(seed=0)
     try:
         # Advance 1 step to populate vehicles
@@ -144,11 +144,11 @@ def run_s01_signal_and_transition_suite() -> dict[str, Any]:
         env_t = IndianTrafficEnvV2(rou_mixed, action_mode="comb_24p", dt=dt_val, seed=0, enable_pedestrians=False)
         env_t.reset(seed=0)
         try:
-            env_t.step({j: 4 for j in JUNCTION_IDS})
+            env_t.step({j: 12 for j in JUNCTION_IDS})
             for j in JUNCTION_IDS:
                 env_t._signals[j].green_elapsed_s = 15.0
                 env_t._latest_vehicles = []
-            env_t.step({j: 5 for j in JUNCTION_IDS}, duration_sec=DECISION_INTERVAL_SEC, record_substeps=True)
+            env_t.step({j: 13 for j in JUNCTION_IDS}, duration_sec=DECISION_INTERVAL_SEC, record_substeps=True)
             hist = list(env_t._substep_history)
             env_t._substep_history.clear()
             # Filter substeps AFTER requesting switch from 4 -> 5

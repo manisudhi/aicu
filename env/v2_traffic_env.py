@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import subprocess
@@ -31,6 +32,16 @@ MAX_ALL_RED_EXTENSION_SEC = 12.0
 DECISION_INTERVAL_SEC = 5.0
 MIN_GREEN_SEC = 10.0
 MIN_PREEMPT_GREEN_SEC = 5.0
+V2_VTYPES_PROFILES: dict[str, Path] = {
+    "orig": VTYPES_ADD_XML,
+    "bus_only": Path(__file__).resolve().parents[1] / "sumo_net" / "v2" / "vtypes_v2_bus_only.add.xml",
+    "damped_balanced": Path(__file__).resolve().parents[1] / "sumo_net" / "v2" / "vtypes_v2_damped.add.xml",
+}
+QUARANTINED_FOES_PHASES = frozenset({2, 3})
+OPPOSING_WEAVE_PHASES = frozenset({0, 1})
+SINGLE_ARM_ALL_PHASES = {4: "N", 5: "E", 6: "S", 7: "W"}
+
+
 REAR_CLEARANCE_BUFFER_SEC = 0.8
 
 
@@ -61,6 +72,33 @@ class TransitionSafetyAudit:
     teleports: list[dict[str, Any]] = field(default_factory=list)
     veh_pose_jumps: list[dict[str, Any]] = field(default_factory=list)
     no_feasible_safe_movement_events: list[dict[str, Any]] = field(default_factory=list)
+    forced_all_red_holds: list[dict[str, Any]] = field(default_factory=list)
+    action_exposure_counts: dict[int, int] = field(default_factory=lambda: {p: 0 for p in range(24)})
+    action_denial_counts: dict[int, dict[str, int]] = field(default_factory=lambda: {p: {} for p in range(24)})
+    transition_log: list[dict[str, Any]] = field(default_factory=list)
+
+
+def resolve_vtypes_profile(
+    vtypes_profile: str | None = None,
+    vtypes_file: Path | None = None,
+) -> tuple[str, Path, str]:
+    """Resolve explicit SL2015 vtypes profile and reject unknown names (F06)."""
+    if vtypes_profile is not None:
+        if vtypes_profile not in V2_VTYPES_PROFILES:
+            raise ValueError(
+                f"Unknown vtypes_profile '{vtypes_profile}'; allowed: {sorted(V2_VTYPES_PROFILES)}"
+            )
+        fp = V2_VTYPES_PROFILES[vtypes_profile]
+        sha = hashlib.sha256(fp.read_bytes()).hexdigest().upper()
+        return vtypes_profile, fp, sha
+    if vtypes_file is not None:
+        fp = Path(vtypes_file)
+        matched = next((k for k, p in V2_VTYPES_PROFILES.items() if p.resolve() == fp.resolve()), "custom_path")
+        sha = hashlib.sha256(fp.read_bytes()).hexdigest().upper()
+        return matched, fp, sha
+    fp = V2_VTYPES_PROFILES["damped_balanced"]
+    sha = hashlib.sha256(fp.read_bytes()).hexdigest().upper()
+    return "damped_balanced", fp, sha
 
 
 class IndianTrafficEnvV2:
@@ -75,7 +113,9 @@ class IndianTrafficEnvV2:
         scenario: str = "mixed",
         enable_pedestrians: bool = True,
         blue_light_mode: bool = False,
-        vtypes_file: Path = VTYPES_ADD_XML,
+        vtypes_file: Path | None = None,
+        vtypes_profile: str | None = None,
+        protect_unsafe_legacy: bool = True,
         net_xml: Path = V2_NET_XML,
         tls_phases_json: Path = V2_TLS_PHASES_JSON,
     ) -> None:
@@ -87,12 +127,16 @@ class IndianTrafficEnvV2:
         self.route_file = Path(route_file)
         self.action_mode = action_mode
         self.allowed_phases: list[int] = list(ACTION_MODES[action_mode])
+        self.protect_unsafe_legacy = bool(protect_unsafe_legacy)
         self.dt = float(dt)
         self.seed = int(seed)
         self.scenario = scenario
         self.enable_pedestrians = enable_pedestrians
         self.blue_light_mode = blue_light_mode
-        self.vtypes_file = Path(vtypes_file)
+        prof_name, vfile_path, vfile_sha = resolve_vtypes_profile(vtypes_profile, vtypes_file)
+        self.vtypes_profile = prof_name
+        self.vtypes_file = vfile_path
+        self.vtypes_sha256 = vfile_sha
 
         self.net = V2NetworkRegistry(net_xml=net_xml, tls_phases_json=tls_phases_json)
         self.pedestrians = PedestrianCrossingManager(self.net, seed=seed)
@@ -104,6 +148,27 @@ class IndianTrafficEnvV2:
         self._prev_veh_pos: dict[str, tuple[float, float, float]] = {}
         self._latest_vehicles: list[dict[str, Any]] = []
         self._substep_history: list[dict[str, Any]] = []
+
+    def set_action_mode(self, action_mode: str, protect_unsafe_legacy: bool | None = None) -> None:
+        """Synchronize allowed_phases cleanly at runtime and transition any disallowed active phase safely (F01)."""
+        if action_mode not in ACTION_MODES:
+            raise ValueError(f"Unknown action_mode '{action_mode}'")
+        self.action_mode = action_mode
+        self.allowed_phases = list(ACTION_MODES[action_mode])
+        if protect_unsafe_legacy is not None:
+            self.protect_unsafe_legacy = bool(protect_unsafe_legacy)
+        if not self._signals:
+            return
+        for jid, rt in self._signals.items():
+            if rt.current_phase not in self.allowed_phases or (
+                rt.target_after_transition is not None and rt.target_after_transition not in self.allowed_phases
+            ):
+                if rt.target_after_transition not in self.allowed_phases:
+                    rt.target_after_transition = None
+                if rt.stage == "GREEN":
+                    rt.stage = "YELLOW"
+                    rt.stage_elapsed_s = 0.0
+                    rt.target_after_transition = None
 
     def close(self) -> None:
         if self._running:
@@ -162,7 +227,11 @@ class IndianTrafficEnvV2:
         self._substep_history = []
         self.pedestrians.reset(self.seed)
 
-        init_phase = self.allowed_phases[0]
+        init_phase = (
+            next((p for p in self.allowed_phases if p >= 8), self.allowed_phases[0])
+            if self.protect_unsafe_legacy
+            else self.allowed_phases[0]
+        )
         self._signals = {}
         for jid in JUNCTION_IDS:
             init_state = self.net.green_state(jid, init_phase)
@@ -329,6 +398,7 @@ class IndianTrafficEnvV2:
         jid: str,
         preempt_urgent: bool = False,
         check_exit_spillback: bool = True,
+        ignore_min_green: bool = False,
     ) -> tuple[list[int], dict[str, Any]]:
         rt = self._signals[jid]
         min_hold = MIN_PREEMPT_GREEN_SEC if preempt_urgent else MIN_GREEN_SEC
@@ -338,6 +408,26 @@ class IndianTrafficEnvV2:
             if (self.enable_pedestrians and not preempt_urgent)
             else set()
         )
+
+        # Inspect near-zone vehicles on incoming arms to enforce F03 single-strip physical compatibility
+        near_arm_dirs: dict[str, set[str]] = {arm: set() for arm in ARMS}
+        arm_has_non_single_mix: dict[str, bool] = {arm: False for arm in ARMS}
+        if self.protect_unsafe_legacy:
+            inc_by_edge = {self.net.incoming_edges[jid][arm]: arm for arm in ARMS}
+            for vs in self._latest_vehicles:
+                arm = inc_by_edge.get(vs["road_id"])
+                if arm is None:
+                    continue
+                elen = self.net.edge_lengths.get(vs["road_id"], 263.0)
+                if elen - float(vs["lane_pos"]) <= 80.0:
+                    ind = str(vs.get("ind", ""))
+                    if ind in ("l", "r", "s"):
+                        near_arm_dirs[arm].add(ind)
+                    else:
+                        arm_has_non_single_mix[arm] = True
+            for arm in ARMS:
+                if len(near_arm_dirs[arm]) > 1:
+                    arm_has_non_single_mix[arm] = True
 
         if check_exit_spillback:
             occ_counts = {arm: 0.0 for arm in ARMS}
@@ -359,16 +449,26 @@ class IndianTrafficEnvV2:
         else:
             blocked_out_arms = set()
 
-        # Any phase containing a link whose exit is spillback-blocked is rejected by the hard blocked-mouth constraint (R05)
+        # Unified F03 enforcement mask shared across selection, transitions, live inference, and fallbacks
         feasible: list[int] = []
         blocked_reasons: dict[int, list[str]] = {}
         for p in self.allowed_phases:
             reasons: list[str] = []
-            if rt.stage == "GREEN" and p != rt.current_phase and rt.green_elapsed_s + 1e-6 < min_hold:
+            if self.protect_unsafe_legacy:
+                if p in QUARANTINED_FOES_PHASES:
+                    reasons.append("quarantined_internal_foes_minor_g")
+                elif p in OPPOSING_WEAVE_PHASES:
+                    reasons.append("ineligible_opposing_mixed_weave")
+                elif p in SINGLE_ARM_ALL_PHASES:
+                    arm_p = SINGLE_ARM_ALL_PHASES[p]
+                    if arm_has_non_single_mix[arm_p] or not near_arm_dirs[arm_p]:
+                        reasons.append("quarantined_mixed_arm_cross_sweep")
+
+            if (not ignore_min_green) and rt.stage == "GREEN" and p != rt.current_phase and rt.green_elapsed_s + 1e-6 < min_hold:
                 reasons.append("min_green_hold")
             if p in blocked_by_ped:
                 reasons.append("pedestrian_crossing_lock")
-            elif p in starved_ped and (rt.stage != "GREEN" or rt.green_elapsed_s + 1e-6 >= min_hold):
+            elif p in starved_ped and (ignore_min_green or rt.stage != "GREEN" or rt.green_elapsed_s + 1e-6 >= min_hold):
                 reasons.append("pedestrian_starvation_service")
             g_links = self.net.green_vehicle_links(jid, p)
             if blocked_out_arms and g_links:
@@ -382,15 +482,19 @@ class IndianTrafficEnvV2:
                 feasible.append(p)
             else:
                 blocked_reasons[p] = reasons
+                d_map = self.audit.action_denial_counts[p]
+                for r in reasons:
+                    d_map[r] = d_map.get(r, 0) + 1
 
         # If min_green_hold was the only lock preventing holding current phase, keep current phase
-        if not feasible and rt.stage == "GREEN" and rt.current_phase not in blocked_by_ped and rt.current_phase not in starved_ped:
-            if not any("pedestrian" in r or "downstream" in r for r in blocked_reasons.get(rt.current_phase, [])):
+        if not feasible and rt.stage == "GREEN" and rt.current_phase in self.allowed_phases and rt.current_phase not in blocked_by_ped and rt.current_phase not in starved_ped:
+            if not any("pedestrian" in r or "downstream" in r or "quarantined" in r or "ineligible" in r for r in blocked_reasons.get(rt.current_phase, [])):
                 feasible.append(rt.current_phase)
 
         meta = {
             "blocked_by_ped": sorted(blocked_by_ped),
             "blocked_out_arms": sorted(blocked_out_arms),
+            "blocked_reasons": blocked_reasons,
             "no_feasible_safe_movement": len(feasible) == 0,
         }
         return feasible, meta
@@ -425,11 +529,17 @@ class IndianTrafficEnvV2:
                 if feasible:
                     req = feasible[0] if rt.current_phase not in feasible else rt.current_phase
                 else:
-                    # Operational "no feasible safe movement" condition: safe all-red hold
+                    # Operational "no feasible safe movement" condition: forced safe all-red hold logged outside sampled decisions
                     rt.no_feasible_safe_movement_count += 1
-                    self.audit.no_feasible_safe_movement_events.append(
-                        {"t": round(self.sim_time, 2), "junction": jid, "meta": meta}
-                    )
+                    rec_hold = {
+                        "t": round(self.sim_time, 2),
+                        "junction": jid,
+                        "requested": req,
+                        "allowed_phases": list(self.allowed_phases),
+                        "meta": meta,
+                    }
+                    self.audit.no_feasible_safe_movement_events.append(rec_hold)
+                    self.audit.forced_all_red_holds.append(rec_hold)
                     if rt.stage == "GREEN":
                         rt.stage = "YELLOW"
                         rt.stage_elapsed_s = 0.0
@@ -437,6 +547,7 @@ class IndianTrafficEnvV2:
                     rt.requested_phase = rt.current_phase
                     continue
 
+            self.audit.action_exposure_counts[req] = self.audit.action_exposure_counts.get(req, 0) + 1
             rt.requested_phase = req
             if rt.stage == "ALL_RED_NO_FEASIBLE" and req in feasible:
                 rt.current_phase = req
@@ -444,6 +555,9 @@ class IndianTrafficEnvV2:
                 rt.stage_elapsed_s = 0.0
                 rt.green_elapsed_s = 0.0
             elif rt.stage == "GREEN" and req != rt.current_phase:
+                self.audit.transition_log.append(
+                    {"t": round(self.sim_time, 2), "junction": jid, "from_phase": rt.current_phase, "to_phase": req, "reason": "decision_switch"}
+                )
                 rt.stage = "YELLOW"
                 rt.stage_elapsed_s = 0.0
                 rt.target_after_transition = req
@@ -495,7 +609,7 @@ class IndianTrafficEnvV2:
                             rt.stage = "ALL_RED_EXTENDED"
                             rt.all_red_extension_s += self.dt
                         elif target is None:
-                            feasible, _ = self.feasible_phases(jid, preempt_urgent=jid in preempt_set)
+                            feasible, _ = self.feasible_phases(jid, preempt_urgent=jid in preempt_set, ignore_min_green=True)
                             if feasible:
                                 rt.current_phase = feasible[0]
                                 rt.stage = "GREEN"
@@ -504,11 +618,11 @@ class IndianTrafficEnvV2:
                             else:
                                 rt.stage = "ALL_RED_NO_FEASIBLE"
                         else:
-                            # If target is still locked by pedestrian, look for unrelated safe movement
-                            if self.pedestrians.has_any_locked_crossing_for_phase(jid, target):
-                                feasible, _ = self.feasible_phases(jid, preempt_urgent=jid in preempt_set)
-                                if feasible:
-                                    target = feasible[0]
+                            # Pre-release F03 revalidation after transition: check ped lock AND exit/eligibility rules
+                            feasible_rel, _ = self.feasible_phases(jid, preempt_urgent=jid in preempt_set, ignore_min_green=True)
+                            if target not in feasible_rel or self.pedestrians.has_any_locked_crossing_for_phase(jid, target):
+                                if feasible_rel:
+                                    target = feasible_rel[0]
                                     rt.current_phase = target
                                     rt.target_after_transition = None
                                     rt.stage = "GREEN"
@@ -516,6 +630,10 @@ class IndianTrafficEnvV2:
                                     rt.green_elapsed_s = 0.0
                                 else:
                                     rt.stage = "ALL_RED_NO_FEASIBLE"
+                                    rt.target_after_transition = None
+                                    self.audit.forced_all_red_holds.append(
+                                        {"t": round(self.sim_time, 2), "junction": jid, "requested": target, "allowed_phases": list(self.allowed_phases), "reason": "pre_release_recheck_failed"}
+                                    )
                             else:
                                 rt.current_phase = target
                                 rt.target_after_transition = None
@@ -633,4 +751,8 @@ class IndianTrafficEnvV2:
                 "total_ped_crossings_completed": self.pedestrians.safety.total_crossings_completed,
                 "preempt_protected_completions": self.pedestrians.safety.crossings_started_under_preemption_finished_safely,
             },
+            "vtypes_profile": self.vtypes_profile,
+            "vtypes_sha256": self.vtypes_sha256,
+            "protect_unsafe_legacy": self.protect_unsafe_legacy,
+            "forced_all_red_hold_count": len(self.audit.forced_all_red_holds),
         }

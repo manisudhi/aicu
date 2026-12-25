@@ -262,19 +262,133 @@ class MaxPressureV2Controller(BaseV2Controller):
         return actions, {jid: False for jid in JUNCTION_IDS}
 
 
+def compute_authorized_emergency_requests(
+    env: IndianTrafficEnvV2,
+    net: V2NetworkRegistry,
+    readings: dict[str, dict[str, ApproachSenseReading]],
+    priority_enabled: bool = True,
+) -> tuple[dict[str, bool], dict[str, dict[str, str]], list[dict[str, Any]]]:
+    """Unified F02 authorized emergency request evaluator shared across controllers."""
+    preempt_flags: dict[str, bool] = {jid: False for jid in JUNCTION_IDS}
+    amb_arm_map: dict[str, dict[str, str]] = {jid: {} for jid in JUNCTION_IDS}
+    events: list[dict[str, Any]] = []
+    blocked_exits = _exit_spillback_blocked_edges(env, net)
+
+    by_j_ambs: dict[str, list[dict[str, Any]]] = {jid: [] for jid in JUNCTION_IDS}
+    for vs in env._latest_vehicles:
+        if vs["type"] != "ambulance" or str(vs["road_id"]).startswith(":"):
+            continue
+        for jid in JUNCTION_IDS:
+            for arm in ARMS:
+                if net.incoming_edges[jid][arm] == vs["road_id"]:
+                    elen = net.edge_lengths.get(vs["road_id"], 263.0)
+                    dist = max(0.0, elen - float(vs["lane_pos"]))
+                    if dist <= 150.0:
+                        spd = max(3.5, float(vs["speed"]))
+                        eta = dist / spd
+                        raw_ind = str(vs.get("ind", ""))
+                        obs_ind = raw_ind if (dist <= 40.0 and raw_ind in DIRECTIONS) else "unknown"
+                        by_j_ambs[jid].append({
+                            "veh_id": vs["id"],
+                            "arm": arm,
+                            "dist_m": round(dist, 2),
+                            "eta_s": round(eta, 2),
+                            "obs_ind": obs_ind,
+                            "eligible": eta <= 25.0 or dist <= 120.0,
+                        })
+                    break
+
+    for jid in JUNCTION_IDS:
+        reqs = by_j_ambs[jid]
+        if not reqs:
+            continue
+        eligible_reqs = [r for r in reqs if r["eligible"]]
+        if not priority_enabled or not eligible_reqs:
+            for r in reqs:
+                events.append({
+                    "t": round(env.sim_time, 2),
+                    "veh_id": r["veh_id"],
+                    "junction_id": jid,
+                    "arm": r["arm"],
+                    "dist_m": r["dist_m"],
+                    "eta_s": r["eta_s"],
+                    "obs_ind": r["obs_ind"],
+                    "requested": bool(priority_enabled and r["eligible"]),
+                    "eligible": r["eligible"],
+                    "granted": False,
+                    "status": "denied_disabled" if not priority_enabled else "delayed_far",
+                    "reason": "priority_off" if not priority_enabled else "eta_above_25s",
+                })
+            continue
+
+        feas, meta = env.feasible_phases(jid, preempt_urgent=True, check_exit_spillback=True)
+        # Check which eligible requests have at least one feasible phase serving their arm & turn
+        any_granted = False
+        for r in eligible_reqs:
+            matching_feas = [
+                p for p in feas
+                if any(
+                    vl.approach == r["arm"]
+                    and (r["obs_ind"] == "unknown" or vl.direction == r["obs_ind"])
+                    and vl.to_edge not in blocked_exits
+                    for vl in net.green_vehicle_links(jid, p)
+                )
+            ]
+            if matching_feas:
+                any_granted = True
+                amb_arm_map[jid][r["arm"]] = r["obs_ind"]
+                events.append({
+                    "t": round(env.sim_time, 2),
+                    "veh_id": r["veh_id"],
+                    "junction_id": jid,
+                    "arm": r["arm"],
+                    "dist_m": r["dist_m"],
+                    "eta_s": r["eta_s"],
+                    "obs_ind": r["obs_ind"],
+                    "requested": True,
+                    "eligible": True,
+                    "granted": True,
+                    "status": "granted",
+                    "reason": "authorized_feasible",
+                })
+            else:
+                reason = (
+                    "no_feasible_safe_movement" if meta["no_feasible_safe_movement"]
+                    else ("pedestrian_crossing_lock" if meta["blocked_by_ped"] else "exit_or_min_hold_blocked")
+                )
+                events.append({
+                    "t": round(env.sim_time, 2),
+                    "veh_id": r["veh_id"],
+                    "junction_id": jid,
+                    "arm": r["arm"],
+                    "dist_m": r["dist_m"],
+                    "eta_s": r["eta_s"],
+                    "obs_ind": r["obs_ind"],
+                    "requested": True,
+                    "eligible": True,
+                    "granted": False,
+                    "status": "delayed",
+                    "reason": reason,
+                })
+        preempt_flags[jid] = any_granted
+    return preempt_flags, amb_arm_map, events
+
+
 class BlockerAwareNew16pController(BaseV2Controller):
     """Blocker-aware controller strictly within new_16p (8..23):
-    adds causal anti-starvation wait pressure and front-row head-of-line blocker priority.
+    uses shared F02 emergency authorization, anti-starvation wait pressure, and causal blocker intent.
     """
     name = "blocker_aware_16p"
 
-    def __init__(self, net: V2NetworkRegistry) -> None:
+    def __init__(self, net: V2NetworkRegistry, priority_enabled: bool = True) -> None:
         super().__init__("new_16p", net)
+        self.priority_enabled = bool(priority_enabled)
         self._wait_s: dict[tuple[str, str], float] = {
             (jid, f"{a}_{d}"): 0.0 for jid in JUNCTION_IDS for a in ARMS for d in DIRECTIONS
         }
         self._green_no_flow_s: dict[str, float] = {jid: 0.0 for jid in JUNCTION_IDS}
         self._prev_near_pcu: dict[tuple[str, str], float] = {}
+        self.last_amb_events: list[dict[str, Any]] = []
 
     def reset(self) -> None:
         for k in self._wait_s:
@@ -282,6 +396,7 @@ class BlockerAwareNew16pController(BaseV2Controller):
         for j in self._green_no_flow_s:
             self._green_no_flow_s[j] = 0.0
         self._prev_near_pcu.clear()
+        self.last_amb_events.clear()
 
     def _front_row_head_blocker_dir(
         self,
@@ -294,35 +409,36 @@ class BlockerAwareNew16pController(BaseV2Controller):
         head = [v for v in env._latest_vehicles if v["road_id"] == eid and (elen - float(v["lane_pos"])) <= 18.0]
         if not head:
             return None
-        # Closest stopped vehicle(s) to stop line dictate physical queue discharge
         front = max(head, key=lambda v: float(v["lane_pos"]))
         ind = str(front.get("ind", ""))
-        return ind if ind in DIRECTIONS else "s"
+        return ind if ind in DIRECTIONS else "unknown"
 
-    def select_actions(
+    def _update_flow_timers(
         self,
         env: IndianTrafficEnvV2,
         readings: dict[str, dict[str, ApproachSenseReading]],
-    ) -> tuple[dict[str, int | None], dict[str, bool]]:
-        edge_pcu: dict[str, float] = {}
+    ) -> None:
+        near_moving_by_edge: dict[str, bool] = {}
         for vs in env._latest_vehicles:
-            rid = vs["road_id"]
-            if not rid.startswith(":"):
-                edge_pcu[rid] = edge_pcu.get(rid, 0.0) + PCU_MAP.get(vs["type"], 1.0)
-        blocked_exits = _exit_spillback_blocked_edges(env, self.net)
+            rid = str(vs["road_id"])
+            if rid.startswith(":"):
+                near_moving_by_edge[rid] = True
+                continue
+            elen = self.net.edge_lengths.get(rid, 263.0)
+            if (elen - float(vs["lane_pos"])) <= 35.0 and float(vs["speed"]) > 2.2:
+                near_moving_by_edge[rid] = True
 
-        # Update causal wait & no-flow timers
         for jid in JUNCTION_IDS:
             rt = env._signals[jid]
             cur_links = self.net.green_vehicle_links(jid, rt.current_phase)
             cur_movs = {vl.movement_id for vl in cur_links}
-            draining_any = False
+            draining_any = any(near_moving_by_edge.get(vl.from_edge, False) for vl in cur_links)
             for vl in self.net.vehicle_links[jid]:
                 k = (jid, vl.movement_id)
                 dem = movement_demand_pcu(readings[jid][vl.approach], vl.direction)
                 prev_d = self._prev_near_pcu.get(k, dem)
                 if vl.movement_id in cur_movs:
-                    if prev_d - dem >= 0.4 or dem < 0.5:
+                    if draining_any or prev_d - dem >= 0.4 or dem < 0.5:
                         draining_any = True
                         self._wait_s[k] = 0.0
                     else:
@@ -337,14 +453,33 @@ class BlockerAwareNew16pController(BaseV2Controller):
             else:
                 self._green_no_flow_s[jid] = 0.0
 
+    def select_actions(
+        self,
+        env: IndianTrafficEnvV2,
+        readings: dict[str, dict[str, ApproachSenseReading]],
+    ) -> tuple[dict[str, int | None], dict[str, bool]]:
+        edge_pcu: dict[str, float] = {}
+        for vs in env._latest_vehicles:
+            rid = vs["road_id"]
+            if not rid.startswith(":"):
+                edge_pcu[rid] = edge_pcu.get(rid, 0.0) + PCU_MAP.get(vs["type"], 1.0)
+        blocked_exits = _exit_spillback_blocked_edges(env, self.net)
+        self._update_flow_timers(env, readings)
+        preempt_flags, amb_arm_map_all, amb_events = compute_authorized_emergency_requests(
+            env, self.net, readings, priority_enabled=self.priority_enabled
+        )
+        self.last_amb_events = amb_events
+
         actions: dict[str, int | None] = {}
         for jid in JUNCTION_IDS:
-            feasible, _ = env.feasible_phases(jid, check_exit_spillback=True)
+            urgent = preempt_flags[jid]
+            feasible, _ = env.feasible_phases(jid, preempt_urgent=urgent, check_exit_spillback=True)
             if not feasible:
                 actions[jid] = None
                 continue
             rt = env._signals[jid]
-            stalled = self._green_no_flow_s[jid] >= 5.0
+            stalled = self._green_no_flow_s[jid] >= 10.0
+            amb_arm_map = amb_arm_map_all[jid]
             best_score = -1e9
             best_p = feasible[0]
             for p in feasible:
@@ -358,95 +493,28 @@ class BlockerAwareNew16pController(BaseV2Controller):
                     q_out = _downstream_weighted_queue_pcu(self.net, env, jid, vl.to_edge, readings, edge_pcu)
                     sat_w = SATURATION_FLOW_VPH[vl.direction] / S_REF
                     sc += sat_w * ((q_in - q_out) / PCU_REF)
-                    # Anti-starvation age term prevents any low-volume turn starving
                     sc += 0.35 * min(60.0, self._wait_s[(jid, vl.movement_id)])
                     head_blk = self._front_row_head_blocker_dir(env, jid, vl.approach)
                     if head_blk == vl.direction:
                         sc += 4.0 if stalled else 1.5
-                if stalled and p == rt.current_phase and len(feasible) > 1:
-                    sc -= 15.0  # force rotation away from blocked phase
-                if sc > best_score:
-                    best_score = sc
-                    best_p = p
-            actions[jid] = best_p
-        return actions, {jid: False for jid in JUNCTION_IDS}
-
-
-class CondProtComb24pController(BlockerAwareNew16pController):
-    """Conditionally protected 24-state controller:
-    runs conflict-free 8-23 + 0-1 under normal flow; unlocks 4-7 (*_all) or 2-3 only on verified front-row blockage or causal ambulance need.
-    """
-    name = "cond_prot_24p"
-
-    def __init__(self, net: V2NetworkRegistry) -> None:
-        super().__init__(net)
-        self.action_mode = "comb_24p"
-        self.allowed_phases = list(ACTION_MODES["comb_24p"])
-
-    def select_actions(
-        self,
-        env: IndianTrafficEnvV2,
-        readings: dict[str, dict[str, ApproachSenseReading]],
-    ) -> tuple[dict[str, int | None], dict[str, bool]]:
-        # Check causal ambulance presence (no route peeking)
-        amb_approaches: dict[str, list[tuple[str, str]]] = {jid: [] for jid in JUNCTION_IDS}
-        for vs in env._latest_vehicles:
-            if vs["type"] != "ambulance" or vs["road_id"].startswith(":"):
-                continue
-            for jid in JUNCTION_IDS:
-                for arm in ARMS:
-                    if self.net.incoming_edges[jid][arm] == vs["road_id"]:
-                        elen = self.net.edge_lengths.get(vs["road_id"], 263.0)
-                        dist = elen - float(vs["lane_pos"])
-                        ind = str(vs.get("ind", "")) if dist <= 40.0 else ""
-                        amb_approaches[jid].append((arm, ind if ind in DIRECTIONS else "all"))
-                        break
-
-        edge_pcu: dict[str, float] = {}
-        for vs in env._latest_vehicles:
-            rid = vs["road_id"]
-            if not rid.startswith(":"):
-                edge_pcu[rid] = edge_pcu.get(rid, 0.0) + PCU_MAP.get(vs["type"], 1.0)
-        blocked_exits = _exit_spillback_blocked_edges(env, self.net)
-
-        # Update timers using parent helper first
-        _, _ = super().select_actions(env, readings)
-
-        actions: dict[str, int | None] = {}
-        preempt_flags: dict[str, bool] = {}
-        for jid in JUNCTION_IDS:
-            urgent = len(amb_approaches[jid]) > 0
-            preempt_flags[jid] = urgent
-            feasible, _ = env.feasible_phases(jid, preempt_urgent=urgent, check_exit_spillback=True)
-            if not feasible:
-                actions[jid] = None
-                continue
-            stalled = self._green_no_flow_s[jid] >= 5.0
-            amb_arm_map = {arm: d for arm, d in amb_approaches[jid]}
-            best_score = -1e9
-            best_p = feasible[0]
-            for p in feasible:
-                # Conditionally restrict 4..7 (*_all) and 2..3 unless front-row stall / ambulance requires full arm flush
-                if p in (4, 5, 6, 7):
-                    arm_p = {4: "N", 5: "E", 6: "S", 7: "W"}[p]
-                    if not (stalled or arm_p in amb_arm_map):
-                        continue
-                links = self.net.green_vehicle_links(jid, p)
-                sc = 0.0
-                for vl in links:
-                    if vl.to_edge in blocked_exits:
-                        sc -= 6.0
-                        continue
-                    q_in = movement_demand_pcu(readings[jid][vl.approach], vl.direction)
-                    q_out = _downstream_weighted_queue_pcu(self.net, env, jid, vl.to_edge, readings, edge_pcu)
-                    sat_w = SATURATION_FLOW_VPH[vl.direction] / S_REF
-                    sc += sat_w * ((q_in - q_out) / PCU_REF) + 0.30 * min(60.0, self._wait_s[(jid, vl.movement_id)])
                     if vl.approach in amb_arm_map:
                         req_d = amb_arm_map[vl.approach]
-                        if req_d == "all" or req_d == vl.direction:
+                        if req_d == "unknown" or req_d == vl.direction:
                             sc += 18.0
+                if stalled and p == rt.current_phase and len(feasible) > 1:
+                    sc -= 15.0
                 if sc > best_score:
                     best_score = sc
                     best_p = p
             actions[jid] = best_p
         return actions, preempt_flags
+
+
+class CondProtComb24pController(BlockerAwareNew16pController):
+    """Protected 24-state controller: uses identical F02 emergency rules + unified env.feasible_phases F03 mask."""
+    name = "cond_prot_24p"
+
+    def __init__(self, net: V2NetworkRegistry, priority_enabled: bool = True) -> None:
+        super().__init__(net, priority_enabled=priority_enabled)
+        self.action_mode = "comb_24p"
+        self.allowed_phases = list(ACTION_MODES["comb_24p"])
