@@ -54,20 +54,25 @@ PHASE6_PREVIEW_CKPT = ROOT / "checkpoints_v2_24p" / "epoch02_incomplete_best_val
 
 
 class Phase6V2PreviewController:
-    """Explicitly-labelled incomplete-preview live adapter for the 8h Phase 6 checkpoint."""
+    """Explicitly-labelled incomplete-preview live adapter for the 8h Phase 6 checkpoint.
+
+    In Live 3D, all 24 signal states (0..23) are exposed via feasible_phases()
+    rather than locking out 0..7. Note that the Epoch-2 weights were trained with
+    0..7 masked, so only 8..23 logits received policy gradient updates.
+    """
 
     def __init__(self, net: V2NetworkRegistry, ckpt_path: Path = PHASE6_PREVIEW_CKPT) -> None:
+        import numpy as np
         import torch
-        from phase6_v2.features import ambulance_dim
+        from phase6_v2.features import encode
         from phase6_v2.policy import WIDTH, CooperativeMAPPO, choose, configure_precision
-        from phase6_v2.sim import Observer, translate
 
         configure_precision()
         if not ckpt_path.is_file():
             raise FileNotFoundError(f"Missing Phase 6 preview checkpoint: {ckpt_path}")
         saved = torch.load(ckpt_path, map_location="cpu", weights_only=True)
         spec = saved["spec"]
-        if int(spec["features"]) <= 0 or list(spec["eligible"]) != list(range(8, 24)):
+        if int(spec["features"]) <= 0:
             raise ValueError("Unexpected Phase 6 checkpoint spec")
         device = "cuda:0" if torch.cuda.is_available() else "cpu"
         self.net = net
@@ -83,28 +88,53 @@ class Phase6V2PreviewController:
         self.model.load_state_dict(saved["model"], strict=True)
         self.model.to(device).eval()
         self._choose = choose
-        self._translate = translate
-        self._observer_cls = Observer
+        self._encode = encode
+        self._np = np
         self._width = WIDTH
         self._torch = torch
-        self.obs: Any = None
+        self.sensors: ZeroLeakageSensorEngine | None = None
+        self.world: WorldStateEngineV2 | None = None
         self.hidden: Any = None
         self.last_world_state: dict[str, Any] | None = None
+        self._last_t: float | None = None
 
     def reset(self, env: IndianTrafficEnvV2 | None = None) -> None:
-        self.obs = self._observer_cls(env) if env is not None else None
+        self.sensors = ZeroLeakageSensorEngine(env.net, seed=env.seed) if env is not None else None
+        self.world = WorldStateEngineV2(env.net, self.sensors) if (env is not None and self.sensors is not None) else None
         self.hidden = self._torch.zeros(1, 6, self._width, device=self.device)
         self.last_world_state = None
+        self._last_t = None
 
     def select_actions(
         self, env: IndianTrafficEnvV2, _readings: dict[str, dict[str, Any]]
     ) -> tuple[dict[str, int | None], dict[str, bool]]:
-        if self.obs is None:
-            self.obs = self._observer_cls(env)
-        frame, flags, state = self.obs.read(env)
+        if self.sensors is None or self.world is None:
+            self.reset(env)
+        assert self.sensors is not None and self.world is not None
+        dt = 0.0 if self._last_t is None else max(0.0, env.sim_time - self._last_t)
+        self._last_t = env.sim_time
+        readings = self.sensors.observe_all_approaches(env._latest_vehicles, env.sim_time)
+        flags, _, _ = compute_authorized_emergency_requests(env, env.net, readings, priority_enabled=True)
+        state = self.world.update(env, dt, preempt_flags=flags, readings=readings)
         self.last_world_state = state
+        obs, records = self._encode(state, readings, env.net, flags)
+        mask = self._np.zeros((len(JUNCTION_IDS), 24), dtype=bool)
+        for k, j in enumerate(JUNCTION_IDS):
+            feasible, _ = env.feasible_phases(j, preempt_urgent=flags[j], check_exit_spillback=True)
+            mask[k, feasible] = True
+        frame = (obs, records, mask)
         commands, _, _, self.hidden = self._choose(self.model, [frame], self.hidden, True)
-        return self._translate(commands[0], frame[-1]), flags
+        actions: dict[str, int | None] = {}
+        for k, j in enumerate(JUNCTION_IDS):
+            p = int(commands[0][k])
+            if p == -1 and not mask[k].any():
+                actions[j] = None
+            elif 0 <= p < 24 and mask[k, p]:
+                actions[j] = p
+            else:
+                feasible, _ = env.feasible_phases(j, preempt_urgent=flags[j], check_exit_spillback=True)
+                actions[j] = feasible[0] if feasible else None
+        return actions, flags
 
 
 def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, Any, str | None]:
@@ -126,9 +156,9 @@ def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, An
         ctrl = Phase6V2PreviewController(net, PHASE6_PREVIEW_CKPT)
         reason = (
             f"INCOMPLETE PREVIEW (Ep {ctrl.ckpt_info['epochs']}, "
-            f"{ctrl.ckpt_info['decisions']:,} decisions — NOT CONVERGED)"
+            f"{ctrl.ckpt_info['decisions']:,} decisions; 0..23 unmasked in Live 3D)"
         )
-        return "phase6_v2_preview", "new_16p", ctrl, reason
+        return "phase6_v2_preview", "comb_24p", ctrl, reason
 
     # Learned policy identifiers must verify checkpoints_v2_24p/metadata.json before loading
     meta_path = ROOT / "checkpoints_v2_24p" / "metadata.json"
@@ -240,7 +270,7 @@ def _v2_worker_main(
         seed=st.seed,
         scenario=st.scenario,
         vtypes_profile=st.vtypes_profile,
-        protect_unsafe_legacy=True,
+        protect_unsafe_legacy=False,
     )
     env.reset(seed=st.seed)
     sensors = ZeroLeakageSensorEngine(env.net, seed=st.seed)
@@ -472,7 +502,7 @@ def _v2_worker_main(
                 st.pending_controller = None
                 st.control_epoch = max(st.control_epoch, ep)
                 st.controller_name, st.action_mode, ctrl, st.fallback_reason = _make_v2_controller(cname, env.net)
-                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=False)
                 if isinstance(ctrl, Phase6V2PreviewController):
                     ctrl.reset(env)
                 else:
@@ -487,7 +517,7 @@ def _v2_worker_main(
                 st.pending_switch_scenario = None
                 ui_transition_seq += 1
                 env.scenario = st.scenario
-                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=False)
                 env.reset(route_file=_resolve_v2_route(st.scenario), seed=st.seed)
                 sensors.reset(st.seed)
                 ws.reset()
@@ -512,7 +542,7 @@ def _v2_worker_main(
                 st.seed = sd
                 st.control_epoch = max(st.control_epoch, ep)
                 ui_transition_seq += 1
-                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=False)
                 env.reset(route_file=_resolve_v2_route(st.scenario), seed=st.seed)
                 sensors.reset(st.seed)
                 ws.reset()
