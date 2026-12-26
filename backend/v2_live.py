@@ -21,6 +21,7 @@ from backend.protocol import (  # noqa: E402
     build_controller_ack_message,
     build_error_message,
     build_reset_done_message,
+    is_preemption_controller,
 )
 from backend.scenario_director import ScenarioDirector  # noqa: E402
 from env.v2_baselines import (  # noqa: E402
@@ -29,6 +30,7 @@ from env.v2_baselines import (  # noqa: E402
     CondProtComb24pController,
     FixedTimeV2Controller,
     MaxPressureV2Controller,
+    compute_authorized_emergency_requests,
 )
 from env.v2_network import JUNCTION_IDS, V2_NET_XML, V2_TLS_PHASES_JSON, V2NetworkRegistry  # noqa: E402
 from env.v2_sensors import ZeroLeakageSensorEngine  # noqa: E402
@@ -48,13 +50,70 @@ def _resolve_v2_route(scenario: str) -> Path:
     return ROOT / manifest["scenarios"]["mixed"]["canonical_route_file"]
 
 
+PHASE6_PREVIEW_CKPT = ROOT / "checkpoints_v2_24p" / "epoch02_incomplete_best_validation.pt"
+
+
+class Phase6V2PreviewController:
+    """Explicitly-labelled incomplete-preview live adapter for the 8h Phase 6 checkpoint."""
+
+    def __init__(self, net: V2NetworkRegistry, ckpt_path: Path = PHASE6_PREVIEW_CKPT) -> None:
+        import torch
+        from phase6_v2.features import ambulance_dim
+        from phase6_v2.policy import WIDTH, CooperativeMAPPO, choose, configure_precision
+        from phase6_v2.sim import Observer, translate
+
+        configure_precision()
+        if not ckpt_path.is_file():
+            raise FileNotFoundError(f"Missing Phase 6 preview checkpoint: {ckpt_path}")
+        saved = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+        spec = saved["spec"]
+        if int(spec["features"]) <= 0 or list(spec["eligible"]) != list(range(8, 24)):
+            raise ValueError("Unexpected Phase 6 checkpoint spec")
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        self.net = net
+        self.spec = spec
+        self.device = device
+        self.ckpt_info = {
+            "run_id": saved.get("run_id"),
+            "decisions": int(saved.get("decision_count", 0)),
+            "updates": int(saved.get("optimizer_update_count", 0)),
+            "epochs": int(saved.get("epoch_count", 0)),
+        }
+        self.model = CooperativeMAPPO(spec["features"], spec["adjacency"])
+        self.model.load_state_dict(saved["model"], strict=True)
+        self.model.to(device).eval()
+        self._choose = choose
+        self._translate = translate
+        self._observer_cls = Observer
+        self._width = WIDTH
+        self._torch = torch
+        self.obs: Any = None
+        self.hidden: Any = None
+        self.last_world_state: dict[str, Any] | None = None
+
+    def reset(self, env: IndianTrafficEnvV2 | None = None) -> None:
+        self.obs = self._observer_cls(env) if env is not None else None
+        self.hidden = self._torch.zeros(1, 6, self._width, device=self.device)
+        self.last_world_state = None
+
+    def select_actions(
+        self, env: IndianTrafficEnvV2, _readings: dict[str, dict[str, Any]]
+    ) -> tuple[dict[str, int | None], dict[str, bool]]:
+        if self.obs is None:
+            self.obs = self._observer_cls(env)
+        frame, flags, state = self.obs.read(env)
+        self.last_world_state = state
+        commands, _, _, self.hidden = self._choose(self.model, [frame], self.hidden, True)
+        return self._translate(commands[0], frame[-1]), flags
+
+
 def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, Any, str | None]:
     """Resolve v2 controller honestly: no silent IPPO/MAPPO heuristic aliases (F01)."""
     n = str(name).strip()
     if n in ("actuated",):
         return "actuated", "comb_24p", ActuatedV2Controller("comb_24p", net), None
     if n in ("fixed", "fixed_time", "fixed_time_hist_staggered"):
-        return "fixed_time_hist_staggered", "hist_4p", FixedTimeV2Controller("hist_4p", net, staggered=True), None
+        return "fixed", "hist_4p", FixedTimeV2Controller("hist_4p", net, staggered=True), None
     if n in ("max_pressure_16p",):
         return "max_pressure_16p", "new_16p", MaxPressureV2Controller("new_16p", net), None
     if n in ("blocker_aware_16p",):
@@ -62,7 +121,14 @@ def _make_v2_controller(name: str, net: V2NetworkRegistry) -> tuple[str, str, An
     if n in ("cond_prot_24p",):
         return "cond_prot_24p", "comb_24p", CondProtComb24pController(net, priority_enabled=True), None
     if n in ("maxpressure", "max_pressure"):
-        return "max_pressure", "comb_24p", MaxPressureV2Controller("comb_24p", net), None
+        return "maxpressure", "comb_24p", MaxPressureV2Controller("comb_24p", net), None
+    if n in ("phase6_v2_preview", "phase6_v2") and PHASE6_PREVIEW_CKPT.is_file():
+        ctrl = Phase6V2PreviewController(net, PHASE6_PREVIEW_CKPT)
+        reason = (
+            f"INCOMPLETE PREVIEW (Ep {ctrl.ckpt_info['epochs']}, "
+            f"{ctrl.ckpt_info['decisions']:,} decisions — NOT CONVERGED)"
+        )
+        return "phase6_v2_preview", "new_16p", ctrl, reason
 
     # Learned policy identifiers must verify checkpoints_v2_24p/metadata.json before loading
     meta_path = ROOT / "checkpoints_v2_24p" / "metadata.json"
@@ -98,29 +164,54 @@ class _V2LiveState:
     director_banner: dict[str, Any] = field(default_factory=dict)
 
 
-def _compute_v2_stress(env: IndianTrafficEnvV2) -> dict[str, dict[str, Any]]:
-    out = {}
-    by_j: dict[str, list[dict[str, Any]]] = {jid: [] for jid in JUNCTION_IDS}
-    for v in env._latest_vehicles:
-        rid = v["road_id"]
+def _compute_v2_stress_and_occ(
+    env: IndianTrafficEnvV2,
+    vehicles: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], dict[str, float], list[str]]:
+    pcu_w = {"two_wheeler": 0.4, "auto_rickshaw": 0.75, "car": 1.0, "bus": 2.5, "ambulance": 1.2}
+    in_by_j: dict[str, list[dict[str, Any]]] = {jid: [] for jid in JUNCTION_IDS}
+    edge_pcu: dict[str, float] = {}
+    for v in vehicles:
+        rid = str(v["road_id"])
+        edge_pcu[rid] = edge_pcu.get(rid, 0.0) + pcu_w.get(str(v["type"]), 1.0)
         for jid in JUNCTION_IDS:
             if rid in env.net.incoming_edges[jid].values():
-                by_j[jid].append(v)
+                in_by_j[jid].append(v)
                 break
+
+    outgoing_occ: dict[str, float] = {}
+    spillback_edges: list[str] = []
+    for eid, elen in env.net.edge_lengths.items():
+        if eid.startswith(":"):
+            continue
+        cap_pcu = max(8.0, float(elen) / 6.0 * 2.4)
+        occ = min(1.0, round(edge_pcu.get(eid, 0.0) / cap_pcu, 3))
+        outgoing_occ[eid] = occ
+        if occ >= 0.85:
+            spillback_edges.append(eid)
+
+    out: dict[str, dict[str, Any]] = {}
     for jid in JUNCTION_IDS:
-        vehs = by_j[jid]
+        vehs = in_by_j[jid]
         halted = sum(1 for v in vehs if float(v["speed"]) < 0.8)
-        pct = min(100.0, round(100.0 * halted / 25.0, 1))
+        worst_edge = ""
+        max_out = 0.0
+        for e in env.net.outgoing_edges[jid].values():
+            occ = outgoing_occ.get(e, 0.0)
+            if occ > max_out:
+                max_out = occ
+                worst_edge = e
+        pct = min(100.0, round(max(100.0 * halted / 25.0, max_out * 100.0), 1))
         out[jid] = {
             "junction_id": jid,
             "stress_pct": pct,
             "halted_count": halted,
             "active_count": len(vehs),
-            "max_out_occ": 0.0,
-            "spillback": pct >= 70.0,
-            "worst_edge": "",
+            "max_out_occ": round(max_out, 3),
+            "spillback": bool(max_out >= 0.85 or pct >= 65.0),
+            "worst_edge": worst_edge,
         }
-    return out
+    return out, outgoing_occ, sorted(spillback_edges)
 
 
 def _v2_worker_main(
@@ -155,15 +246,28 @@ def _v2_worker_main(
     sensors = ZeroLeakageSensorEngine(env.net, seed=st.seed)
     ws = WorldStateEngineV2(env.net, sensors)
     ctrl.net = env.net
-    ctrl.reset()
+    if isinstance(ctrl, Phase6V2PreviewController):
+        ctrl.reset(env)
+    else:
+        ctrl.reset()
     director = ScenarioDirector(st.scenario, st.seed)
     director.reset(st.scenario, st.seed, dynamic_mode=(st.scenario == "spillback_stress"))
+    ui_transition_seq = 1
+    pax_wait_by_veh: dict[str, float] = {}
+    amb_wait_by_veh: dict[str, float] = {}
+    amb_first_seen: dict[str, float] = {}
 
     def _emit(item: dict[str, Any]) -> None:
         try:
             frame_queue.put_nowait(item)
         except queue.Full:
-            pass
+            if item.get("type") == "tick":
+                return
+            try:
+                frame_queue.get_nowait()
+                frame_queue.put_nowait(item)
+            except Exception:
+                pass
 
     def _drain() -> bool:
         changed = False
@@ -195,50 +299,6 @@ def _v2_worker_main(
                 st.pending_spawn_ambulance += 1
         return changed
 
-    def _build_tick(
-        snap: dict[str, Any],
-        ws_out: dict[str, Any],
-        req_acts: dict[str, int | None],
-        pflags: dict[str, bool],
-    ) -> dict[str, Any]:
-        halted = sum(1 for v in snap["vehicles"] if float(v["speed"]) < 0.8)
-        ambs = [v for v in snap["vehicles"] if v["type"] == "ambulance"]
-        return {
-            "type": "tick",
-            "v2_mode": True,
-            "control_epoch": st.control_epoch,
-            "t": snap["t"],
-            "controller": st.controller_name,
-            "active_controller": st.controller_name,
-            "action_mode": env.action_mode,
-            "allowed_phases": list(env.allowed_phases),
-            "vtypes_profile": env.vtypes_profile,
-            "fallback_reason": st.fallback_reason,
-            "preemption_enabled": any(pflags.values()),
-            "preempted_junctions": sorted(j for j, flg in pflags.items() if flg),
-            "ambulances": [{"id": a["id"], "edge_id": a["road_id"], "lane_id": a["lane_id"], "speed": a["speed"], "wait_sec": 0.0, "travel_sec": 0.0, "is_preempted": any(pflags.values()), "is_stalled": False, "status": "ACTIVE"} for a in ambs],
-            "vehicles": snap["vehicles"],
-            "pedestrians": snap["pedestrians"],
-            "pedestrian_crossings": snap["pedestrian_crossings"],
-            "signals": {j: {"phase": s["phase"], "requested_phase": req_acts.get(j), "stage": s["stage"], "state": s["state"]} for j, s in snap["signals"].items()},
-            "kpis": {
-                "avg_passenger_wait": 0.0,
-                "ambulance_delay": 0.0,
-                "queue": halted,
-                "throughput": int(libsumo.simulation.getArrivedNumber()),
-                "backlog": max(0, int(libsumo.simulation.getLoadedNumber()) - int(libsumo.simulation.getDepartedNumber())),
-                "teleports": snap["safety"]["teleports"],
-            },
-            "junction_stress": _compute_v2_stress(env),
-            "active_vehicles": len(snap["vehicles"]),
-            "scenario_director": director.banner_payload(len(snap["vehicles"])),
-            "scenario": st.scenario,
-            "world_state_summary": {
-                "feature_count": ws_out["feature_count"],
-                "network": ws_out["network"],
-            },
-        }
-
     def _freeze_static_v2(include_dyn: bool = False) -> None:
         try:
             for vid in list(libsumo.simulation.getPendingVehicles()):
@@ -249,6 +309,149 @@ def _v2_worker_main(
                         pass
         except Exception:
             pass
+
+    def _enforce_cap_on_vehicles(
+        vehs: list[dict[str, Any]],
+        prev_ids: set[str],
+        cap: int,
+    ) -> list[dict[str, Any]]:
+        if len(vehs) <= cap:
+            return vehs
+        new_vehs = [v for v in vehs if str(v["id"]) not in prev_ids and str(v["type"]) != "ambulance"]
+        keep_n = max(0, len(vehs) - cap)
+        to_drop = {str(v["id"]) for v in new_vehs[-keep_n:]} if keep_n > 0 and new_vehs else set()
+        if not to_drop:
+            return vehs
+        for vid in to_drop:
+            try:
+                libsumo.vehicle.remove(vid)
+            except Exception:
+                pass
+        return [v for v in vehs if str(v["id"]) not in to_drop]
+
+    def _build_tick(
+        sim_t: float,
+        vehs: list[dict[str, Any]],
+        peds: list[dict[str, Any]],
+        sigs: dict[str, dict[str, Any]],
+        crossings: dict[str, Any],
+        teleports: int,
+        ws_out: dict[str, Any] | None,
+        req_acts: dict[str, int | None],
+        pflags: dict[str, bool],
+        preempt_details: list[dict[str, Any]],
+        corridor_info: dict[str, Any],
+        amb_routes: dict[str, list[str]],
+    ) -> dict[str, Any]:
+        preempt_on = is_preemption_controller(st.controller_name)
+        eff_pflags = pflags if preempt_on else {j: False for j in JUNCTION_IDS}
+        eff_preempted = preempt_details if preempt_on else []
+        eff_corridor = corridor_info if preempt_on else {}
+        eff_routes = amb_routes if preempt_on else {}
+        halted = sum(1 for v in vehs if float(v["speed"]) < 0.8)
+        ambs = [v for v in vehs if v["type"] == "ambulance"]
+        amb_items = []
+        for a in ambs:
+            aid = str(a["id"])
+            if aid not in amb_first_seen:
+                amb_first_seen[aid] = float(sim_t)
+            w_s = round(amb_wait_by_veh.get(aid, 0.0), 1)
+            tr_s = round(max(0.0, float(sim_t) - amb_first_seen[aid]), 1)
+            is_stalled = float(a["speed"]) < 0.8 and w_s >= 5.0
+            amb_items.append({
+                "id": aid,
+                "edge_id": a["road_id"],
+                "lane_id": a["lane_id"],
+                "speed": a["speed"],
+                "wait_sec": w_s,
+                "travel_sec": tr_s,
+                "is_preempted": any(eff_pflags.values()),
+                "is_stalled": is_stalled,
+                "status": "PREEMPTED" if any(eff_pflags.values()) else "ACTIVE",
+            })
+        stress_map, outgoing_occ, spill_edges = _compute_v2_stress_and_occ(env, vehs)
+        banner = director.banner_payload(len(vehs))
+        banner["transition_seq"] = ui_transition_seq
+        return {
+            "type": "tick",
+            "v2_mode": True,
+            "control_epoch": st.control_epoch,
+            "t": round(float(sim_t), 2),
+            "controller": st.controller_name,
+            "active_controller": st.controller_name,
+            "action_mode": env.action_mode,
+            "allowed_phases": list(env.allowed_phases),
+            "vtypes_profile": env.vtypes_profile,
+            "fallback_reason": st.fallback_reason,
+            "preemption_enabled": preempt_on,
+            "preempted_junctions": eff_preempted,
+            "corridor": eff_corridor,
+            "clearances": {},
+            "ambulance_routes": eff_routes,
+            "ambulances": amb_items,
+            "vehicles": vehs,
+            "pedestrians": peds,
+            "pedestrian_crossings": crossings,
+            "signals": {j: {"phase": s["phase"], "requested_phase": req_acts.get(j), "stage": s["stage"], "state": s["state"]} for j, s in sigs.items()},
+            "kpis": {
+                "avg_passenger_wait": round(sum(pax_wait_by_veh.values()) / max(1, len(pax_wait_by_veh)), 1),
+                "ambulance_delay": round(sum(amb_wait_by_veh.values()) / max(1, len(amb_wait_by_veh)), 1),
+                "queue": halted,
+                "throughput": int(libsumo.simulation.getArrivedNumber()),
+                "backlog": max(0, int(libsumo.simulation.getLoadedNumber()) - int(libsumo.simulation.getDepartedNumber())),
+                "teleports": teleports,
+            },
+            "outgoing_occ": outgoing_occ,
+            "spillback_edges": spill_edges,
+            "junction_stress": stress_map,
+            "active_vehicles": len(vehs),
+            "scenario_director": banner,
+            "scenario": st.scenario,
+            "world_state_summary": (
+                {"feature_count": ws_out["feature_count"], "network": ws_out["network"]}
+                if ws_out
+                else None
+            ),
+        }
+
+    def _compute_corridor_and_routes(
+        vehs: list[dict[str, Any]],
+        pflags: dict[str, bool],
+    ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, list[str]]]:
+        preempt_details: list[dict[str, Any]] = []
+        corridor_info: dict[str, Any] = {}
+        amb_routes: dict[str, list[str]] = {}
+        preempted_jids = {j for j, flg in pflags.items() if flg}
+        for jid in JUNCTION_IDS:
+            in_edges = set(env.net.incoming_edges[jid].values())
+            approaching_ambs = [v for v in vehs if v["type"] == "ambulance" and str(v["road_id"]) in in_edges]
+            if jid in preempted_jids:
+                preempt_details.append({
+                    "junction_id": jid,
+                    "fsm_state": "PRIORITY",
+                    "compatible_amb_ids": [str(a["id"]) for a in approaching_ambs],
+                })
+                for a in approaching_ambs:
+                    amb_routes[str(a["id"])] = [str(a["road_id"])]
+            if approaching_ambs or jid in preempted_jids:
+                corridor_info[jid] = {
+                    "direct": jid in preempted_jids,
+                    "forced": None,
+                    "requests": [
+                        {
+                            "id": str(a["id"]),
+                            "hop": 0,
+                            "phase": int(env._signals[jid].current_phase),
+                            "eta": round(max(0.0, (env.net.edge_lengths.get(str(a["road_id"]), 260.0) - float(a["lane_pos"])) / max(4.0, float(a["speed"]))), 1),
+                            "clear": 0.0,
+                            "slack": 0.0,
+                            "blocked": float(a["speed"]) < 0.8,
+                            "rank": idx + 1,
+                        }
+                        for idx, a in enumerate(approaching_ambs)
+                    ],
+                }
+        return preempt_details, corridor_info, amb_routes
 
     if director.dynamic_mode:
         _freeze_static_v2()
@@ -270,7 +473,11 @@ def _v2_worker_main(
                 st.control_epoch = max(st.control_epoch, ep)
                 st.controller_name, st.action_mode, ctrl, st.fallback_reason = _make_v2_controller(cname, env.net)
                 env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
-                ack = build_controller_ack_message(st.control_epoch, st.controller_name, st.controller_name, False, [])
+                if isinstance(ctrl, Phase6V2PreviewController):
+                    ctrl.reset(env)
+                else:
+                    ctrl.reset()
+                ack = build_controller_ack_message(st.control_epoch, st.controller_name)
                 if st.fallback_reason:
                     ack["fallback_reason"] = st.fallback_reason
                 _emit(ack)
@@ -278,9 +485,24 @@ def _v2_worker_main(
             if st.pending_switch_scenario is not None:
                 st.scenario = st.pending_switch_scenario
                 st.pending_switch_scenario = None
+                ui_transition_seq += 1
                 env.scenario = st.scenario
-                banner = director.switch(st.scenario, env.sim_time)
-                _freeze_static_v2()
+                env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
+                env.reset(route_file=_resolve_v2_route(st.scenario), seed=st.seed)
+                sensors.reset(st.seed)
+                ws.reset()
+                pax_wait_by_veh.clear()
+                amb_wait_by_veh.clear()
+                amb_first_seen.clear()
+                if isinstance(ctrl, Phase6V2PreviewController):
+                    ctrl.reset(env)
+                else:
+                    ctrl.reset()
+                director.reset(st.scenario, st.seed, dynamic_mode=(st.scenario == "spillback_stress"))
+                if director.dynamic_mode:
+                    _freeze_static_v2()
+                banner = director.banner_payload(0)
+                banner["transition_seq"] = ui_transition_seq
                 _emit({"type": "scenario_switched", "scenario": st.scenario, "control_epoch": st.control_epoch, "scenario_director": banner})
 
             if st.pending_reset is not None:
@@ -289,16 +511,24 @@ def _v2_worker_main(
                 st.scenario = sc
                 st.seed = sd
                 st.control_epoch = max(st.control_epoch, ep)
+                ui_transition_seq += 1
                 env.set_action_mode(st.action_mode, protect_unsafe_legacy=True)
                 env.reset(route_file=_resolve_v2_route(st.scenario), seed=st.seed)
                 sensors.reset(st.seed)
                 ws.reset()
-                ctrl.reset()
+                pax_wait_by_veh.clear()
+                amb_wait_by_veh.clear()
+                amb_first_seen.clear()
+                if isinstance(ctrl, Phase6V2PreviewController):
+                    ctrl.reset(env)
+                else:
+                    ctrl.reset()
                 director.reset(st.scenario, st.seed, dynamic_mode=(st.scenario == "spillback_stress"))
                 if director.dynamic_mode:
                     _freeze_static_v2()
                 _emit(build_reset_done_message(st.scenario, st.seed, control_epoch=st.control_epoch, controller=st.controller_name))
 
+            active_cap = int(director.banner_payload(0)["active_cap"])
             if director.dynamic_mode:
                 _freeze_static_v2(include_dyn=False)
                 try:
@@ -314,7 +544,7 @@ def _v2_worker_main(
                     v2_route_table,
                     pending_insertions=pending_dyn,
                 )
-                if director.spillback_stage in ("clearing", "cleared") or len(env._latest_vehicles) >= director.banner_payload(0)["active_cap"]:
+                if director.spillback_stage in ("clearing", "cleared") or len(env._latest_vehicles) >= active_cap:
                     _freeze_static_v2(include_dyn=True)
                 elif spawns:
                     for sp in spawns:
@@ -324,6 +554,9 @@ def _v2_worker_main(
                             libsumo.vehicle.add(sp["id"], rid, typeID=sp["type"], depart="now", departLane="1", departSpeed="max")
                         except Exception:
                             pass
+            elif len(env._latest_vehicles) >= active_cap:
+                # Respect scenario active_cap (Peak 300, Mixed 200, Light 100, etc.)
+                _freeze_static_v2(include_dyn=True)
 
             while st.pending_spawn_ambulance > 0:
                 st.pending_spawn_ambulance -= 1
@@ -343,13 +576,76 @@ def _v2_worker_main(
                 time.sleep(0.05)
                 continue
 
-            rd = sensors.observe_all_approaches(env._latest_vehicles, env.sim_time)
-            acts, pflags = ctrl.select_actions(env, rd)
-            ws_out = ws.update(env, DECISION_INTERVAL_SEC, preempt_flags=pflags, readings=rd)
-            snap = env.step(acts, preempt_flags=pflags, duration_sec=DECISION_INTERVAL_SEC)
-            _emit(_build_tick(snap, ws_out, acts, pflags))
-            wait_s = max(0.02, 0.25 / max(0.5, st.speed) - (time.monotonic() - t0))
-            time.sleep(wait_s)
+            prev_active_ids = {str(v["id"]) for v in env._latest_vehicles}
+            if isinstance(ctrl, Phase6V2PreviewController):
+                acts, pflags = ctrl.select_actions(env, {})
+                ws_out = ctrl.last_world_state
+            else:
+                rd = sensors.observe_all_approaches(env._latest_vehicles, env.sim_time)
+                acts, pflags = ctrl.select_actions(env, rd)
+                ws_out = ws.update(env, DECISION_INTERVAL_SEC, preempt_flags=pflags, readings=rd)
+            env._substep_history.clear()
+            snap = env.step(acts, preempt_flags=pflags, duration_sec=DECISION_INTERVAL_SEC, record_substeps=True)
+            substeps = list(env._substep_history) or [
+                {
+                    "t": snap["t"],
+                    "signals": snap["signals"],
+                    "vehicles": snap["vehicles"],
+                    "pedestrians": snap["pedestrians"],
+                }
+            ]
+            # Enforce active_cap strictly on boundary admissions without breaking existing traffic
+            final_vehs = _enforce_cap_on_vehicles(list(snap["vehicles"]), prev_active_ids, active_cap)
+            kept_ids = {str(v["id"]) for v in final_vehs}
+            env._latest_vehicles = final_vehs
+
+            # Emit smooth 1-second substeps (t=1, 2, 3, 4, 5...) instead of 5-5s discrete jumps
+            for sub in substeps:
+                sub_start = time.monotonic()
+                _drain()
+                if st.shutdown or st.pending_reset is not None or st.pending_switch_scenario is not None:
+                    break
+                while st.paused and not st.shutdown and st.pending_reset is None and st.pending_switch_scenario is None:
+                    time.sleep(0.03)
+                    _drain()
+                    sub_start = time.monotonic()
+                if st.shutdown or st.pending_reset is not None or st.pending_switch_scenario is not None:
+                    break
+
+                sub_vehs = [
+                    v for v in sub["vehicles"]
+                    if len(sub["vehicles"]) <= active_cap or str(v["id"]) in kept_ids
+                ]
+                for v in sub_vehs:
+                    if float(v["speed"]) < 0.8:
+                        target_map = amb_wait_by_veh if v["type"] == "ambulance" else pax_wait_by_veh
+                        target_map[v["id"]] = target_map.get(v["id"], 0.0) + env.dt
+                p_det, c_info, a_routes = _compute_corridor_and_routes(sub_vehs, pflags)
+                _emit(
+                    _build_tick(
+                        sim_t=sub["t"],
+                        vehs=sub_vehs,
+                        peds=sub["pedestrians"],
+                        sigs=sub["signals"],
+                        crossings=snap["pedestrian_crossings"],
+                        teleports=snap["safety"]["teleports"],
+                        ws_out=ws_out,
+                        req_acts=acts,
+                        pflags=pflags,
+                        preempt_details=p_det,
+                        corridor_info=c_info,
+                        amb_routes=a_routes,
+                    )
+                )
+                target_dt = 1.0 / max(MIN_SPEED, st.speed)
+                deadline = sub_start + target_dt
+                while time.monotonic() < deadline:
+                    _drain()
+                    if st.shutdown or st.paused or st.pending_reset is not None or st.pending_switch_scenario is not None or st.pending_controller is not None:
+                        break
+                    target_dt = 1.0 / max(MIN_SPEED, st.speed)
+                    deadline = sub_start + target_dt
+                    time.sleep(min(0.025, max(0.0, deadline - time.monotonic())))
     finally:
         env.close()
 

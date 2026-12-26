@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -212,6 +213,50 @@ CONTROLLER_SPECS: tuple[ControllerSpec, ...] = (
         clearance=True,
         sublane_mode="p3",
     ),
+    ControllerSpec(
+        id="max_pressure_16p",
+        label="Max-Pressure (16p)",
+        category="V2 Baselines",
+        aliases=("max_pressure_16p",),
+        required_paths=(),
+        preemption=False,
+        corridor=False,
+        clearance=False,
+        sublane_mode="v2",
+    ),
+    ControllerSpec(
+        id="blocker_aware_16p",
+        label="Blocker-Aware (16p)",
+        category="V2 Baselines",
+        aliases=("blocker_aware_16p",),
+        required_paths=(),
+        preemption=True,
+        corridor=False,
+        clearance=True,
+        sublane_mode="v2",
+    ),
+    ControllerSpec(
+        id="cond_prot_24p",
+        label="Cond-Protected (24p)",
+        category="V2 Baselines",
+        aliases=("cond_prot_24p",),
+        required_paths=(),
+        preemption=True,
+        corridor=False,
+        clearance=True,
+        sublane_mode="v2",
+    ),
+    ControllerSpec(
+        id="phase6_v2_preview",
+        label="Phase 6 MARL (8h Ep2 Incomplete Preview)",
+        category="Phase 6 MARL (V2)",
+        aliases=("phase6_v2_preview", "phase6_v2"),
+        required_paths=(ROOT / "checkpoints_v2_24p" / "epoch02_incomplete_best_validation.pt",),
+        preemption=True,
+        corridor=True,
+        clearance=True,
+        sublane_mode="v2_40f",
+    ),
 )
 
 _SPEC_BY_ID: dict[str, ControllerSpec] = {spec.id: spec for spec in CONTROLLER_SPECS}
@@ -258,10 +303,21 @@ def checkpoint_exists() -> bool:
     return CHECKPOINT_PATH.exists()
 
 
+def _is_v2_mode() -> bool:
+    return os.environ.get("AICUXORA_V2", "0").strip() in ("1", "true", "yes")
+
+
 def controller_assets_ready(cid: str) -> bool:
     """Return True if all local checkpoint/model assets required by cid exist."""
     spec = get_controller_spec(cid)
     if spec is None:
+        return False
+    v2_only = {"max_pressure_16p", "blocker_aware_16p", "cond_prot_24p", "phase6_v2_preview"}
+    if _is_v2_mode():
+        # Legacy v1 147/315/471-dim checkpoints are incompatible with V2 392-dim 24-phase env
+        if spec.id not in BASELINE_CONTROLLERS and spec.id not in v2_only:
+            return False
+    elif spec.id in v2_only:
         return False
     return all(p.exists() for p in spec.required_paths)
 

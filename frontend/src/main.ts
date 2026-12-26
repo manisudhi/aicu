@@ -80,6 +80,11 @@ const ACTIVE_TO_UI_CONTROLLER: Record<string, ControllerName> = {
   p3_mappo: "p3_mappo",
   p4_mappo: "p4_mappo",
   p5_ippo: "p5_ippo",
+  max_pressure_16p: "max_pressure_16p",
+  blocker_aware_16p: "blocker_aware_16p",
+  cond_prot_24p: "cond_prot_24p",
+  phase6_v2_preview: "phase6_v2_preview",
+  phase6_v2: "phase6_v2_preview",
 };
 
 const FALLBACK_CONTROLLER_LABELS: Record<ControllerName, string> = {
@@ -100,6 +105,10 @@ const FALLBACK_CONTROLLER_LABELS: Record<ControllerName, string> = {
   p3_mappo: "MAPPO Corridor",
   p4_mappo: "Graph-MAPPO Corridor",
   p5_ippo: "Robust IPPO Corridor",
+  max_pressure_16p: "Max-Pressure (16p)",
+  blocker_aware_16p: "Blocker-Aware (16p)",
+  cond_prot_24p: "Cond-Protected (24p)",
+  phase6_v2_preview: "Phase 6 MARL (8h Ep2 Incomplete Preview)",
 };
 
 const APPROACH_ORDER = ["N", "E", "S", "W"] as const;
@@ -645,7 +654,13 @@ function populateControllerCatalog(status: StatusPayload): void {
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>(".c-btn").forEach((btn) => {
+  const quickBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".c-btn"));
+  const isV2Mode = Boolean(catalogById.get("cond_prot_24p")?.available || catalogById.get("phase6_v2_preview")?.available);
+  if (isV2Mode && quickBtns.length >= 4) {
+    quickBtns[2].dataset.ctrl = "cond_prot_24p";
+    quickBtns[3].dataset.ctrl = catalogById.get("phase6_v2_preview")?.available ? "phase6_v2_preview" : "blocker_aware_16p";
+  }
+  quickBtns.forEach((btn) => {
     const ctrl = btn.dataset.ctrl as ControllerName | undefined;
     if (!ctrl) return;
     const avail = isControllerAvailable(ctrl);
@@ -999,13 +1014,6 @@ function updateScenarioBannerUi(banner?: ScenarioDirectorInfo): void {
     scenarioBannerMeta.textContent = "";
     return;
   }
-  if (!banner.dynamic_mode && banner.transition_seq === 0) {
-    scenarioBanner.classList.add("hidden");
-    scenarioBannerTitle.textContent = "";
-    scenarioBannerSub.textContent = "";
-    scenarioBannerMeta.textContent = "";
-    return;
-  }
   scenarioBanner.classList.remove("hidden");
   scenarioBannerTitle.textContent = banner.title;
   scenarioBannerSub.textContent = banner.subtitle;
@@ -1261,6 +1269,7 @@ const wsClient = new SimWsClient({
       vehicleManager.pushTick(msg.t, msg.vehicles);
       pedestrianManager.pushTick(msg.t, msg.pedestrians);
       city?.updateSignals(msg.signals);
+      city?.updatePedestrianCrossings?.(msg.pedestrian_crossings);
       city?.updateCorridorVisuals(corridor, preempted);
       city?.updateSpillback(msg.outgoing_occ ?? {}, msg.spillback_edges ?? []);
       updateSpillbackUi(msg.outgoing_occ ?? {}, msg.spillback_edges ?? []);

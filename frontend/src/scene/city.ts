@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type {
   CorridorJunctionDetail,
   NetworkPayload,
+  PedestrianCrossingState,
   PreemptedJunctionInfo,
   QualityPreset,
   SignalState,
@@ -21,6 +22,9 @@ import {
 export interface CityBuildResult {
   root: THREE.Group;
   updateSignals: (signals: Record<string, SignalState>) => void;
+  updatePedestrianCrossings?: (
+    crossings?: Record<string, Record<string, PedestrianCrossingState>>
+  ) => void;
   updateAmbulanceRoutes: (
     routes: Record<string, string[]>,
     showCorridorHighlight?: boolean
@@ -638,6 +642,14 @@ export function buildCityScene(
     mesh: THREE.Mesh;
   }> = [];
 
+  const pedRefs: Array<{
+    jid: string;
+    arm: string;
+    lampMesh: THREE.Mesh;
+    barMesh: THREE.Mesh;
+  }> = [];
+  const pedLampGeom = track(new THREE.BoxGeometry(0.42, 0.42, 0.18));
+
   for (const jid of network.junctions_order) {
     const links: TlsLinkInfo[] = network.tls_links[jid] ?? [];
     const byApproach = new Map<string, TlsLinkInfo[]>();
@@ -709,6 +721,48 @@ export function buildCityScene(
         root.add(lampBack);
         lampRefs.push({ jid, index: link.index, mesh: lampBack });
       }
+    }
+
+    // 2b. V2 Pedestrian Crossing Signal Posts & Status Strips at each crosswalk
+    const jPeds = network.pedestrian_crossings?.[jid] ?? [];
+    for (const pc of jPeds) {
+      if (!pc.shape || pc.shape.length < 2) continue;
+      const p0x = pc.shape[0][0];
+      const p0z = -pc.shape[0][1];
+      const p1x = pc.shape[pc.shape.length - 1][0];
+      const p1z = -pc.shape[pc.shape.length - 1][1];
+      const midX = 0.5 * (p0x + p1x);
+      const midZ = 0.5 * (p0z + p1z);
+      const dx = p1x - p0x;
+      const dz = p1z - p0z;
+      const span = Math.max(2.0, Math.hypot(dx, dz));
+      const yawP = Math.atan2(dx, dz);
+
+      const postGeom = new THREE.CylinderGeometry(0.07, 0.08, 2.75, 8);
+      postGeom.translate(p0x, 1.38, p0z);
+      poleGeoms.push(postGeom.toNonIndexed());
+
+      const pedLamp = new THREE.Mesh(pedLampGeom, redLampMat);
+      pedLamp.position.set(p0x, 2.65, p0z);
+      pedLamp.rotation.y = yawP;
+      root.add(pedLamp);
+
+      const barMat = track(
+        new THREE.MeshBasicMaterial({
+          color: 0xef4444,
+          transparent: true,
+          opacity: 0.26,
+          depthWrite: false,
+        })
+      );
+      const barGeom = track(new THREE.PlaneGeometry(0.45, Math.max(1.0, span * 0.88)));
+      barGeom.rotateX(-Math.PI / 2);
+      const barMesh = new THREE.Mesh(barGeom, barMat);
+      barMesh.position.set(midX, 0.022, midZ);
+      barMesh.rotation.y = yawP;
+      root.add(barMesh);
+
+      pedRefs.push({ jid, arm: pc.arm, lampMesh: pedLamp, barMesh });
     }
   }
 
@@ -810,6 +864,32 @@ export function buildCityScene(
         ref.mesh.material = yellowLampMat;
       } else {
         ref.mesh.material = redLampMat;
+      }
+    }
+  };
+
+  const updatePedestrianCrossings = (
+    crossings?: Record<string, Record<string, PedestrianCrossingState>>
+  ) => {
+    if (!crossings || pedRefs.length === 0) return;
+    for (const ref of pedRefs) {
+      const st = crossings[ref.jid]?.[ref.arm];
+      if (!st) continue;
+      const mode = String(st.mode ?? "DONT_WALK");
+      const occ = Boolean(st.occupied);
+      const barMat = ref.barMesh.material as THREE.MeshBasicMaterial;
+      if (mode === "WALK") {
+        ref.lampMesh.material = greenLampMat;
+        barMat.color.setHex(0x22c55e);
+        barMat.opacity = occ ? 0.55 : 0.35;
+      } else if (mode === "CLEARANCE") {
+        ref.lampMesh.material = yellowLampMat;
+        barMat.color.setHex(0xf59e0b);
+        barMat.opacity = occ ? 0.62 : 0.38;
+      } else {
+        ref.lampMesh.material = redLampMat;
+        barMat.color.setHex(occ ? 0xf59e0b : 0xef4444);
+        barMat.opacity = occ ? 0.45 : 0.14;
       }
     }
   };
@@ -1075,6 +1155,7 @@ export function buildCityScene(
   return {
     root,
     updateSignals,
+    updatePedestrianCrossings,
     updateAmbulanceRoutes,
     updateCorridorVisuals,
     updateSpillback,

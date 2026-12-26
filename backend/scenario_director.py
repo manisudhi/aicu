@@ -24,6 +24,10 @@ ALL_LIVE_SCENARIOS: tuple[str, ...] = (
     "surge",
     "motorcycles",
     "rain",
+    "ped_station",
+    "ped_school",
+    "ped_market",
+    "ped_random",
 )
 
 
@@ -49,10 +53,10 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
     "spillback_stress": ScenarioProfile(
         id="spillback_stress",
         title="Spillback Stress",
-        subtitle="10 vehicles / 5s across entry edges up to 1000 active",
-        interval_sec=5.0,
-        burst_count=10,
-        active_cap=1000,
+        subtitle="5 vehicles / 20s across entry edges up to 500 active",
+        interval_sec=20.0,
+        burst_count=5,
+        active_cap=500,
         speed_factor=1.0,
         accel_factor=1.0,
         default_focus="J5",
@@ -66,10 +70,10 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
     "peak": ScenarioProfile(
         id="peak",
         title="Peak Hour",
-        subtitle="Sustained mixed arterial inflow (cap 700)",
+        subtitle="Sustained mixed arterial inflow (cap 300)",
         interval_sec=5.0,
         burst_count=8,
-        active_cap=700,
+        active_cap=300,
         speed_factor=1.0,
         accel_factor=1.0,
         default_focus="J2",
@@ -84,10 +88,10 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
     "mixed": ScenarioProfile(
         id="mixed",
         title="Mixed Traffic",
-        subtitle="Balanced multi-class Indian arterial flow (cap 450)",
+        subtitle="Balanced multi-class Indian arterial flow (cap 200)",
         interval_sec=5.0,
         burst_count=5,
-        active_cap=450,
+        active_cap=200,
         speed_factor=1.0,
         accel_factor=1.0,
         default_focus="J2",
@@ -102,10 +106,10 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
     "cars_light": ScenarioProfile(
         id="cars_light",
         title="Light Traffic",
-        subtitle="Low inflow easing queues toward free-flow",
+        subtitle="Low inflow easing queues toward free-flow (cap 100)",
         interval_sec=10.0,
         burst_count=2,
-        active_cap=180,
+        active_cap=100,
         speed_factor=1.0,
         accel_factor=1.0,
         default_focus="overview",
@@ -320,7 +324,7 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
     "amb_bus_blocked": ScenarioProfile(
         id="amb_bus_blocked",
         title="Bus Obstruction Priority",
-        subtitle="Slow halted buses ahead of oncoming ambulances",
+        subtitle="Slow halted buses ahead of oncoming ambulances (cap 600)",
         interval_sec=5.0,
         burst_count=7,
         active_cap=600,
@@ -335,6 +339,78 @@ SCENARIO_PROFILES: dict[str, ScenarioProfile] = {
         ),
         amb_guarantee=1,
         bus_stop_prob=0.75,
+    ),
+    "ped_station": ScenarioProfile(
+        id="ped_station",
+        title="Station Pedestrian Crowd",
+        subtitle="Heavy station crosswalk surges + mixed vehicles (cap 350)",
+        interval_sec=8.0,
+        burst_count=5,
+        active_cap=350,
+        speed_factor=1.0,
+        accel_factor=1.0,
+        default_focus="J2",
+        weights=(
+            ("two_wheeler", 0.42),
+            ("auto_rickshaw", 0.26),
+            ("car", 0.22),
+            ("bus", 0.08),
+            ("ambulance", 0.02),
+        ),
+    ),
+    "ped_school": ScenarioProfile(
+        id="ped_school",
+        title="School Zone Crossings",
+        subtitle="Scheduled school pedestrian waves + mixed traffic (cap 250)",
+        interval_sec=10.0,
+        burst_count=4,
+        active_cap=250,
+        speed_factor=1.0,
+        accel_factor=1.0,
+        default_focus="J1",
+        weights=(
+            ("two_wheeler", 0.38),
+            ("auto_rickshaw", 0.24),
+            ("car", 0.28),
+            ("bus", 0.08),
+            ("ambulance", 0.02),
+        ),
+    ),
+    "ped_market": ScenarioProfile(
+        id="ped_market",
+        title="Market Pedestrian Flow",
+        subtitle="Dense market footpaths & turning traffic (cap 300)",
+        interval_sec=8.0,
+        burst_count=5,
+        active_cap=300,
+        speed_factor=1.0,
+        accel_factor=1.0,
+        default_focus="J5",
+        weights=(
+            ("two_wheeler", 0.44),
+            ("auto_rickshaw", 0.26),
+            ("car", 0.20),
+            ("bus", 0.08),
+            ("ambulance", 0.02),
+        ),
+    ),
+    "ped_random": ScenarioProfile(
+        id="ped_random",
+        title="Random Pedestrian Arrivals",
+        subtitle="Stochastic pedestrian crosswalk arrivals across grid (cap 250)",
+        interval_sec=10.0,
+        burst_count=4,
+        active_cap=250,
+        speed_factor=1.0,
+        accel_factor=1.0,
+        default_focus="overview",
+        weights=(
+            ("two_wheeler", 0.42),
+            ("auto_rickshaw", 0.22),
+            ("car", 0.26),
+            ("bus", 0.08),
+            ("ambulance", 0.02),
+        ),
     ),
 }
 
@@ -476,8 +552,10 @@ class ScenarioDirector:
         self.transition_seq += 1
         self.switched_at = float(sim_time)
         self.last_burst_at = -999.0
-        self.dynamic_mode = True
-        self.spillback_stage = "accumulate"
+        # Only Spillback Stress uses the synthetic burst injector.  Switching
+        # from it must not leave the injector enabled for Peak/Mixed/Light.
+        self.dynamic_mode = target == "spillback_stress"
+        self.spillback_stage = "accumulate" if self.dynamic_mode else "idle"
         self.spillback_peak = 0
         self._rng.seed(
             _scenario_seed_hash(target, self.seed + self.transition_seq * 131)

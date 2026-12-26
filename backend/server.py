@@ -5,6 +5,7 @@ import gzip
 import html
 import json
 import os
+from pathlib import Path
 import queue
 import sys
 from contextlib import asynccontextmanager
@@ -40,6 +41,7 @@ from backend.v2_live import V2SimManager
 from env.v2_network import V2NetworkRegistry
 
 USE_V2_LIVE = os.environ.get("AICUXORA_V2", "0").strip() in ("1", "true", "yes")
+DEFAULT_V2_CTRL = "cond_prot_24p"
 
 
 class _ClientHub:
@@ -98,9 +100,9 @@ class _ServerState:
         self.control_epoch: int = 1
         self.status: dict[str, Any] = {
             "control_epoch": 1,
-            "controller": "fixed",
-            "active_controller": "fixed_time",
-            "preemption_enabled": False,
+            "controller": DEFAULT_V2_CTRL if USE_V2_LIVE else "fixed",
+            "active_controller": to_active_controller(DEFAULT_V2_CTRL) if USE_V2_LIVE else "fixed_time",
+            "preemption_enabled": is_preemption_controller(DEFAULT_V2_CTRL) if USE_V2_LIVE else False,
             "preempted_junctions": [],
             "ambulances": [],
             "corridor": {},
@@ -110,7 +112,7 @@ class _ServerState:
             "junction_stress": {},
             "active_vehicles": 0,
             "scenario_director": {},
-            "scenario": "peak",
+            "scenario": "mixed" if USE_V2_LIVE else "peak",
             "seed": 0,
             "speed": 1.0,
             "paused": False,
@@ -263,7 +265,8 @@ async def _pump_frames() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if USE_V2_LIVE:
-        sim: Any = V2SimManager(initial_scenario="peak", initial_seed=0, initial_controller="maxpressure")
+        sim: Any = V2SimManager(initial_scenario="mixed", initial_seed=0, initial_controller=DEFAULT_V2_CTRL)
+        _state.status["scenario"] = "mixed"
     else:
         get_network_payload()
         sim = SimManager(initial_scenario="peak", initial_seed=0, initial_controller="fixed")

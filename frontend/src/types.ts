@@ -17,7 +17,11 @@ export type ControllerName =
   | "p3_ippo_coop"
   | "p3_mappo"
   | "p4_mappo"
-  | "p5_ippo";
+  | "p5_ippo"
+  | "max_pressure_16p"
+  | "blocker_aware_16p"
+  | "cond_prot_24p"
+  | "phase6_v2_preview";
 
 export type ActiveControllerName =
   | ControllerName
@@ -147,12 +151,28 @@ export interface TlsLinkInfo {
   lane_width: number;
 }
 
+export interface PedestrianCrossingNetworkItem {
+  arm: string;
+  index: number;
+  crossing_edge: string;
+  width_m: number;
+  length_m: number;
+  shape: [number, number][];
+}
+
+export interface PedestrianCrossingState {
+  mode?: "WALK" | "CLEARANCE" | "DONT_WALK" | string;
+  occupied?: boolean;
+  waiting_count?: number;
+}
+
 export interface NetworkPayload {
   bounds: NetworkBounds;
   junctions_order: string[];
   lanes: NetworkLane[];
   junctions: NetworkJunction[];
   tls_links: Record<string, TlsLinkInfo[]>;
+  pedestrian_crossings?: Record<string, PedestrianCrossingNetworkItem[]>;
   phase_names: Record<string, string>;
 }
 
@@ -287,6 +307,7 @@ export interface TickMessage {
   ambulances?: AmbulanceTelemetry[];
   vehicles: VehicleState[];
   pedestrians?: PedestrianState[];
+  pedestrian_crossings?: Record<string, Record<string, PedestrianCrossingState>>;
   signals: Record<string, SignalState>;
   kpis: KpiState;
   outgoing_occ?: Record<string, number>;
@@ -384,6 +405,7 @@ export interface DuelSubframe {
   t: number;
   vehicles: VehicleState[];
   pedestrians?: PedestrianState[];
+  pedestrian_crossings?: Record<string, Record<string, PedestrianCrossingState>>;
   signals: Record<string, SignalState>;
   kpis: KpiState;
   outgoing_occ?: Record<string, number>;
